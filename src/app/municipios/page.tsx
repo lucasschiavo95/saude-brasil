@@ -11,6 +11,7 @@ export default function MunicipiosPage() {
         <p className="mt-2 max-w-2xl text-muted-foreground">
           {painel.brasil.municipios.toLocaleString("pt-BR")} municípios. A taxa de mortalidade infantil só entra no ranking
           quando houve pelo menos 300 nascidos vivos em 2025, porque em cidade pequena um único óbito muda muito o número.
+          A lista mostra os óbitos e os nascimentos de cada cidade.
         </p>
         <div className="mt-2">
           <Fonte itens={["sim", "sinasc", "leitos", "aps", "gasto", "populacao"]} />

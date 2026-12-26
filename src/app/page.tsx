@@ -5,7 +5,18 @@ import { Indicador } from "@/components/indicador";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { indiceBusca, painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, fraseVariacao, inteiro, quantidade, reais } from "@/lib/formato";
+import { atualizacaoVital2025 } from "@/lib/fontes";
+import {
+  competenciaLeitos,
+  decimal,
+  fraseVariacao,
+  inteiro,
+  leitosPorMilHabitantes,
+  quantidade,
+  reais,
+  taxaPorMilNascidos,
+  textoCoberturaAps,
+} from "@/lib/formato";
 
 export default function Home() {
   const { brasil, estados } = painel;
@@ -25,6 +36,13 @@ export default function Home() {
             Mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
             Busque a cidade, abra o estado ou compare o país.
           </p>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Os arquivos de óbitos e nascimentos de 2025 foram atualizados em {atualizacaoVital2025}.
+            Anos recentes ainda podem ser revistos pela fonte.{" "}
+            <Link href="/metodologia" className="font-medium text-primary hover:underline">
+              Como ler estes números
+            </Link>
+          </p>
         </div>
         <Busca itens={indiceBusca} />
       </section>
@@ -32,26 +50,26 @@ export default function Home() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador
           titulo="Mortalidade infantil em 2025"
-          valor={`${decimal(brasil.tmi_2025, 1)} por mil`}
-          detalhe={`${quantidade(brasil.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${mudanca ?? ""}`}
+          valor={taxaPorMilNascidos(brasil.tmi_2025)}
+          detalhe={`${quantidade(brasil.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Menores de 5 anos em 2025"
-          valor={`${decimal(brasil.tm5_2025, 1)} por mil`}
+          valor={taxaPorMilNascidos(brasil.tm5_2025)}
           detalhe={`${quantidade(brasil.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Leitos do SUS"
-          valor={`${decimal(brasil.leitos_sus_por_mil, 2)} por mil`}
-          detalhe={`${inteiro(brasil.leitos_sus)} leitos SUS no país, em ${competenciaLeitos(brasil.leitos_competencia)}.`}
+          valor={leitosPorMilHabitantes(brasil.leitos_sus_por_mil)}
+          detalhe={`${inteiro(brasil.leitos_sus)} leitos SUS no país, em ${competenciaLeitos(brasil.leitos_competencia)}. A conta divide os leitos pela população.`}
           fonte={<Fonte itens={["leitos", "populacao"]} />}
         />
         <Indicador
           titulo="Atenção primária"
           valor={`${decimal(brasil.aps_cobertura, 1)}%`}
-          detalhe={`Cobertura potencial em ${brasil.aps_competencia}. Pode passar de 100% quando a capacidade das equipes supera a população.`}
+          detalhe={textoCoberturaAps(brasil.aps_competencia)}
           fonte={<Fonte itens={["aps"]} />}
         />
       </section>
@@ -86,10 +104,10 @@ export default function Home() {
           <CardHeader>
             <CardTitle>Série oficial da Ripsa</CardTitle>
             <CardDescription>
-              Taxa estimada de mortalidade infantil, com correção de sub-registro.
-              {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil.` : ""}
+              Taxa estimada de mortalidade infantil, com correção de sub-registro. A série vai até {ripsa?.ano ?? "o último ano publicado"} e não continua a taxa de 2025.
+              {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil nascidos vivos.` : ""}
               {" "}
-              Esse número não é o mesmo que a taxa registrada de 2025, {decimal(brasil.tmi_2025, 1)} por mil.
+              A taxa registrada de 2025 é {decimal(brasil.tmi_2025, 1)} por mil nascidos vivos.
               {" "}
               <Link href="/metodologia" className="font-medium text-primary hover:underline">
                 Entenda a diferença
@@ -121,7 +139,7 @@ export default function Home() {
               <tr className="border-b">
                 <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
                 <th className="px-4 py-3 font-medium">Mortalidade infantil</th>
-                <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
+                <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
                 <th className="px-4 py-3 font-medium">Atenção primária</th>
               </tr>
             </thead>
@@ -133,7 +151,7 @@ export default function Home() {
                       {estado.nome}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)} por mil</td>
+                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)} por mil nascidos vivos</td>
                   <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
                   <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
                 </tr>

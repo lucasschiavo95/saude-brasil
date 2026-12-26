@@ -4,7 +4,17 @@ import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipioPorId, municipios, painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, fraseVariacao, inteiro, quantidade, reais } from "@/lib/formato";
+import {
+  competenciaLeitos,
+  decimal,
+  fraseVariacao,
+  inteiro,
+  leitosPorMilHabitantes,
+  quantidade,
+  reais,
+  taxaPorMilNascidos,
+  textoCoberturaAps,
+} from "@/lib/formato";
 
 export function generateStaticParams() {
   return municipios.map((municipio) => ({ id: municipio.id }));
@@ -19,6 +29,16 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
   const poucos = municipio.nascidos_2025 < 300;
   const semLeito = municipio.leitos_sus === 0;
   const coberturaAlta = (municipio.aps_cobertura ?? 0) > 100;
+  const valorInfantil = !municipio.nascidos_2025
+    ? "—"
+    : poucos
+      ? quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")
+      : taxaPorMilNascidos(municipio.tmi_2025);
+  const valorMenores5 = !municipio.nascidos_2025
+    ? "—"
+    : poucos
+      ? quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")
+      : taxaPorMilNascidos(municipio.tm5_2025);
 
   return (
     <div className="flex flex-col gap-8">
@@ -37,26 +57,34 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
 
       {poucos && (
         <p className="rounded-xl bg-accent px-4 py-3 text-sm">
-          Em 2025 houve {inteiro(municipio.nascidos_2025)} nascidos vivos. Com poucos nascimentos, a taxa oscila muito de um ano para outro. Os óbitos e os nascimentos abaixo são a leitura mais estável.
+          Em 2025 houve {inteiro(municipio.nascidos_2025)} nascidos vivos. Com poucos nascimentos, a taxa oscila muito de um ano para outro. Por isso os cartões abaixo destacam os óbitos e os nascimentos.
         </p>
       )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador
           titulo="Mortalidade infantil em 2025"
-          valor={municipio.nascidos_2025 ? `${decimal(municipio.tmi_2025, 1)} por mil` : "—"}
-          detalhe={`${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${poucos ? "" : (mudanca ?? "")}`}
+          valor={valorInfantil}
+          detalhe={
+            poucos
+              ? `${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa correspondente é ${decimal(municipio.tmi_2025, 1)} por mil nascidos vivos.`
+              : `${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`
+          }
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Menores de 5 anos"
-          valor={municipio.nascidos_2025 ? `${decimal(municipio.tm5_2025, 1)} por mil` : "—"}
-          detalhe={`${quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
+          valor={valorMenores5}
+          detalhe={
+            poucos
+              ? `${quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos e ${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa correspondente é ${decimal(municipio.tm5_2025, 1)} por mil nascidos vivos.`
+              : `${quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`
+          }
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Leitos do SUS"
-          valor={`${decimal(municipio.leitos_sus_por_mil, 2)} por mil`}
+          valor={leitosPorMilHabitantes(municipio.leitos_sus_por_mil)}
           detalhe={
             semLeito
               ? `Nenhum leito SUS cadastrado em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito conta no município do hospital, então moradores podem se internar em outra cidade.`
@@ -70,7 +98,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
           detalhe={
             municipio.aps_esf === null
               ? "Sem dado de cobertura nesta competência."
-              : `${quantidade(municipio.aps_esf, "equipe", "equipes")} de Saúde da Família. Cobertura potencial em ${painel.brasil.aps_competencia}.${coberturaAlta ? " Passa de 100% quando a capacidade das equipes supera a população." : ""}`
+              : `${quantidade(municipio.aps_esf, "equipe", "equipes")} de Saúde da Família. ${textoCoberturaAps(painel.brasil.aps_competencia)}${coberturaAlta ? " Neste município a capacidade supera a população." : ""}`
           }
           fonte={<Fonte itens={["aps"]} />}
         />
@@ -103,7 +131,8 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
 
       <section className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
         <p>
-          2024: {quantidade(municipio.obitos_infantis_2024, "óbito infantil", "óbitos infantis")}, {inteiro(municipio.nascidos_2024)} nascidos vivos, taxa de {decimal(municipio.tmi_2024, 1)} por mil.
+          2024: {quantidade(municipio.obitos_infantis_2024, "óbito infantil", "óbitos infantis")} e {inteiro(municipio.nascidos_2024)} nascidos vivos
+          {poucos ? "." : `, taxa de ${decimal(municipio.tmi_2024, 1)} por mil nascidos vivos.`}
         </p>
         <p>
           Brasil em 2025: {decimal(painel.brasil.tmi_2025, 1)} óbitos infantis por mil nascidos vivos.

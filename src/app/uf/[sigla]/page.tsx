@@ -5,7 +5,17 @@ import { Indicador } from "@/components/indicador";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, fraseVariacao, inteiro, quantidade, reais } from "@/lib/formato";
+import {
+  competenciaLeitos,
+  decimal,
+  fraseVariacao,
+  inteiro,
+  leitosPorMilHabitantes,
+  quantidade,
+  reais,
+  taxaPorMilNascidos,
+  textoCoberturaAps,
+} from "@/lib/formato";
 
 export function generateStaticParams() {
   return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
@@ -40,26 +50,26 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador
           titulo="Mortalidade infantil em 2025"
-          valor={`${decimal(estado.tmi_2025, 1)} por mil`}
-          detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${mudanca ?? ""}`}
+          valor={taxaPorMilNascidos(estado.tmi_2025)}
+          detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Menores de 5 anos"
-          valor={`${decimal(estado.tm5_2025, 1)} por mil`}
+          valor={taxaPorMilNascidos(estado.tm5_2025)}
           detalhe={`${quantidade(estado.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Leitos do SUS"
-          valor={`${decimal(estado.leitos_sus_por_mil, 2)} por mil`}
-          detalhe={`${inteiro(estado.leitos_sus)} leitos em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito fica no município do hospital.`}
+          valor={leitosPorMilHabitantes(estado.leitos_sus_por_mil)}
+          detalhe={`${inteiro(estado.leitos_sus)} leitos em ${competenciaLeitos(painel.brasil.leitos_competencia)}. A conta divide os leitos pela população. O leito fica no município do hospital.`}
           fonte={<Fonte itens={["leitos", "populacao"]} />}
         />
         <Indicador
           titulo="Atenção primária"
           valor={`${decimal(estado.aps_cobertura, 1)}%`}
-          detalhe={`Cobertura potencial em ${painel.brasil.aps_competencia}. Pode passar de 100% quando a capacidade das equipes supera a população.`}
+          detalhe={textoCoberturaAps(painel.brasil.aps_competencia)}
           fonte={<Fonte itens={["aps"]} />}
         />
       </section>
@@ -97,9 +107,9 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
             <CardTitle>Série da Ripsa</CardTitle>
             <CardDescription>
               Taxa estimada de mortalidade infantil do estado.
-              {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil.` : ""}
+              {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil nascidos vivos.` : ""}
               {" "}
-              A taxa registrada de 2025 é {decimal(estado.tmi_2025, 1)} por mil.
+              A série vai até {ripsa?.ano ?? "o último ano publicado"} e não continua a taxa registrada de 2025, {decimal(estado.tmi_2025, 1)} por mil nascidos vivos.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -124,9 +134,9 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
                   {municipio.nome}
                 </Link>
                 <span className="text-right">
-                  {decimal(municipio.tmi_2025, 1)} por mil
-                  <span className="ml-3 text-muted-foreground">
-                    {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")}
+                  {decimal(municipio.tmi_2025, 1)} por mil nascidos vivos
+                  <span className="mt-1 block text-muted-foreground sm:mt-0 sm:ml-3 sm:inline">
+                    {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} e {inteiro(municipio.nascidos_2025)} nascidos vivos
                   </span>
                 </span>
               </li>

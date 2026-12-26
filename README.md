@@ -2,7 +2,7 @@
 
 Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
 
-Os números vêm de fontes oficiais abertas. A página [Como ler](/metodologia) explica cada conta e o que ela não diz.
+Os números vêm de fontes oficiais abertas. A página Como ler explica cada conta e o que ela não diz. Os arquivos de óbitos e nascimentos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos.
 
 ## O que dá para fazer
 
@@ -52,6 +52,8 @@ python3 scripts/testar_dados.py
 ## Cuidados
 
 - A taxa municipal usa o registro do SIM e do Sinasc. A série da Ripsa usa estimativa com correção de sub-registro. Não misture as duas.
-- Em município pequeno a taxa muda muito de um ano para outro. O ranking exige 300 nascidos vivos.
-- Leito conta no município do hospital.
+- Os arquivos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos.
+- Em município pequeno a taxa muda muito de um ano para outro. O ranking exige 300 nascidos vivos. A página da cidade destaca os óbitos e os nascimentos.
+- Leito conta no município do hospital. A taxa de leitos é por mil habitantes.
+- A cobertura da atenção primária é a capacidade das equipes, não a porcentagem de pessoas atendidas.
 - Gasto da prefeitura e gasto do governo do estado são contas separadas. O gasto direto da União não entra.

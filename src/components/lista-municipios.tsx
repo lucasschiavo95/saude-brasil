@@ -126,7 +126,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
           >
             <option value="nome">Ordem alfabética</option>
             <option value="mortalidade">Maior mortalidade infantil</option>
-            <option value="leitos">Mais leitos SUS por mil</option>
+            <option value="leitos">Mais leitos SUS por mil habitantes</option>
             <option value="gasto">Maior gasto da prefeitura por habitante</option>
           </select>
         </label>
@@ -158,7 +158,11 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                     <dd>{inteiro(municipio.obitos_infantis_2025)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Leitos SUS / mil</dt>
+                    <dt className="text-muted-foreground">Nascidos vivos</dt>
+                    <dd>{inteiro(municipio.nascidos_2025)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Leitos SUS / mil hab.</dt>
                     <dd>{decimal(municipio.leitos_sus_por_mil, 2)}</dd>
                   </div>
                   <div>
@@ -178,14 +182,15 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
             ))}
           </ul>
           <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="w-full min-w-[920px] text-sm">
               <thead className="text-left text-muted-foreground">
                 <tr className="border-b">
                   <th className="sticky left-0 bg-card px-4 py-3 font-medium">Município</th>
                   <th className="px-4 py-3 font-medium">População</th>
                   <th className="px-4 py-3 font-medium">Óbitos infantis</th>
-                  <th className="px-4 py-3 font-medium">Taxa por mil</th>
-                  <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
+                  <th className="px-4 py-3 font-medium">Nascidos vivos</th>
+                  <th className="px-4 py-3 font-medium">Taxa por mil nascidos vivos</th>
+                  <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
                   <th className="px-4 py-3 font-medium">Atenção primária</th>
                   <th className="px-4 py-3 font-medium">Gasto / hab.</th>
                 </tr>
@@ -201,6 +206,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                     </td>
                     <td className="px-4 py-3">{inteiro(municipio.populacao)}</td>
                     <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
+                    <td className="px-4 py-3">{inteiro(municipio.nascidos_2025)}</td>
                     <td className="px-4 py-3">{taxaVisivel(municipio)}</td>
                     <td className="px-4 py-3">{decimal(municipio.leitos_sus_por_mil, 2)}</td>
                     <td className="px-4 py-3">{decimal(municipio.aps_cobertura, 1)}%</td>

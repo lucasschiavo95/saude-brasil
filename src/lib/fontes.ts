@@ -1,3 +1,7 @@
+export const atualizacaoVital2025 = "18 de dezembro de 2026";
+
+export const repositorio = "https://github.com/lucasschiavo95/saude-brasil";
+
 export const fontes = {
   sim: {
     nome: "SIM, Ministério da Saúde",

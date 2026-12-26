@@ -33,6 +33,20 @@ export function fraseVariacao(atual: number | null, anterior: number | null, ano
   return `A taxa ficou igual à de ${anoAnterior}.`;
 }
 
+export function taxaPorMilNascidos(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return "—";
+  return `${decimal(valor, 1)} por mil nascidos vivos`;
+}
+
+export function leitosPorMilHabitantes(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return "—";
+  return `${decimal(valor, 2)} por mil habitantes`;
+}
+
+export function textoCoberturaAps(competencia: string): string {
+  return `Cobertura potencial em ${competencia}: quantas pessoas as equipes cadastradas podem atender, em relação à população. Não é a porcentagem de quem foi atendido. Pode passar de 100%.`;
+}
+
 export function competenciaLeitos(codigo: string): string {
   const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   if (!/^\d{6}$/.test(codigo)) return codigo;

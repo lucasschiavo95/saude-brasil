@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { painel } from "@/lib/dados";
+import { atualizacaoVital2025, repositorio } from "@/lib/fontes";
 
 export function Rodape() {
   const data = new Date(`${painel.gerado_em}T00:00:00`).toLocaleDateString("pt-BR");
@@ -13,7 +14,15 @@ export function Rodape() {
             Como ler e de onde vem cada número
           </Link>
         </p>
-        <p>Mortalidade infantil municipal usa registros do SIM e do Sinasc, sem a correção de sub-registro da Ripsa.</p>
+        <p>
+          Mortalidade infantil municipal usa registros do SIM e do Sinasc, sem a correção de sub-registro da Ripsa.
+          Os arquivos de 2025 foram atualizados em {atualizacaoVital2025} e ainda podem ser revistos.
+        </p>
+        <p>
+          <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
+            Arquivos e contas no repositório
+          </a>
+        </p>
       </div>
     </footer>
   );

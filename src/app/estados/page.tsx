@@ -26,10 +26,10 @@ export default function EstadosPage() {
             <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
               <div>
                 <dt className="text-muted-foreground">Mortalidade infantil</dt>
-                <dd>{decimal(estado.tmi_2025, 1)} por mil</dd>
+                <dd>{decimal(estado.tmi_2025, 1)} por mil nascidos vivos</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Leitos SUS / mil</dt>
+                <dt className="text-muted-foreground">Leitos SUS / mil hab.</dt>
                 <dd>{decimal(estado.leitos_sus_por_mil, 2)}</dd>
               </div>
               <div>
@@ -51,7 +51,7 @@ export default function EstadosPage() {
               <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
               <th className="px-4 py-3 font-medium">População</th>
               <th className="px-4 py-3 font-medium">Mortalidade infantil</th>
-              <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
+              <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
               <th className="px-4 py-3 font-medium">Atenção primária</th>
               <th className="px-4 py-3 font-medium">Gasto do estado</th>
             </tr>
@@ -65,7 +65,7 @@ export default function EstadosPage() {
                   </Link>
                 </td>
                 <td className="px-4 py-3">{inteiro(estado.populacao)}</td>
-                <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)} por mil</td>
+                <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)} por mil nascidos vivos</td>
                 <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
                 <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
                 <td className="px-4 py-3">{reais(estado.gasto_estado_2025)}</td>
