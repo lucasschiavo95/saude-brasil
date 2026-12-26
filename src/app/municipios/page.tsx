@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Fonte } from "@/components/fonte";
 import { ListaMunicipios } from "@/components/lista-municipios";
 import { municipios, painel } from "@/lib/dados";
 
@@ -11,6 +12,9 @@ export default function MunicipiosPage() {
           {painel.brasil.municipios.toLocaleString("pt-BR")} municípios. A taxa de mortalidade infantil só entra no ranking
           quando houve pelo menos 300 nascidos vivos em 2025, porque em cidade pequena um único óbito muda muito o número.
         </p>
+        <div className="mt-2">
+          <Fonte itens={["sim", "sinasc", "leitos", "aps", "gasto", "populacao"]} />
+        </div>
       </div>
       <Suspense fallback={<p className="text-muted-foreground">Carregando a lista.</p>}>
         <ListaMunicipios

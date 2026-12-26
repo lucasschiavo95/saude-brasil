@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Busca } from "@/components/busca";
+import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,21 +34,25 @@ export default function Home() {
           titulo="Mortalidade infantil em 2025"
           valor={`${decimal(brasil.tmi_2025, 1)} por mil`}
           detalhe={`${quantidade(brasil.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${mudanca ?? ""}`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Menores de 5 anos em 2025"
           valor={`${decimal(brasil.tm5_2025, 1)} por mil`}
           detalhe={`${quantidade(brasil.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Leitos do SUS"
           valor={`${decimal(brasil.leitos_sus_por_mil, 2)} por mil`}
           detalhe={`${inteiro(brasil.leitos_sus)} leitos SUS no país, em ${competenciaLeitos(brasil.leitos_competencia)}.`}
+          fonte={<Fonte itens={["leitos", "populacao"]} />}
         />
         <Indicador
           titulo="Atenção primária"
           valor={`${decimal(brasil.aps_cobertura, 1)}%`}
           detalhe={`Cobertura potencial em ${brasil.aps_competencia}. Pode passar de 100% quando a capacidade das equipes supera a população.`}
+          fonte={<Fonte itens={["aps"]} />}
         />
       </section>
 
@@ -73,6 +78,9 @@ export default function Home() {
               </p>
             </div>
           </CardContent>
+          <CardContent>
+            <Fonte itens={["gasto"]} />
+          </CardContent>
         </Card>
         <Card>
           <CardHeader>
@@ -90,6 +98,9 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             <Serie pontos={brasil.ripsa_infantil} rotulo="Brasil, óbitos de menores de 1 ano por mil nascidos vivos" />
+            <div className="mt-3">
+              <Fonte itens={["ripsa"]} />
+            </div>
           </CardContent>
         </Card>
       </section>

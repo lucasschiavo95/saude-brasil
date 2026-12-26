@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fonte } from "@/components/fonte";
 import { painel } from "@/lib/dados";
 import { decimal, inteiro, reais } from "@/lib/formato";
 
@@ -12,6 +13,9 @@ export default function EstadosPage() {
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Mortalidade de 2025 somada a partir dos municípios, por mil nascidos vivos. Leitos e atenção primária usam a competência mais recente do painel.
         </p>
+        <div className="mt-2">
+          <Fonte itens={["sim", "sinasc", "leitos", "aps", "gasto"]} />
+        </div>
       </div>
       <ul className="flex flex-col gap-3 md:hidden">
         {estados.map((estado) => (

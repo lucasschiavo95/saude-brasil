@@ -1,10 +1,17 @@
+import Link from "next/link";
+import { painel } from "@/lib/dados";
+
 export function Rodape() {
+  const data = new Date(`${painel.gerado_em}T00:00:00`).toLocaleDateString("pt-BR");
   return (
     <footer className="mt-auto border-t border-border/80">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground">
         <p>
-          Números de fontes oficiais: Ministério da Saúde, IBGE e Tesouro Nacional. Cada taxa pode ser
-          refeita com os arquivos e o script deste projeto.
+          Números de fontes oficiais: Ministério da Saúde, IBGE e Tesouro Nacional. A base deste painel foi montada em {data}.
+          {" "}
+          <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
+            Como ler e de onde vem cada número
+          </Link>
         </p>
         <p>Mortalidade infantil municipal usa registros do SIM e do Sinasc, sem a correção de sub-registro da Ripsa.</p>
       </div>

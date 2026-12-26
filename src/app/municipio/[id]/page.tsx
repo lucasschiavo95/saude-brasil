@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipioPorId, municipios, painel } from "@/lib/dados";
@@ -45,11 +46,13 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
           titulo="Mortalidade infantil em 2025"
           valor={municipio.nascidos_2025 ? `${decimal(municipio.tmi_2025, 1)} por mil` : "—"}
           detalhe={`${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${poucos ? "" : (mudanca ?? "")}`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Menores de 5 anos"
           valor={municipio.nascidos_2025 ? `${decimal(municipio.tm5_2025, 1)} por mil` : "—"}
           detalhe={`${quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Leitos do SUS"
@@ -59,6 +62,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
               ? `Nenhum leito SUS cadastrado em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito conta no município do hospital, então moradores podem se internar em outra cidade.`
               : `${inteiro(municipio.leitos_sus)} leitos SUS e ${inteiro(municipio.leitos_existentes)} leitos no total, em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito conta no município do hospital.`
           }
+          fonte={<Fonte itens={["leitos", "populacao"]} />}
         />
         <Indicador
           titulo="Atenção primária"
@@ -68,6 +72,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
               ? "Sem dado de cobertura nesta competência."
               : `${quantidade(municipio.aps_esf, "equipe", "equipes")} de Saúde da Família. Cobertura potencial em ${painel.brasil.aps_competencia}.${coberturaAlta ? " Passa de 100% quando a capacidade das equipes supera a população." : ""}`
           }
+          fonte={<Fonte itens={["aps"]} />}
         />
       </section>
 
@@ -90,6 +95,9 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
             <p className="text-sm text-muted-foreground">2024</p>
             <p className="font-heading text-2xl">{reais(municipio.gasto_2024)}</p>
           </div>
+        </CardContent>
+        <CardContent>
+          <Fonte itens={["gasto", "populacao"]} />
         </CardContent>
       </Card>
 

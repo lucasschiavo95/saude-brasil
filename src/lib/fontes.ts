@@ -1,0 +1,30 @@
+export const fontes = {
+  sim: {
+    nome: "SIM, Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/sim",
+  },
+  sinasc: {
+    nome: "Sinasc, Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc",
+  },
+  ripsa: {
+    nome: "Ripsa, Ministério da Saúde",
+    url: "https://www.gov.br/saude/pt-br/composicao/seidigi/demas/ripsa",
+  },
+  leitos: {
+    nome: "CNES, Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/cnes_leitos_cadastrados",
+  },
+  aps: {
+    nome: "Relatórios Públicos da APS",
+    url: "https://relatorioaps.saude.gov.br/",
+  },
+  gasto: {
+    nome: "Siconfi, Tesouro Nacional",
+    url: "https://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf",
+  },
+  populacao: {
+    nome: "IBGE, estimativa 2025",
+    url: "https://sidra.ibge.gov.br/tabela/6579",
+  },
+} as const;

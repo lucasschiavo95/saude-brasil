@@ -11,6 +11,7 @@ Os números vêm de fontes oficiais abertas. A página [Como ler](/metodologia) 
 - Buscar qualquer município e abrir a página dele
 - Filtrar e ordenar a lista de municípios
 - Ler a série estimada da Ripsa, de 2000 até o último ano publicado
+- Alternar entre o modo claro e o modo noturno
 
 ## Como rodar
 

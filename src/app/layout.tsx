@@ -21,9 +21,14 @@ export const metadata: Metadata = {
     "Mortalidade infantil, leitos do SUS, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
 };
 
+const temaInicial = `(function(){try{var salvo=localStorage.getItem("tema");var escuro=salvo==="escuro"||(salvo!=="claro"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(escuro)document.documentElement.classList.add("dark");}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a
           href="#conteudo"

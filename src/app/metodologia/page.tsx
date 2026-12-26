@@ -1,3 +1,4 @@
+import { Fonte } from "@/components/fonte";
 import { painel } from "@/lib/dados";
 import { competenciaLeitos, decimal } from "@/lib/formato";
 
@@ -23,6 +24,7 @@ export default function MetodologiaPage() {
           vezes mil. Os óbitos vêm do Sistema de Informação sobre Mortalidade. Os nascimentos vêm do Sinasc. Os dois
           usam o município de residência da mãe.
         </p>
+        <Fonte itens={["sim", "sinasc"]} />
         <p>
           No SIM, a idade menor de 1 ano aparece como menos de 1 hora, horas, dias, meses de 1 a 11, ou o código 400,
           quando se sabe que a criança tinha menos de 1 ano sem o detalhe. Menores de 5 anos somam também quem morreu
@@ -34,6 +36,7 @@ export default function MetodologiaPage() {
           não publica a taxa municipal, porque em cidade pequena o número oscila demais. Por isso o ranking municipal
           exige pelo menos 300 nascidos vivos no ano. A página da cidade mostra sempre os óbitos e os nascimentos.
         </p>
+        <Fonte itens={["ripsa"]} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -43,6 +46,7 @@ export default function MetodologiaPage() {
           SUS e os leitos existentes de cada estabelecimento e divide pela população estimada do IBGE em 2025. O leito
           conta no município do hospital. Quem mora numa cidade sem hospital costuma ser internado em outra.
         </p>
+        <Fonte itens={["leitos", "populacao"]} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -53,6 +57,7 @@ export default function MetodologiaPage() {
           referência do próprio relatório. Pode passar de 100%. No estado e no Brasil, a conta soma a capacidade e a
           população dos municípios, em vez de tirar a média das porcentagens.
         </p>
+        <Fonte itens={["aps"]} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -68,6 +73,7 @@ export default function MetodologiaPage() {
           municípios, e transferências podem aparecer nas duas contas. O gasto direto da União não entra neste painel.
           Município ou estado sem declaração aparece sem valor.
         </p>
+        <Fonte itens={["gasto", "populacao"]} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -76,6 +82,7 @@ export default function MetodologiaPage() {
           A população é a estimativa do IBGE para 2025, tabela 6579 do Sidra. O Distrito Federal entra como estado, e
           Brasília entra como o município correspondente.
         </p>
+        <Fonte itens={["populacao"]} />
       </section>
 
       <section className="flex flex-col gap-2">

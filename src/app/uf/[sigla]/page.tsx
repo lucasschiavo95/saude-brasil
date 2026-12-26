@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,21 +42,25 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
           titulo="Mortalidade infantil em 2025"
           valor={`${decimal(estado.tmi_2025, 1)} por mil`}
           detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${mudanca ?? ""}`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Menores de 5 anos"
           valor={`${decimal(estado.tm5_2025, 1)} por mil`}
           detalhe={`${quantidade(estado.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
           titulo="Leitos do SUS"
           valor={`${decimal(estado.leitos_sus_por_mil, 2)} por mil`}
           detalhe={`${inteiro(estado.leitos_sus)} leitos em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito fica no município do hospital.`}
+          fonte={<Fonte itens={["leitos", "populacao"]} />}
         />
         <Indicador
           titulo="Atenção primária"
           valor={`${decimal(estado.aps_cobertura, 1)}%`}
           detalhe={`Cobertura potencial em ${painel.brasil.aps_competencia}. Pode passar de 100% quando a capacidade das equipes supera a população.`}
+          fonte={<Fonte itens={["aps"]} />}
         />
       </section>
 
@@ -83,6 +88,9 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
               </p>
             </div>
           </CardContent>
+          <CardContent>
+            <Fonte itens={["gasto"]} />
+          </CardContent>
         </Card>
         <Card>
           <CardHeader>
@@ -96,6 +104,9 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
           </CardHeader>
           <CardContent>
             <Serie pontos={estado.ripsa_infantil} rotulo="Menores de 1 ano por mil nascidos vivos" />
+            <div className="mt-3">
+              <Fonte itens={["ripsa"]} />
+            </div>
           </CardContent>
         </Card>
       </section>
