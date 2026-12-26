@@ -138,7 +138,7 @@ export default function Home() {
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
                 <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium">Mortalidade infantil</th>
+                <th className="px-4 py-3 font-medium">Mortalidade infantil, por mil nascidos vivos</th>
                 <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
                 <th className="px-4 py-3 font-medium">Atenção primária</th>
               </tr>
@@ -151,7 +151,7 @@ export default function Home() {
                       {estado.nome}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)} por mil nascidos vivos</td>
+                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)}</td>
                   <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
                   <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
                 </tr>

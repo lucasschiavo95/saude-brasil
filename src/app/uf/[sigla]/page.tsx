@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
@@ -21,7 +22,15 @@ export function generateStaticParams() {
   return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
 }
 
-export default async function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
+export default function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground">Carregando o estado.</p>}>
+      <ConteudoEstado params={params} />
+    </Suspense>
+  );
+}
+
+async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }) {
   const { sigla } = await params;
   const estado = estadoPorSigla(sigla);
   if (!estado) notFound();

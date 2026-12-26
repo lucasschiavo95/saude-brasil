@@ -25,7 +25,7 @@ const PAGINA = 40;
 
 function taxaVisivel(municipio: Linha): string {
   if (municipio.nascidos_2025 < 300) return "poucos nascimentos";
-  return `${decimal(municipio.tmi_2025, 1)} por mil`;
+  return `${decimal(municipio.tmi_2025, 1)} por mil nascidos vivos`;
 }
 
 export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {

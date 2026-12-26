@@ -20,7 +20,7 @@ export function Rodape() {
         </p>
         <p>
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
-            Arquivos e contas no repositório
+            Arquivos de origem e contas no repositório
           </a>
         </p>
       </div>

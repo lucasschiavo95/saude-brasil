@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
@@ -20,7 +21,15 @@ export function generateStaticParams() {
   return municipios.map((municipio) => ({ id: municipio.id }));
 }
 
-export default async function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
+export default function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground">Carregando o município.</p>}>
+      <ConteudoMunicipio params={params} />
+    </Suspense>
+  );
+}
+
+async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const municipio = municipioPorId(id);
   if (!municipio) notFound();
