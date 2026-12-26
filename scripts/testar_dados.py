@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Confere se os JSON do painel fecham com as somas e com âncoras conhecidas."""
+
+import json
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+painel = json.loads((RAIZ / "src" / "data" / "painel.json").read_text())
+municipios = json.loads((RAIZ / "src" / "data" / "municipios.json").read_text())
+brasil = painel["brasil"]
+estados = painel["estados"]
+erros = []
+
+
+def conferir(condicao: bool, mensagem: str) -> None:
+    if not condicao:
+        erros.append(mensagem)
+
+
+conferir(len(estados) == 27, f"esperava 27 estados, veio {len(estados)}")
+conferir(len(municipios) == brasil["municipios"], "a contagem de municípios não bate com o Brasil")
+conferir(len(municipios) >= 5570, f"poucos municípios: {len(municipios)}")
+
+for campo in ("leitos_sus",):
+    soma_mun = sum(m[campo] for m in municipios)
+    soma_uf = sum(e[campo] for e in estados)
+    conferir(soma_mun == soma_uf == brasil[campo], f"{campo}: municípios {soma_mun}, estados {soma_uf}, Brasil {brasil[campo]}")
+
+for campo in ("nascidos_2025", "obitos_infantis_2025", "obitos_menores5_2025"):
+    soma_uf = sum(e[campo] for e in estados)
+    soma_mun = sum(m[campo] for m in municipios)
+    conferir(soma_uf == brasil[campo], f"{campo}: estados {soma_uf}, Brasil {brasil[campo]}")
+    conferir(soma_mun <= brasil[campo], f"{campo}: municípios {soma_mun} acima do Brasil {brasil[campo]}")
+
+conferir(brasil["obitos_infantis_2025"] == 29950, f"óbitos infantis de 2025: {brasil['obitos_infantis_2025']}")
+conferir(brasil["nascidos_2025"] == 2458390, f"nascidos vivos de 2025: {brasil['nascidos_2025']}")
+
+taxa = round(brasil["obitos_infantis_2025"] / brasil["nascidos_2025"] * 1000, 2)
+conferir(brasil["tmi_2025"] == taxa, f"taxa do Brasil {brasil['tmi_2025']} != {taxa}")
+
+rio = next(m for m in municipios if m["id"] == "3304557")
+conferir(rio["nome"] == "Rio de Janeiro", "o código 3304557 deveria ser o Rio de Janeiro")
+conferir(rio["nascidos_2025"] > 50000, "nascimentos do Rio de Janeiro abaixo do esperado")
+
+rj = next(e for e in estados if e["sigla"] == "RJ")
+conferir(rj["gasto_estado_2025"] == 10726347712.34, f"gasto do estado do RJ em 2025 veio {rj['gasto_estado_2025']}")
+conferir(rio["gasto_2025"] == 7645003822.44, f"gasto da prefeitura do Rio em 2025 veio {rio['gasto_2025']}")
+
+ripsa_2023 = next(p for p in brasil["ripsa_infantil"] if p["ano"] == 2023)
+conferir(ripsa_2023["obitos"] == 32521, f"óbitos infantis estimados da Ripsa em 2023: {ripsa_2023['obitos']}")
+
+conferir(brasil["populacao"] == 213421037, f"população do Brasil em 2025 veio {brasil['populacao']}")
+conferir(all(m["uf"] for m in municipios), "município sem UF")
+
+if erros:
+    print("Falhas:")
+    for erro in erros:
+        print("-", erro)
+    sys.exit(1)
+
+print(f"ok: {len(municipios)} municípios, mortalidade infantil 2025 {brasil['tmi_2025']} por mil")

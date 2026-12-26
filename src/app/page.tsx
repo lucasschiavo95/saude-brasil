@@ -1,0 +1,128 @@
+import Link from "next/link";
+import { Busca } from "@/components/busca";
+import { Indicador } from "@/components/indicador";
+import { Serie } from "@/components/serie";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { indiceBusca, painel } from "@/lib/dados";
+import { competenciaLeitos, decimal, inteiro, reais, variacao } from "@/lib/formato";
+
+export default function Home() {
+  const { brasil, estados } = painel;
+  const ranking = [...estados].sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
+  const mudanca = variacao(brasil.tmi_2025, brasil.tmi_2024);
+
+  return (
+    <div className="flex flex-col gap-10">
+      <section className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+        <div className="flex flex-col gap-4">
+          <p className="text-sm font-medium tracking-wide text-primary uppercase">Brasil, estados e municípios</p>
+          <h1 className="font-heading max-w-3xl text-4xl leading-tight tracking-tight sm:text-5xl">
+            Como está a saúde onde você mora
+          </h1>
+          <p className="max-w-2xl text-lg text-muted-foreground">
+            Mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
+            Busque a cidade, abra o estado ou compare o país.
+          </p>
+        </div>
+        <Busca itens={indiceBusca} />
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Indicador
+          titulo="Mortalidade infantil em 2025"
+          valor={`${decimal(brasil.tmi_2025, 1)} por mil`}
+          detalhe={`${inteiro(brasil.obitos_infantis_2025)} óbitos de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. ${mudanca ? `${mudanca} em relação a 2024.` : ""}`}
+        />
+        <Indicador
+          titulo="Menores de 5 anos em 2025"
+          valor={`${decimal(brasil.tm5_2025, 1)} por mil`}
+          detalhe={`${inteiro(brasil.obitos_menores5_2025)} óbitos de crianças de 0 a 4 anos, por mil nascidos vivos.`}
+        />
+        <Indicador
+          titulo="Leitos do SUS"
+          valor={decimal(brasil.leitos_sus_por_mil, 2)}
+          detalhe={`${inteiro(brasil.leitos_sus)} leitos SUS por mil habitantes, em ${competenciaLeitos(brasil.leitos_competencia)}.`}
+        />
+        <Indicador
+          titulo="Atenção primária"
+          valor={`${decimal(brasil.aps_cobertura, 1)}%`}
+          detalhe={`Cobertura potencial em ${brasil.aps_competencia}. Pode passar de 100% quando a capacidade das equipes supera a população.`}
+        />
+      </section>
+
+      <section className="grid items-start gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Gasto com saúde em 2025</CardTitle>
+            <CardDescription>
+              Despesa liquidada na função Saúde. O gasto do estado e o da prefeitura são contas diferentes e não devem ser somados com o da União.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-sm text-muted-foreground">Governos estaduais</p>
+              <p className="font-heading text-2xl">{reais(brasil.gasto_estados_2025)}</p>
+              <p className="text-sm text-muted-foreground">{brasil.estados_com_gasto} de 27 declarações</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Prefeituras</p>
+              <p className="font-heading text-2xl">{reais(brasil.gasto_prefeituras_2025)}</p>
+              <p className="text-sm text-muted-foreground">
+                {inteiro(brasil.prefeituras_com_gasto)} de {inteiro(brasil.municipios)} municípios
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Série oficial da Ripsa</CardTitle>
+            <CardDescription>
+              Taxa estimada de mortalidade infantil, com correção de sub-registro. Vai até o último ano publicado.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Serie pontos={brasil.ripsa_infantil} rotulo="Brasil, óbitos de menores de 1 ano por mil nascidos vivos" />
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-heading text-2xl">Estados em 2025</h2>
+            <p className="text-muted-foreground">Ordenados pela mortalidade infantil registrada.</p>
+          </div>
+          <Link href="/estados" className="text-sm font-medium text-primary hover:underline">
+            Ver tabela completa
+          </Link>
+        </div>
+        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr className="border-b">
+                <th className="px-4 py-3 font-medium">Estado</th>
+                <th className="px-4 py-3 font-medium">Mortalidade infantil</th>
+                <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
+                <th className="px-4 py-3 font-medium">Atenção primária</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.slice(0, 8).map((estado) => (
+                <tr key={estado.sigla} className="border-b last:border-0">
+                  <td className="px-4 py-3">
+                    <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
+                      {estado.nome}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)}</td>
+                  <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
+                  <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

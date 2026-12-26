@@ -1,0 +1,123 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Indicador } from "@/components/indicador";
+import { Serie } from "@/components/serie";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
+import { competenciaLeitos, decimal, inteiro, reais, variacao } from "@/lib/formato";
+
+export function generateStaticParams() {
+  return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
+}
+
+export default async function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
+  const { sigla } = await params;
+  const estado = estadoPorSigla(sigla);
+  if (!estado) notFound();
+
+  const cidades = municipiosDaUf(estado.sigla)
+    .filter((municipio) => municipio.nascidos_2025 >= 300)
+    .sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1))
+    .slice(0, 8);
+  const mudanca = variacao(estado.tmi_2025, estado.tmi_2024);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <p className="text-sm text-muted-foreground">
+          <Link href="/estados" className="hover:underline">
+            Estados
+          </Link>
+        </p>
+        <h1 className="font-heading mt-2 text-4xl tracking-tight">{estado.nome}</h1>
+        <p className="mt-2 text-muted-foreground">
+          {inteiro(estado.populacao)} habitantes em 2025 e {inteiro(estado.municipios)} municípios.
+        </p>
+      </div>
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Indicador
+          titulo="Mortalidade infantil em 2025"
+          valor={`${decimal(estado.tmi_2025, 1)} por mil`}
+          detalhe={`${inteiro(estado.obitos_infantis_2025)} óbitos e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ? `${mudanca} ante 2024.` : ""}`}
+        />
+        <Indicador
+          titulo="Menores de 5 anos"
+          valor={`${decimal(estado.tm5_2025, 1)} por mil`}
+          detalhe={`${inteiro(estado.obitos_menores5_2025)} óbitos de crianças de 0 a 4 anos.`}
+        />
+        <Indicador
+          titulo="Leitos do SUS"
+          valor={decimal(estado.leitos_sus_por_mil, 2)}
+          detalhe={`${inteiro(estado.leitos_sus)} leitos em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito fica no município do hospital.`}
+        />
+        <Indicador
+          titulo="Atenção primária"
+          valor={`${decimal(estado.aps_cobertura, 1)}%`}
+          detalhe={`Cobertura potencial em ${painel.brasil.aps_competencia}.`}
+        />
+      </section>
+
+      <section className="grid items-start gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Gasto com saúde</CardTitle>
+            <CardDescription>Despesa liquidada em 2025. Estado e prefeituras ficam separados.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-sm text-muted-foreground">Governo do estado</p>
+              <p className="font-heading text-2xl">{reais(estado.gasto_estado_2025)}</p>
+              <p className="text-sm text-muted-foreground">
+                {estado.gasto_estado_por_habitante_2025 === null
+                  ? "Sem declaração"
+                  : `${reais(estado.gasto_estado_por_habitante_2025)} por habitante`}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Prefeituras</p>
+              <p className="font-heading text-2xl">{reais(estado.gasto_prefeituras_2025)}</p>
+              <p className="text-sm text-muted-foreground">
+                {estado.prefeituras_com_gasto} de {estado.municipios} municípios com declaração
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Série da Ripsa</CardTitle>
+            <CardDescription>Taxa estimada de mortalidade infantil do estado.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Serie pontos={estado.ripsa_infantil} rotulo="Menores de 1 ano por mil nascidos vivos" />
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-2xl">Municípios com maior taxa em 2025</h2>
+        <p className="text-sm text-muted-foreground">Só entram cidades com pelo menos 300 nascidos vivos no ano.</p>
+        {cidades.length === 0 ? (
+          <p className="text-muted-foreground">Nenhum município deste estado teve 300 nascidos vivos em 2025.</p>
+        ) : (
+          <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+            {cidades.map((municipio) => (
+              <li key={municipio.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                  {municipio.nome}
+                </Link>
+                <span>
+                  {decimal(municipio.tmi_2025, 1)} por mil
+                  <span className="ml-3 text-muted-foreground">{inteiro(municipio.obitos_infantis_2025)} óbitos</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link href={`/municipios?uf=${estado.sigla}`} className="text-sm font-medium text-primary hover:underline">
+          Ver todos os municípios de {estado.nome}
+        </Link>
+      </section>
+    </div>
+  );
+}

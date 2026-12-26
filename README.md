@@ -1,0 +1,50 @@
+# Saúde no Brasil
+
+Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
+
+Os números vêm de fontes oficiais abertas. A página [Como ler](/metodologia) explica cada conta e o que ela não diz.
+
+## O que dá para fazer
+
+- Ver o Brasil: mortalidade infantil e de menores de 5 anos em 2025, leitos do SUS, atenção primária e gasto
+- Comparar os 27 estados
+- Buscar qualquer município e abrir a página dele
+- Filtrar e ordenar a lista de municípios
+- Ler a série estimada da Ripsa, de 2000 até o último ano publicado
+
+## Como rodar
+
+```bash
+npm install
+npm run dev
+```
+
+Os JSON em `src/data/` já vêm montados. Para refazer a base:
+
+```bash
+scripts/baixar.sh
+python3 scripts/baixar_gasto.py
+python3 scripts/montar_dados.py
+python3 scripts/testar_dados.py
+```
+
+`baixar.sh` grava os arquivos grandes em `/tmp/saude-raw`. O gasto de todos os municípios leva alguns minutos, porque o Siconfi responde um ente de cada vez.
+
+## Fontes
+
+| Dado | Fonte |
+|---|---|
+| Óbitos | SIM, Ministério da Saúde, arquivos de 2024 e 2025 |
+| Nascidos vivos | Sinasc, Ministério da Saúde, 2024 e 2025 |
+| Série estimada de mortalidade | Ripsa, Portal de Dados Abertos do SUS |
+| Leitos | CNES, leitos cadastrados, competência mais recente de 2026 no arquivo anual |
+| Atenção primária | Relatórios Públicos da APS, competência 10/2026 |
+| Gasto com saúde | Siconfi, DCA Anexo I-E, despesa liquidada da função 10 |
+| População e lista de municípios | IBGE, estimativa 2025 e API de localidades |
+
+## Cuidados
+
+- A taxa municipal usa o registro do SIM e do Sinasc. A série da Ripsa usa estimativa com correção de sub-registro. Não misture as duas.
+- Em município pequeno a taxa muda muito de um ano para outro. O ranking exige 300 nascidos vivos.
+- Leito conta no município do hospital.
+- Gasto da prefeitura e gasto do governo do estado são contas separadas. O gasto direto da União não entra.
