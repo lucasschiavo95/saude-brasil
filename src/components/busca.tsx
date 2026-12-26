@@ -21,13 +21,13 @@ export function Busca({ itens, id }: { itens: ItemBusca[]; id?: string }) {
     setTermo("");
     setAberto(false);
     setAtivo(0);
-    router.push(`/municipio/${item.id}`);
+    router.push(item.href ?? `/municipio/${item.id}`);
   }
 
   return (
     <div className="relative w-full">
       <label htmlFor={campoId} className="sr-only">
-        Buscar município
+        Buscar município ou estado
       </label>
       <Input
         id={campoId}
@@ -37,7 +37,7 @@ export function Busca({ itens, id }: { itens: ItemBusca[]; id?: string }) {
         aria-autocomplete="list"
         aria-activedescendant={mostrar && resultados[ativo] ? `${listaId}-${resultados[ativo].id}` : undefined}
         value={termo}
-        placeholder="Buscar município, como Campinas ou Niterói"
+        placeholder="Buscar município ou estado, como Campinas ou Ceará"
         autoComplete="off"
         className="h-12 bg-card text-base"
         onChange={(evento) => {
@@ -86,7 +86,7 @@ export function Busca({ itens, id }: { itens: ItemBusca[]; id?: string }) {
                   <span>
                     <span className="block font-medium">{item.nome}</span>
                     <span className="text-muted-foreground">
-                      {item.uf_nome}
+                      {item.tipo === "estado" ? "Estado" : item.uf_nome}
                       {item.populacao ? ` · ${inteiro(item.populacao)} habitantes` : ""}
                     </span>
                   </span>

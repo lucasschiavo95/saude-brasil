@@ -8,8 +8,10 @@ Os números vêm de fontes oficiais abertas. A página Como ler explica cada con
 
 - Ver o Brasil: mortalidade infantil e de menores de 5 anos em 2025, leitos do SUS, atenção primária e gasto
 - Comparar os 27 estados
-- Buscar qualquer município e abrir a página dele
+- Buscar qualquer município ou estado e abrir a página
+- Comparar dois lugares lado a lado
 - Filtrar e ordenar a lista de municípios
+- Baixar a tabela dos municípios
 - Ler a série estimada da Ripsa, de 2000 até o último ano publicado
 - Alternar entre o modo claro e o modo noturno
 

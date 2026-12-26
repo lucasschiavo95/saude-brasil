@@ -25,6 +25,15 @@ test("termo curto não devolve lista", () => {
   assert.deepEqual(buscarMunicipios(itens, "c"), []);
 });
 
+test("estado pelo nome ou pela sigla vem na busca", () => {
+  const comEstado = [
+    { id: "uf-SP", nome: "São Paulo", uf: "SP", uf_nome: "Estado", populacao: 46000000, tipo: "estado" as const },
+    { id: "3550308", nome: "São Paulo", uf: "SP", uf_nome: "São Paulo", populacao: 12000000, tipo: "municipio" as const },
+  ];
+  assert.equal(buscarMunicipios(comEstado, "são paulo")[0]?.tipo, "estado");
+  assert.equal(buscarMunicipios(comEstado, "sp")[0]?.nome, "São Paulo");
+});
+
 test("plural e variação da taxa", () => {
   assert.equal(quantidade(1, "óbito", "óbitos"), "1 óbito");
   assert.equal(quantidade(2, "óbito", "óbitos"), "2 óbitos");

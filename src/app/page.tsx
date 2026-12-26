@@ -34,13 +34,17 @@ export default function Home() {
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
             Mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
-            Busque a cidade, abra o estado ou compare o país.
+            Busque a cidade ou o estado, abra os números e compare dois lugares.
           </p>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Os arquivos de óbitos e nascimentos de 2025 foram atualizados em {atualizacaoVital2025}.
             Anos recentes ainda podem ser revistos pela fonte.{" "}
             <Link href="/metodologia" className="font-medium text-primary hover:underline">
               Como ler estes números
+            </Link>
+            {" · "}
+            <Link href="/comparar" className="font-medium text-primary hover:underline">
+              Comparar dois lugares
             </Link>
           </p>
         </div>

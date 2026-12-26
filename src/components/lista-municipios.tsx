@@ -20,7 +20,7 @@ type Linha = {
 };
 
 const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
-const ORDENS = ["nome", "mortalidade", "leitos", "gasto"] as const;
+const ORDENS = ["nome", "mortalidade", "leitos", "aps", "populacao", "gasto"] as const;
 const PAGINA = 40;
 
 function taxaVisivel(municipio: Linha): string {
@@ -75,6 +75,8 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
         return taxaB - taxaA;
       }
       if (ordem === "leitos") return (b.leitos_sus_por_mil ?? -1) - (a.leitos_sus_por_mil ?? -1);
+      if (ordem === "aps") return (b.aps_cobertura ?? -1) - (a.aps_cobertura ?? -1);
+      if (ordem === "populacao") return (b.populacao ?? -1) - (a.populacao ?? -1);
       if (ordem === "gasto") return (b.gasto_por_habitante_2025 ?? -1) - (a.gasto_por_habitante_2025 ?? -1);
       return a.nome.localeCompare(b.nome, "pt-BR");
     });
@@ -127,6 +129,8 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
             <option value="nome">Ordem alfabética</option>
             <option value="mortalidade">Maior mortalidade infantil</option>
             <option value="leitos">Mais leitos SUS por mil habitantes</option>
+            <option value="aps">Maior cobertura da atenção primária</option>
+            <option value="populacao">Maior população</option>
             <option value="gasto">Maior gasto da prefeitura por habitante</option>
           </select>
         </label>

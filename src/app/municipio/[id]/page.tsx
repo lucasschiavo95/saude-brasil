@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
+import { TabelaComparacao } from "@/components/tabela-comparacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
 import { estadoPorSigla, municipioPorId, municipios, painel } from "@/lib/dados";
 import {
   competenciaLeitos,
@@ -48,6 +50,8 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
     : poucos
       ? quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")
       : taxaPorMilNascidos(municipio.tm5_2025);
+  const posicao = frasePosicao(municipio, estado);
+  const parecidas = cidadesParecidas(municipio);
 
   return (
     <div className="flex flex-col gap-8">
@@ -113,6 +117,21 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
         />
       </section>
 
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-2xl">Comparado com o estado e o Brasil</h2>
+        <p className="text-sm text-muted-foreground">
+          {posicao ?? "Com menos de 300 nascidos vivos, a cidade fica fora do ranking de taxas. Os óbitos e os nascimentos continuam na tabela."}
+          {" "}
+          O gasto abaixo é o da prefeitura, por habitante.
+        </p>
+        <TabelaComparacao
+          linhas={[linhaMunicipio(municipio), ...(estado ? [linhaEstado(estado)] : []), linhaBrasil()]}
+        />
+        <Link href={`/comparar?a=${municipio.id}&b=${municipio.uf}`} className="text-sm font-medium text-primary underline underline-offset-2">
+          Comparar com outro lugar
+        </Link>
+      </section>
+
       <Card>
         <CardHeader>
           <CardTitle>Gasto da prefeitura com saúde</CardTitle>
@@ -142,11 +161,31 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
         <p>
           2024: {quantidade(municipio.obitos_infantis_2024, "óbito infantil", "óbitos infantis")} e {inteiro(municipio.nascidos_2024)} nascidos vivos
           {poucos ? "." : `, taxa de ${decimal(municipio.tmi_2024, 1)} por mil nascidos vivos.`}
+          {" "}
+          Menores de 5 anos em 2024: {quantidade(municipio.obitos_menores5_2024, "óbito", "óbitos")}.
         </p>
         <p>
-          Brasil em 2025: {decimal(painel.brasil.tmi_2025, 1)} óbitos infantis por mil nascidos vivos.
+          <Link href={`/municipios?uf=${municipio.uf}`} className="font-medium text-primary underline underline-offset-2">
+            Ver os municípios de {municipio.uf_nome}
+          </Link>
         </p>
       </section>
+
+      {parecidas.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-heading text-2xl">Cidades de população parecida em {municipio.uf_nome}</h2>
+          <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+            {parecidas.map((cidade) => (
+              <li key={cidade.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <Link href={`/municipio/${cidade.id}`} className="font-medium hover:underline">
+                  {cidade.nome}
+                </Link>
+                <span className="text-muted-foreground">{inteiro(cidade.populacao)} habitantes</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

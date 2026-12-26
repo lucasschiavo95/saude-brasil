@@ -17,10 +17,23 @@ export function municipiosDaUf(sigla: string): Municipio[] {
   return municipios.filter((municipio) => municipio.uf === sigla.toUpperCase());
 }
 
-export const indiceBusca = municipios.map((municipio) => ({
-  id: municipio.id,
-  nome: municipio.nome,
-  uf: municipio.uf,
-  uf_nome: municipio.uf_nome,
-  populacao: municipio.populacao,
-}));
+export const indiceBusca = [
+  ...painel.estados.map((estado) => ({
+    id: `uf-${estado.sigla}`,
+    nome: estado.nome,
+    uf: estado.sigla,
+    uf_nome: "Estado",
+    populacao: estado.populacao,
+    href: `/uf/${estado.sigla.toLowerCase()}`,
+    tipo: "estado" as const,
+  })),
+  ...municipios.map((municipio) => ({
+    id: municipio.id,
+    nome: municipio.nome,
+    uf: municipio.uf,
+    uf_nome: municipio.uf_nome,
+    populacao: municipio.populacao,
+    href: `/municipio/${municipio.id}`,
+    tipo: "municipio" as const,
+  })),
+];

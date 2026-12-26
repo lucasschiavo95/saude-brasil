@@ -6,6 +6,8 @@ export type ItemBusca = {
   uf: string;
   uf_nome: string;
   populacao: number | null;
+  href?: string;
+  tipo?: "municipio" | "estado";
 };
 
 function pontos(nome: string, busca: string): number {
@@ -25,6 +27,7 @@ export function buscarMunicipios(itens: ItemBusca[], termo: string, limite = 8):
       const estado = semAcento(item.uf_nome);
       const comUf = `${nome} ${item.uf.toLowerCase()}`;
       let nota = pontos(nome, busca);
+      if (item.tipo === "estado" && (nome === busca || item.uf.toLowerCase() === busca)) nota = 0;
       if (nota === 9 && (comUf.includes(busca) || estado === busca || item.uf.toLowerCase() === busca)) {
         nota = 3;
       }
@@ -33,6 +36,7 @@ export function buscarMunicipios(itens: ItemBusca[], termo: string, limite = 8):
     .filter((linha) => linha.nota < 9)
     .sort((a, b) => {
       if (a.nota !== b.nota) return a.nota - b.nota;
+      if (a.item.tipo !== b.item.tipo) return a.item.tipo === "estado" ? -1 : 1;
       return (b.item.populacao ?? 0) - (a.item.populacao ?? 0);
     })
     .slice(0, limite)

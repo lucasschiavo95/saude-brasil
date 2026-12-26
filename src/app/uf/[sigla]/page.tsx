@@ -35,10 +35,12 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
   const estado = estadoPorSigla(sigla);
   if (!estado) notFound();
 
-  const cidades = municipiosDaUf(estado.sigla)
+  const ranking = municipiosDaUf(estado.sigla)
     .filter((municipio) => municipio.nascidos_2025 >= 300)
-    .sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1))
-    .slice(0, 8);
+    .sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
+  const cidades = ranking.slice(0, 8);
+  const menores = [...ranking].reverse().slice(0, 8);
+  const ripsaMenores5 = estado.ripsa_menores5.at(-1);
   const mudanca = fraseVariacao(estado.tmi_2025, estado.tmi_2024, 2024);
   const ripsa = estado.ripsa_infantil.at(-1);
 
@@ -119,6 +121,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
               {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil nascidos vivos.` : ""}
               {" "}
               A série vai até {ripsa?.ano ?? "o último ano publicado"} e não continua a taxa registrada de 2025, {decimal(estado.tmi_2025, 1)} por mil nascidos vivos.
+              {ripsaMenores5 ? ` Para menores de 5 anos, a estimativa de ${ripsaMenores5.ano} foi ${decimal(ripsaMenores5.taxa, 1)} por mil nascidos vivos.` : ""}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -154,6 +157,47 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         )}
         <Link href={`/municipios?uf=${estado.sigla}`} className="text-sm font-medium text-primary hover:underline">
           Ver todos os municípios de {estado.nome}
+        </Link>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-2xl">Municípios com menor taxa em 2025</h2>
+        <p className="text-sm text-muted-foreground">Também só entram cidades com pelo menos 300 nascidos vivos. Taxa menor não prova, sozinha, serviço melhor.</p>
+        {menores.length === 0 ? (
+          <p className="text-muted-foreground">Nenhum município deste estado teve 300 nascidos vivos em 2025.</p>
+        ) : (
+          <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+            {menores.map((municipio) => (
+              <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                  {municipio.nome}
+                </Link>
+                <span className="text-right">
+                  {decimal(municipio.tmi_2025, 1)} por mil nascidos vivos
+                  <span className="mt-1 block text-muted-foreground sm:mt-0 sm:ml-3 sm:inline">
+                    {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} e {inteiro(municipio.nascidos_2025)} nascidos vivos
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-2xl">Gasto do governo do estado, 2019 a 2025</h2>
+        <p className="text-sm text-muted-foreground">Despesa liquidada na função Saúde. Não inclui o gasto das prefeituras.</p>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {estado.serie_gasto_estado.map((ponto) => (
+            <li key={ponto.ano} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              <p className="text-sm text-muted-foreground">{ponto.ano}</p>
+              <p className="font-heading text-xl">{reais(ponto.liquidada)}</p>
+            </li>
+          ))}
+        </ul>
+        <Fonte itens={["gasto"]} />
+        <Link href={`/comparar?a=${estado.sigla}&b=BR`} className="text-sm font-medium text-primary underline underline-offset-2">
+          Comparar {estado.nome} com o Brasil
         </Link>
       </section>
     </div>
