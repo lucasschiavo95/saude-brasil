@@ -46,6 +46,44 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Mortalidade neonatal</h2>
+        <p>
+          A mortalidade neonatal conta as mortes nos primeiros 28 dias completos de vida, divididas pelos nascidos vivos,
+          vezes mil. No registro de idade do SIM, entram horas, dias de 0 a 27 e os códigos que indicam menos de 1 dia.
+          As mortes de 28 dias até completar 1 ano aparecem à parte, como óbitos depois do período neonatal. Em 2025, as
+          duas faixas somam os {brasil.obitos_infantis_2025.toLocaleString("pt-BR")} óbitos de menores de 1 ano.
+        </p>
+        <Fonte itens={["sim", "sinasc"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Peso, gestação, pré-natal e tipo de parto</h2>
+        <p>
+          Esses números vêm do Sinasc, pelo município de residência da mãe. Baixo peso é nascer com menos de 2.500 gramas.
+          Prematuro é nascer antes de 37 semanas. Pré-natal com sete consultas ou mais usa a faixa já agrupada no arquivo.
+          Cesárea usa o tipo de parto informado.
+        </p>
+        <p>
+          Cada porcentagem divide pelo número de nascimentos em que aquele campo foi preenchido, e não pelo total de
+          nascidos vivos. Peso ignorado, gestação ignorada, consultas ignoradas ou parto ignorado ficam de fora daquela
+          conta. Em 2025, {brasil.peso_informado_2025.toLocaleString("pt-BR")} nascimentos tinham peso,{" "}
+          {brasil.gestacao_informada_2025.toLocaleString("pt-BR")} tinham a duração da gestação,{" "}
+          {brasil.consultas_informadas_2025.toLocaleString("pt-BR")} tinham o número de consultas e{" "}
+          {brasil.parto_informado_2025.toLocaleString("pt-BR")} tinham o tipo de parto, de um total de{" "}
+          {brasil.nascidos_2025.toLocaleString("pt-BR")}.
+        </p>
+        <Fonte itens={["sinasc"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Regiões</h2>
+        <p>
+          A tabela das cinco regiões soma os óbitos, os nascimentos e os demais registros dos estados de cada região.
+          A taxa regional não é a média das taxas dos estados.
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">Leitos</h2>
         <p>
           Os leitos vêm do cadastro de estabelecimentos de saúde, o CNES, em {competenciaLeitos(brasil.leitos_competencia)}.

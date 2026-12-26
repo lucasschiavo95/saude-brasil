@@ -5,7 +5,25 @@ export type PontoRipsa = {
   taxa: number | null;
 };
 
-export type Estado = {
+export type DetalheVital = {
+  obitos_neonatais_2025: number;
+  obitos_pos_neonatais_2025: number;
+  tmn_2025: number | null;
+  baixo_peso_2025: number;
+  peso_informado_2025: number;
+  baixo_peso_pct_2025: number | null;
+  prematuros_2025: number;
+  gestacao_informada_2025: number;
+  prematuros_pct_2025: number | null;
+  prenatal_7mais_2025: number;
+  consultas_informadas_2025: number;
+  prenatal_7mais_pct_2025: number | null;
+  cesareas_2025: number;
+  parto_informado_2025: number;
+  cesareas_pct_2025: number | null;
+};
+
+export type Estado = DetalheVital & {
   codigo: number;
   sigla: string;
   nome: string;
@@ -33,7 +51,7 @@ export type Estado = {
   ripsa_menores5: PontoRipsa[];
 };
 
-export type Municipio = {
+export type Municipio = DetalheVital & {
   id: string;
   nome: string;
   uf: string;
@@ -60,7 +78,7 @@ export type Municipio = {
   gasto_por_habitante_2025: number | null;
 };
 
-export type Brasil = {
+export type Brasil = DetalheVital & {
   populacao: number;
   municipios: number;
   nascidos_2024: number;

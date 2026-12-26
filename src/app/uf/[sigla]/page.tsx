@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
+import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
@@ -58,11 +59,17 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         </p>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={taxaPorMilNascidos(estado.tmi_2025)}
           detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
+        />
+        <Indicador
+          titulo="Mortalidade neonatal em 2025"
+          valor={taxaPorMilNascidos(estado.tmn_2025)}
+          detalhe={`${quantidade(estado.obitos_neonatais_2025, "óbito", "óbitos")} nos primeiros 28 dias. Depois desse prazo, até completar 1 ano, foram ${inteiro(estado.obitos_pos_neonatais_2025)} óbitos. No Brasil, a taxa neonatal foi ${decimal(painel.brasil.tmn_2025, 1)} por mil nascidos vivos.`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
@@ -84,6 +91,8 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
           fonte={<Fonte itens={["aps"]} />}
         />
       </section>
+
+      <PerfilNascimentos dados={estado} />
 
       <section className="grid items-start gap-4 lg:grid-cols-2">
         <Card>

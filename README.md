@@ -1,12 +1,13 @@
 # Saúde no Brasil
 
-Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
+Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
 
 Os números vêm de fontes oficiais abertas. A página Como ler explica cada conta e o que ela não diz. Os arquivos de óbitos e nascimentos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos.
 
 ## O que dá para fazer
 
-- Ver o Brasil: mortalidade infantil e de menores de 5 anos em 2025, leitos do SUS, atenção primária e gasto
+- Ver o Brasil: mortalidade infantil, neonatal e de menores de 5 anos em 2025, peso ao nascer, prematuridade, pré-natal, cesáreas, leitos do SUS, atenção primária e gasto
+- Ver as cinco regiões, com a taxa somada a partir dos estados
 - Comparar os 27 estados
 - Buscar qualquer município ou estado e abrir a página
 - Comparar dois lugares lado a lado
@@ -54,6 +55,7 @@ python3 scripts/testar_dados.py
 ## Cuidados
 
 - A taxa municipal usa o registro do SIM e do Sinasc. A série da Ripsa usa estimativa com correção de sub-registro. Não misture as duas.
+- A mortalidade neonatal conta os primeiros 28 dias. Peso, gestação, pré-natal e tipo de parto usam só os nascimentos com aquele campo preenchido.
 - Os arquivos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos.
 - Em município pequeno a taxa muda muito de um ano para outro. O ranking exige 300 nascidos vivos. A página da cidade destaca os óbitos e os nascimentos.
 - Leito conta no município do hospital. A taxa de leitos é por mil habitantes.

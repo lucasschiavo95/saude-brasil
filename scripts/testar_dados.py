@@ -35,9 +35,25 @@ for campo in ("nascidos_2025", "obitos_infantis_2025", "obitos_menores5_2025"):
 
 conferir(brasil["obitos_infantis_2025"] == 29950, f"óbitos infantis de 2025: {brasil['obitos_infantis_2025']}")
 conferir(brasil["nascidos_2025"] == 2458390, f"nascidos vivos de 2025: {brasil['nascidos_2025']}")
+conferir(brasil["obitos_neonatais_2025"] == 20413, f"óbitos neonatais de 2025: {brasil['obitos_neonatais_2025']}")
+conferir(brasil["obitos_pos_neonatais_2025"] == 9537, f"óbitos pós-neonatais de 2025: {brasil['obitos_pos_neonatais_2025']}")
+conferir(
+    brasil["obitos_neonatais_2025"] + brasil["obitos_pos_neonatais_2025"] == brasil["obitos_infantis_2025"],
+    "neonatal e pós-neonatal não fecham com os óbitos infantis",
+)
+conferir(brasil["cesareas_2025"] == 1511694, f"cesáreas de 2025: {brasil['cesareas_2025']}")
 
 taxa = round(brasil["obitos_infantis_2025"] / brasil["nascidos_2025"] * 1000, 2)
 conferir(brasil["tmi_2025"] == taxa, f"taxa do Brasil {brasil['tmi_2025']} != {taxa}")
+taxa_neonatal = round(brasil["obitos_neonatais_2025"] / brasil["nascidos_2025"] * 1000, 2)
+conferir(brasil["tmn_2025"] == taxa_neonatal, f"taxa neonatal do Brasil {brasil['tmn_2025']} != {taxa_neonatal}")
+baixo_peso = round(brasil["baixo_peso_2025"] / brasil["peso_informado_2025"] * 100, 1)
+conferir(brasil["baixo_peso_pct_2025"] == baixo_peso, f"baixo peso do Brasil {brasil['baixo_peso_pct_2025']} != {baixo_peso}")
+
+for municipio in municipios:
+    if municipio["obitos_neonatais_2025"] + municipio["obitos_pos_neonatais_2025"] != municipio["obitos_infantis_2025"]:
+        conferir(False, f"{municipio['nome']} não fecha a faixa neonatal")
+        break
 
 rio = next(m for m in municipios if m["id"] == "3304557")
 conferir(rio["nome"] == "Rio de Janeiro", "o código 3304557 deveria ser o Rio de Janeiro")

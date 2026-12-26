@@ -18,7 +18,7 @@ const heading = Fraunces({
 export const metadata: Metadata = {
   title: "Saúde no Brasil",
   description:
-    "Mortalidade infantil, leitos do SUS, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
+    "Mortalidade infantil e neonatal, nascimentos, leitos do SUS, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
 };
 
 const temaInicial = `(function(){try{var salvo=localStorage.getItem("tema");var escuro=salvo==="escuro"||(salvo!=="claro"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(escuro)document.documentElement.classList.add("dark");}catch(e){}})();`;
@@ -28,6 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
+        <meta property="og:title" content="Saúde no Brasil" />
+        <meta property="og:image" content="/og.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a

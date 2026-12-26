@@ -9,7 +9,10 @@ export type LinhaComparacao = {
   nascidos_2025: number;
   obitos_infantis_2025: number;
   tmi_2025: number | null;
+  tmn_2025: number | null;
   tm5_2025: number | null;
+  baixo_peso_pct_2025: number | null;
+  cesareas_pct_2025: number | null;
   leitos_sus_por_mil: number | null;
   aps_cobertura: number | null;
   gasto_municipal_por_habitante: number | null;
@@ -29,7 +32,10 @@ export function linhaMunicipio(municipio: Municipio): LinhaComparacao {
     nascidos_2025: municipio.nascidos_2025,
     obitos_infantis_2025: municipio.obitos_infantis_2025,
     tmi_2025: municipio.tmi_2025,
+    tmn_2025: municipio.tmn_2025,
     tm5_2025: municipio.tm5_2025,
+    baixo_peso_pct_2025: municipio.baixo_peso_pct_2025,
+    cesareas_pct_2025: municipio.cesareas_pct_2025,
     leitos_sus_por_mil: municipio.leitos_sus_por_mil,
     aps_cobertura: municipio.aps_cobertura,
     gasto_municipal_por_habitante: municipio.gasto_por_habitante_2025,
@@ -45,7 +51,10 @@ export function linhaEstado(estado: Estado): LinhaComparacao {
     nascidos_2025: estado.nascidos_2025,
     obitos_infantis_2025: estado.obitos_infantis_2025,
     tmi_2025: estado.tmi_2025,
+    tmn_2025: estado.tmn_2025,
     tm5_2025: estado.tm5_2025,
+    baixo_peso_pct_2025: estado.baixo_peso_pct_2025,
+    cesareas_pct_2025: estado.cesareas_pct_2025,
     leitos_sus_por_mil: estado.leitos_sus_por_mil,
     aps_cobertura: estado.aps_cobertura,
     gasto_municipal_por_habitante: porHabitante(estado.gasto_prefeituras_2025, estado.populacao),
@@ -62,7 +71,10 @@ export function linhaBrasil(): LinhaComparacao {
     nascidos_2025: brasil.nascidos_2025,
     obitos_infantis_2025: brasil.obitos_infantis_2025,
     tmi_2025: brasil.tmi_2025,
+    tmn_2025: brasil.tmn_2025,
     tm5_2025: brasil.tm5_2025,
+    baixo_peso_pct_2025: brasil.baixo_peso_pct_2025,
+    cesareas_pct_2025: brasil.cesareas_pct_2025,
     leitos_sus_por_mil: brasil.leitos_sus_por_mil,
     aps_cobertura: brasil.aps_cobertura,
     gasto_municipal_por_habitante: porHabitante(brasil.gasto_prefeituras_2025, brasil.populacao),

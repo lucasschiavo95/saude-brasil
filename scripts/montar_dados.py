@@ -65,6 +65,29 @@ def eh_infantil(idade: str) -> bool:
     return idade[0] in "0123" or idade == "400"
 
 
+def eh_neonatal(idade: str) -> bool:
+    idade = (idade or "").strip()
+    if len(idade) != 3 or not idade.isdigit():
+        return False
+    if idade[0] in "01" or idade in {"100", "200"}:
+        return True
+    if idade[0] != "2":
+        return False
+    dias = int(idade[1:])
+    return 1 <= dias <= 27
+
+
+def eh_pos_neonatal(idade: str) -> bool:
+    idade = (idade or "").strip()
+    if len(idade) != 3 or not idade.isdigit():
+        return False
+    if idade[0] == "3" or idade == "300":
+        return True
+    if idade[0] != "2":
+        return False
+    return int(idade[1:]) >= 28
+
+
 def eh_menor_de_cinco(idade: str) -> bool:
     if eh_infantil(idade):
         return True
@@ -110,6 +133,88 @@ def contar_obitos(ano: int, municipios_validos: set[str]) -> tuple[dict, dict, d
                 if menor:
                     menores_uf[uf] += 1
     return infantis, menores, infantis_uf, menores_uf, sem_municipio
+
+
+def contar_faixa_infantil(municipios_validos: set[str]) -> tuple[dict, dict, dict, dict]:
+    neonatal: dict[str, int] = defaultdict(int)
+    pos: dict[str, int] = defaultdict(int)
+    neonatal_uf: dict[str, int] = defaultdict(int)
+    pos_uf: dict[str, int] = defaultdict(int)
+    for row in linhas_zip(RAW / "sim2025.zip"):
+        if row.get("TIPOBITO") != "2":
+            continue
+        idade = row.get("IDADE") or ""
+        neo = eh_neonatal(idade)
+        tarde = eh_pos_neonatal(idade)
+        if not neo and not tarde:
+            continue
+        mun = (row.get("CODMUNRES") or "").strip()
+        if mun in municipios_validos:
+            if neo:
+                neonatal[mun] += 1
+            if tarde:
+                pos[mun] += 1
+            continue
+        uf = mun[:2] if len(mun) >= 2 and mun[:2].isdigit() else ""
+        if uf:
+            if neo:
+                neonatal_uf[uf] += 1
+            if tarde:
+                pos_uf[uf] += 1
+    return neonatal, pos, neonatal_uf, pos_uf
+
+
+def contar_perfil_nascidos(municipios_validos: set[str]) -> dict[str, dict[str, int]]:
+    campos = (
+        "peso_informado",
+        "baixo_peso",
+        "gestacao_informada",
+        "prematuros",
+        "consultas_informadas",
+        "prenatal_7mais",
+        "parto_informado",
+        "cesareas",
+    )
+    por_mun: dict[str, dict[str, int]] = defaultdict(lambda: {campo: 0 for campo in campos})
+    por_uf: dict[str, dict[str, int]] = defaultdict(lambda: {campo: 0 for campo in campos})
+
+    def somar(alvo: dict[str, int], row: dict) -> None:
+        peso = (row.get("PESO") or "").strip()
+        if peso.isdigit() and int(peso) > 0:
+            alvo["peso_informado"] += 1
+            if int(peso) < 2500:
+                alvo["baixo_peso"] += 1
+        gestacao = (row.get("GESTACAO") or "").strip()
+        if gestacao in {"1", "2", "3", "4", "5", "6"}:
+            alvo["gestacao_informada"] += 1
+            if gestacao in {"1", "2", "3", "4"}:
+                alvo["prematuros"] += 1
+        consultas = (row.get("CONSULTAS") or "").strip()
+        if consultas in {"1", "2", "3", "4"}:
+            alvo["consultas_informadas"] += 1
+            if consultas == "4":
+                alvo["prenatal_7mais"] += 1
+        parto = (row.get("PARTO") or "").strip()
+        if parto in {"1", "2"}:
+            alvo["parto_informado"] += 1
+            if parto == "2":
+                alvo["cesareas"] += 1
+
+    for row in linhas_zip(RAW / "sinasc2025.zip"):
+        mun = (row.get("CODMUNRES") or "").strip()
+        if mun in municipios_validos:
+            somar(por_mun[mun], row)
+            continue
+        uf = mun[:2] if len(mun) >= 2 and mun[:2].isdigit() else ""
+        if uf:
+            somar(por_uf[uf], row)
+    return {"mun": por_mun, "uf": por_uf}
+
+
+def proporcao(num: int, den: int) -> float | None:
+    if den <= 0:
+        return None
+    return round(num / den * 100, 1)
 
 
 def contar_nascidos(ano: int, municipios_validos: set[str]) -> tuple[dict, dict, int]:
@@ -265,6 +370,15 @@ def main() -> None:
             flush=True,
         )
 
+    print("lendo faixa neonatal e perfil dos nascimentos", flush=True)
+    neonatal, pos_neonatal, neonatal_uf, pos_uf = contar_faixa_infantil(validos)
+    perfil = contar_perfil_nascidos(validos)
+    print(
+        f"  neonatal {sum(neonatal.values()) + sum(neonatal_uf.values())} "
+        f"pos {sum(pos_neonatal.values()) + sum(pos_uf.values())}",
+        flush=True,
+    )
+
     competencia_leitos, leitos_sus, leitos_exist = ler_leitos()
     print("leitos", competencia_leitos, sum(leitos_sus.values()), flush=True)
 
@@ -305,10 +419,26 @@ def main() -> None:
             "aps_esf": item_aps.get("qtEsf") if item_aps else None,
             "gasto_2024": gasto_valor((gasto_mun.get(codigo7) or {}).get("2024")),
             "gasto_2025": gasto_valor((gasto_mun.get(codigo7) or {}).get("2025")),
+            "obitos_neonatais_2025": neonatal.get(codigo6, 0),
+            "obitos_pos_neonatais_2025": pos_neonatal.get(codigo6, 0),
         }
+        detalhe = perfil["mun"].get(codigo6) or {}
+        registro["baixo_peso_2025"] = detalhe.get("baixo_peso", 0)
+        registro["peso_informado_2025"] = detalhe.get("peso_informado", 0)
+        registro["prematuros_2025"] = detalhe.get("prematuros", 0)
+        registro["gestacao_informada_2025"] = detalhe.get("gestacao_informada", 0)
+        registro["prenatal_7mais_2025"] = detalhe.get("prenatal_7mais", 0)
+        registro["consultas_informadas_2025"] = detalhe.get("consultas_informadas", 0)
+        registro["cesareas_2025"] = detalhe.get("cesareas", 0)
+        registro["parto_informado_2025"] = detalhe.get("parto_informado", 0)
         registro["tmi_2024"] = taxa(registro["obitos_infantis_2024"], registro["nascidos_2024"])
         registro["tmi_2025"] = taxa(registro["obitos_infantis_2025"], registro["nascidos_2025"])
         registro["tm5_2025"] = taxa(registro["obitos_menores5_2025"], registro["nascidos_2025"])
+        registro["tmn_2025"] = taxa(registro["obitos_neonatais_2025"], registro["nascidos_2025"])
+        registro["baixo_peso_pct_2025"] = proporcao(registro["baixo_peso_2025"], registro["peso_informado_2025"])
+        registro["prematuros_pct_2025"] = proporcao(registro["prematuros_2025"], registro["gestacao_informada_2025"])
+        registro["prenatal_7mais_pct_2025"] = proporcao(registro["prenatal_7mais_2025"], registro["consultas_informadas_2025"])
+        registro["cesareas_pct_2025"] = proporcao(registro["cesareas_2025"], registro["parto_informado_2025"])
         registro["leitos_sus_por_mil"] = por_mil(registro["leitos_sus"], pop or 0)
         if registro["gasto_2025"] is not None and pop:
             registro["gasto_por_habitante_2025"] = round(registro["gasto_2025"] / pop, 2)
@@ -329,6 +459,17 @@ def main() -> None:
         inf_2025 = sum(m["obitos_infantis_2025"] for m in filhos) + mort[2025]["infantis_uf"].get(uf, 0)
         inf_2024 = sum(m["obitos_infantis_2024"] for m in filhos) + mort[2024]["infantis_uf"].get(uf, 0)
         m5_2025 = sum(m["obitos_menores5_2025"] for m in filhos) + mort[2025]["menores_uf"].get(uf, 0)
+        neo_2025 = sum(m["obitos_neonatais_2025"] for m in filhos) + neonatal_uf.get(uf, 0)
+        pos_2025 = sum(m["obitos_pos_neonatais_2025"] for m in filhos) + pos_uf.get(uf, 0)
+        extra_uf = perfil["uf"].get(uf) or {}
+        baixo = sum(m["baixo_peso_2025"] for m in filhos) + extra_uf.get("baixo_peso", 0)
+        peso_ok = sum(m["peso_informado_2025"] for m in filhos) + extra_uf.get("peso_informado", 0)
+        prematuros = sum(m["prematuros_2025"] for m in filhos) + extra_uf.get("prematuros", 0)
+        gestacao_ok = sum(m["gestacao_informada_2025"] for m in filhos) + extra_uf.get("gestacao_informada", 0)
+        prenatal = sum(m["prenatal_7mais_2025"] for m in filhos) + extra_uf.get("prenatal_7mais", 0)
+        consultas_ok = sum(m["consultas_informadas_2025"] for m in filhos) + extra_uf.get("consultas_informadas", 0)
+        cesareas = sum(m["cesareas_2025"] for m in filhos) + extra_uf.get("cesareas", 0)
+        parto_ok = sum(m["parto_informado_2025"] for m in filhos) + extra_uf.get("parto_informado", 0)
         sus = sum(m["leitos_sus"] for m in filhos)
         exist = sum(m["leitos_existentes"] for m in filhos)
         cap = sum(m["aps_capacidade"] or 0 for m in filhos)
@@ -354,6 +495,21 @@ def main() -> None:
                 "tmi_2024": taxa(inf_2024, nasc_2024),
                 "tmi_2025": taxa(inf_2025, nasc_2025),
                 "tm5_2025": taxa(m5_2025, nasc_2025),
+                "obitos_neonatais_2025": neo_2025,
+                "obitos_pos_neonatais_2025": pos_2025,
+                "tmn_2025": taxa(neo_2025, nasc_2025),
+                "baixo_peso_2025": baixo,
+                "peso_informado_2025": peso_ok,
+                "baixo_peso_pct_2025": proporcao(baixo, peso_ok),
+                "prematuros_2025": prematuros,
+                "gestacao_informada_2025": gestacao_ok,
+                "prematuros_pct_2025": proporcao(prematuros, gestacao_ok),
+                "prenatal_7mais_2025": prenatal,
+                "consultas_informadas_2025": consultas_ok,
+                "prenatal_7mais_pct_2025": proporcao(prenatal, consultas_ok),
+                "cesareas_2025": cesareas,
+                "parto_informado_2025": parto_ok,
+                "cesareas_pct_2025": proporcao(cesareas, parto_ok),
                 "leitos_sus": sus,
                 "leitos_existentes": exist,
                 "leitos_sus_por_mil": por_mil(sus, pop or 0),
@@ -391,6 +547,21 @@ def main() -> None:
         "tmi_2024": taxa(inf_br_2024, nasc_br_2024),
         "tmi_2025": taxa(inf_br_2025, nasc_br_2025),
         "tm5_2025": taxa(m5_br_2025, nasc_br_2025),
+        "obitos_neonatais_2025": sum(e["obitos_neonatais_2025"] for e in estados),
+        "obitos_pos_neonatais_2025": sum(e["obitos_pos_neonatais_2025"] for e in estados),
+        "tmn_2025": taxa(sum(e["obitos_neonatais_2025"] for e in estados), nasc_br_2025),
+        "baixo_peso_2025": sum(e["baixo_peso_2025"] for e in estados),
+        "peso_informado_2025": sum(e["peso_informado_2025"] for e in estados),
+        "baixo_peso_pct_2025": proporcao(sum(e["baixo_peso_2025"] for e in estados), sum(e["peso_informado_2025"] for e in estados)),
+        "prematuros_2025": sum(e["prematuros_2025"] for e in estados),
+        "gestacao_informada_2025": sum(e["gestacao_informada_2025"] for e in estados),
+        "prematuros_pct_2025": proporcao(sum(e["prematuros_2025"] for e in estados), sum(e["gestacao_informada_2025"] for e in estados)),
+        "prenatal_7mais_2025": sum(e["prenatal_7mais_2025"] for e in estados),
+        "consultas_informadas_2025": sum(e["consultas_informadas_2025"] for e in estados),
+        "prenatal_7mais_pct_2025": proporcao(sum(e["prenatal_7mais_2025"] for e in estados), sum(e["consultas_informadas_2025"] for e in estados)),
+        "cesareas_2025": sum(e["cesareas_2025"] for e in estados),
+        "parto_informado_2025": sum(e["parto_informado_2025"] for e in estados),
+        "cesareas_pct_2025": proporcao(sum(e["cesareas_2025"] for e in estados), sum(e["parto_informado_2025"] for e in estados)),
         "leitos_sus": sus_br,
         "leitos_existentes": sum(e["leitos_existentes"] for e in estados),
         "leitos_sus_por_mil": por_mil(sus_br, pop_br),

@@ -2,10 +2,12 @@ import Link from "next/link";
 import { Busca } from "@/components/busca";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
+import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { indiceBusca, painel } from "@/lib/dados";
 import { atualizacaoVital2025 } from "@/lib/fontes";
+import { resumoRegioes } from "@/lib/regioes";
 import {
   competenciaLeitos,
   decimal,
@@ -23,6 +25,7 @@ export default function Home() {
   const ranking = [...estados].sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
   const mudanca = fraseVariacao(brasil.tmi_2025, brasil.tmi_2024, 2024);
   const ripsa = brasil.ripsa_infantil.at(-1);
+  const regioes = resumoRegioes(estados);
 
   return (
     <div className="flex flex-col gap-10">
@@ -33,7 +36,7 @@ export default function Home() {
             Como está a saúde onde você mora
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Mortalidade infantil, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
+            Mortalidade infantil, mortes nos primeiros 28 dias, perfil dos nascimentos, leitos do SUS, atenção primária e gasto público com saúde.
             Busque a cidade ou o estado, abra os números e compare dois lugares.
           </p>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -51,11 +54,17 @@ export default function Home() {
         <Busca itens={indiceBusca} />
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={taxaPorMilNascidos(brasil.tmi_2025)}
           detalhe={`${quantidade(brasil.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`}
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
+        />
+        <Indicador
+          titulo="Mortalidade neonatal em 2025"
+          valor={taxaPorMilNascidos(brasil.tmn_2025)}
+          detalhe={`${quantidade(brasil.obitos_neonatais_2025, "óbito", "óbitos")} nos primeiros 28 dias de vida. Depois desse prazo, até completar 1 ano, foram ${inteiro(brasil.obitos_pos_neonatais_2025)} óbitos.`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador
@@ -76,6 +85,44 @@ export default function Home() {
           detalhe={textoCoberturaAps(brasil.aps_competencia)}
           fonte={<Fonte itens={["aps"]} />}
         />
+      </section>
+
+      <PerfilNascimentos dados={brasil} />
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="font-heading text-2xl">As cinco regiões em 2025</h2>
+          <p className="text-muted-foreground">
+            A taxa de cada região soma os óbitos e os nascimentos dos estados. Não é a média das taxas estaduais.
+          </p>
+        </div>
+        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr className="border-b">
+                <th className="sticky left-0 bg-card px-4 py-3 font-medium">Região</th>
+                <th className="px-4 py-3 font-medium">Mortalidade infantil, por mil</th>
+                <th className="px-4 py-3 font-medium">Mortalidade neonatal, por mil</th>
+                <th className="px-4 py-3 font-medium">Baixo peso</th>
+                <th className="px-4 py-3 font-medium">Cesáreas</th>
+                <th className="px-4 py-3 font-medium">Nascidos vivos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {regioes.map((regiao) => (
+                <tr key={regiao.nome} className="border-b last:border-0">
+                  <td className="sticky left-0 bg-card px-4 py-3 font-medium">{regiao.nome}</td>
+                  <td className="px-4 py-3">{decimal(regiao.tmi_2025, 1)}</td>
+                  <td className="px-4 py-3">{decimal(regiao.tmn_2025, 1)}</td>
+                  <td className="px-4 py-3">{decimal(regiao.baixo_peso_pct_2025, 1)}%</td>
+                  <td className="px-4 py-3">{decimal(regiao.cesareas_pct_2025, 1)}%</td>
+                  <td className="px-4 py-3">{inteiro(regiao.nascidos_2025)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Fonte itens={["sim", "sinasc"]} />
       </section>
 
       <section className="grid items-start gap-4 lg:grid-cols-2">
@@ -143,6 +190,7 @@ export default function Home() {
               <tr className="border-b">
                 <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
                 <th className="px-4 py-3 font-medium">Mortalidade infantil, por mil nascidos vivos</th>
+                <th className="px-4 py-3 font-medium">Neonatal, por mil</th>
                 <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
                 <th className="px-4 py-3 font-medium">Atenção primária</th>
               </tr>
@@ -156,6 +204,7 @@ export default function Home() {
                     </Link>
                   </td>
                   <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)}</td>
+                  <td className="px-4 py-3">{decimal(estado.tmn_2025, 1)}</td>
                   <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
                   <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
                 </tr>

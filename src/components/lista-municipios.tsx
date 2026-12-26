@@ -13,19 +13,22 @@ type Linha = {
   populacao: number | null;
   nascidos_2025: number;
   obitos_infantis_2025: number;
+  obitos_neonatais_2025: number;
   tmi_2025: number | null;
+  tmn_2025: number | null;
   leitos_sus_por_mil: number | null;
   aps_cobertura: number | null;
   gasto_por_habitante_2025: number | null;
 };
 
 const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
-const ORDENS = ["nome", "mortalidade", "leitos", "aps", "populacao", "gasto"] as const;
+const ORDENS = ["nome", "mortalidade", "neonatal", "leitos", "aps", "populacao", "gasto"] as const;
 const PAGINA = 40;
 
-function taxaVisivel(municipio: Linha): string {
+function taxaVisivel(municipio: Linha, neonatal: boolean): string {
   if (municipio.nascidos_2025 < 300) return "poucos nascimentos";
-  return `${decimal(municipio.tmi_2025, 1)} por mil nascidos vivos`;
+  const taxa = neonatal ? municipio.tmn_2025 : municipio.tmi_2025;
+  return `${decimal(taxa, 1)} por mil nascidos vivos`;
 }
 
 export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
@@ -74,6 +77,11 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
         const taxaB = b.nascidos_2025 >= 300 ? (b.tmi_2025 ?? -1) : -1;
         return taxaB - taxaA;
       }
+      if (ordem === "neonatal") {
+        const taxaA = a.nascidos_2025 >= 300 ? (a.tmn_2025 ?? -1) : -1;
+        const taxaB = b.nascidos_2025 >= 300 ? (b.tmn_2025 ?? -1) : -1;
+        return taxaB - taxaA;
+      }
       if (ordem === "leitos") return (b.leitos_sus_por_mil ?? -1) - (a.leitos_sus_por_mil ?? -1);
       if (ordem === "aps") return (b.aps_cobertura ?? -1) - (a.aps_cobertura ?? -1);
       if (ordem === "populacao") return (b.populacao ?? -1) - (a.populacao ?? -1);
@@ -83,6 +91,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
   }, [municipios, termo, uf, ordem]);
 
   const visiveis = linhas.slice(0, limite);
+  const neonatal = ordem === "neonatal";
 
   return (
     <div className="flex flex-col gap-4">
@@ -128,6 +137,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
           >
             <option value="nome">Ordem alfabética</option>
             <option value="mortalidade">Maior mortalidade infantil</option>
+            <option value="neonatal">Maior mortalidade neonatal</option>
             <option value="leitos">Mais leitos SUS por mil habitantes</option>
             <option value="aps">Maior cobertura da atenção primária</option>
             <option value="populacao">Maior população</option>
@@ -154,12 +164,16 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                 <span className="ml-2 text-sm text-muted-foreground">{municipio.uf}</span>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <dt className="text-muted-foreground">Mortalidade infantil</dt>
-                    <dd>{taxaVisivel(municipio)}</dd>
+                    <dt className="text-muted-foreground">{neonatal ? "Mortalidade neonatal" : "Mortalidade infantil"}</dt>
+                    <dd>{taxaVisivel(municipio, neonatal)}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Óbitos infantis</dt>
                     <dd>{inteiro(municipio.obitos_infantis_2025)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Óbitos nos primeiros 28 dias</dt>
+                    <dd>{inteiro(municipio.obitos_neonatais_2025)}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Nascidos vivos</dt>
@@ -192,8 +206,9 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                   <th className="sticky left-0 bg-card px-4 py-3 font-medium">Município</th>
                   <th className="px-4 py-3 font-medium">População</th>
                   <th className="px-4 py-3 font-medium">Óbitos infantis</th>
+                  <th className="px-4 py-3 font-medium">Óbitos neonatais</th>
                   <th className="px-4 py-3 font-medium">Nascidos vivos</th>
-                  <th className="px-4 py-3 font-medium">Taxa por mil nascidos vivos</th>
+                  <th className="px-4 py-3 font-medium">{neonatal ? "Taxa neonatal por mil nascidos vivos" : "Taxa por mil nascidos vivos"}</th>
                   <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
                   <th className="px-4 py-3 font-medium">Atenção primária</th>
                   <th className="px-4 py-3 font-medium">Gasto / hab.</th>
@@ -210,8 +225,9 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                     </td>
                     <td className="px-4 py-3">{inteiro(municipio.populacao)}</td>
                     <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
+                    <td className="px-4 py-3">{inteiro(municipio.obitos_neonatais_2025)}</td>
                     <td className="px-4 py-3">{inteiro(municipio.nascidos_2025)}</td>
-                    <td className="px-4 py-3">{taxaVisivel(municipio)}</td>
+                    <td className="px-4 py-3">{taxaVisivel(municipio, neonatal)}</td>
                     <td className="px-4 py-3">{decimal(municipio.leitos_sus_por_mil, 2)}</td>
                     <td className="px-4 py-3">{decimal(municipio.aps_cobertura, 1)}%</td>
                     <td className="px-4 py-3">{reais(municipio.gasto_por_habitante_2025)}</td>

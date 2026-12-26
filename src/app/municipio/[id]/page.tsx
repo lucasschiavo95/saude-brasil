@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
+import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
@@ -50,6 +51,11 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
     : poucos
       ? quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")
       : taxaPorMilNascidos(municipio.tm5_2025);
+  const valorNeonatal = !municipio.nascidos_2025
+    ? "—"
+    : poucos
+      ? quantidade(municipio.obitos_neonatais_2025, "óbito", "óbitos")
+      : taxaPorMilNascidos(municipio.tmn_2025);
   const posicao = frasePosicao(municipio, estado);
   const parecidas = cidadesParecidas(municipio);
 
@@ -74,7 +80,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
         </p>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={valorInfantil}
@@ -82,6 +88,16 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
             poucos
               ? `${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa correspondente é ${decimal(municipio.tmi_2025, 1)} por mil nascidos vivos.`
               : `${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`
+          }
+          fonte={<Fonte itens={["sim", "sinasc"]} />}
+        />
+        <Indicador
+          titulo="Mortalidade neonatal em 2025"
+          valor={valorNeonatal}
+          detalhe={
+            poucos
+              ? `${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa correspondente é ${decimal(municipio.tmn_2025, 1)} por mil nascidos vivos. Depois dos 28 dias, até 1 ano: ${quantidade(municipio.obitos_pos_neonatais_2025, "óbito", "óbitos")}.`
+              : `${quantidade(municipio.obitos_neonatais_2025, "óbito", "óbitos")} nos primeiros 28 dias. Depois desse prazo, até completar 1 ano: ${quantidade(municipio.obitos_pos_neonatais_2025, "óbito", "óbitos")}.${estado ? ` No estado, a taxa neonatal foi ${decimal(estado.tmn_2025, 1)} por mil nascidos vivos.` : ""}`
           }
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
@@ -116,6 +132,8 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           fonte={<Fonte itens={["aps"]} />}
         />
       </section>
+
+      <PerfilNascimentos dados={municipio} poucos={poucos} />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-2xl">Comparado com o estado e o Brasil</h2>
