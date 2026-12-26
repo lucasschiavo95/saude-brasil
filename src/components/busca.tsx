@@ -1,32 +1,41 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { semAcento } from "@/lib/formato";
+import { buscarMunicipios, type ItemBusca } from "@/lib/busca";
+import { inteiro } from "@/lib/formato";
 
-type Item = { id: string; nome: string; uf: string };
-
-export function Busca({ itens }: { itens: Item[] }) {
+export function Busca({ itens, id }: { itens: ItemBusca[]; id?: string }) {
   const router = useRouter();
+  const listaId = useId();
+  const campoId = id ?? "busca-municipio";
   const [termo, setTermo] = useState("");
   const [aberto, setAberto] = useState(false);
+  const [ativo, setAtivo] = useState(0);
 
-  const resultados = useMemo(() => {
-    const busca = semAcento(termo.trim());
-    if (busca.length < 2) return [];
-    return itens
-      .filter((item) => semAcento(item.nome).includes(busca) || item.uf.toLowerCase() === busca)
-      .slice(0, 8);
-  }, [itens, termo]);
+  const resultados = useMemo(() => buscarMunicipios(itens, termo), [itens, termo]);
+  const mostrar = aberto && termo.trim().length >= 2;
+
+  function abrir(item: ItemBusca) {
+    setTermo("");
+    setAberto(false);
+    setAtivo(0);
+    router.push(`/municipio/${item.id}`);
+  }
 
   return (
     <div className="relative w-full">
-      <label htmlFor="busca-municipio" className="sr-only">
+      <label htmlFor={campoId} className="sr-only">
         Buscar município
       </label>
       <Input
-        id="busca-municipio"
+        id={campoId}
+        role="combobox"
+        aria-expanded={mostrar}
+        aria-controls={listaId}
+        aria-autocomplete="list"
+        aria-activedescendant={mostrar && resultados[ativo] ? `${listaId}-${resultados[ativo].id}` : undefined}
         value={termo}
         placeholder="Buscar município, como Campinas ou Niterói"
         autoComplete="off"
@@ -34,30 +43,53 @@ export function Busca({ itens }: { itens: Item[] }) {
         onChange={(evento) => {
           setTermo(evento.target.value);
           setAberto(true);
+          setAtivo(0);
         }}
         onFocus={() => setAberto(true)}
         onBlur={() => {
           window.setTimeout(() => setAberto(false), 120);
         }}
+        onKeyDown={(evento) => {
+          if (!mostrar || resultados.length === 0) return;
+          if (evento.key === "ArrowDown") {
+            evento.preventDefault();
+            setAtivo((atual) => (atual + 1) % resultados.length);
+          } else if (evento.key === "ArrowUp") {
+            evento.preventDefault();
+            setAtivo((atual) => (atual - 1 + resultados.length) % resultados.length);
+          } else if (evento.key === "Enter") {
+            evento.preventDefault();
+            abrir(resultados[ativo] ?? resultados[0]);
+          } else if (evento.key === "Escape") {
+            setAberto(false);
+          }
+        }}
       />
-      {aberto && termo.trim().length >= 2 && (
-        <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
+      {mostrar && (
+        <ul
+          id={listaId}
+          role="listbox"
+          className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10"
+        >
           {resultados.length === 0 ? (
             <li className="px-4 py-3 text-sm text-muted-foreground">Nenhum município com esse nome.</li>
           ) : (
-            resultados.map((item) => (
-              <li key={item.id}>
+            resultados.map((item, indice) => (
+              <li key={item.id} id={`${listaId}-${item.id}`} role="option" aria-selected={indice === ativo}>
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between px-4 py-3 text-left text-sm hover:bg-muted"
+                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-muted ${indice === ativo ? "bg-muted" : ""}`}
                   onMouseDown={(evento) => evento.preventDefault()}
-                  onClick={() => {
-                    setTermo("");
-                    setAberto(false);
-                    router.push(`/municipio/${item.id}`);
-                  }}
+                  onMouseEnter={() => setAtivo(indice)}
+                  onClick={() => abrir(item)}
                 >
-                  <span>{item.nome}</span>
+                  <span>
+                    <span className="block font-medium">{item.nome}</span>
+                    <span className="text-muted-foreground">
+                      {item.uf_nome}
+                      {item.populacao ? ` · ${inteiro(item.populacao)} habitantes` : ""}
+                    </span>
+                  </span>
                   <span className="text-muted-foreground">{item.uf}</span>
                 </button>
               </li>

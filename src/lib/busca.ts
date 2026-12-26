@@ -1,0 +1,40 @@
+import { semAcento } from "./formato";
+
+export type ItemBusca = {
+  id: string;
+  nome: string;
+  uf: string;
+  uf_nome: string;
+  populacao: number | null;
+};
+
+function pontos(nome: string, busca: string): number {
+  if (nome === busca) return 0;
+  if (nome.startsWith(busca)) return 1;
+  if (nome.includes(busca)) return 2;
+  return 9;
+}
+
+export function buscarMunicipios(itens: ItemBusca[], termo: string, limite = 8): ItemBusca[] {
+  const busca = semAcento(termo.trim());
+  if (busca.length < 2) return [];
+
+  return itens
+    .map((item) => {
+      const nome = semAcento(item.nome);
+      const estado = semAcento(item.uf_nome);
+      const comUf = `${nome} ${item.uf.toLowerCase()}`;
+      let nota = pontos(nome, busca);
+      if (nota === 9 && (comUf.includes(busca) || estado === busca || item.uf.toLowerCase() === busca)) {
+        nota = 3;
+      }
+      return { item, nota };
+    })
+    .filter((linha) => linha.nota < 9)
+    .sort((a, b) => {
+      if (a.nota !== b.nota) return a.nota - b.nota;
+      return (b.item.populacao ?? 0) - (a.item.populacao ?? 0);
+    })
+    .slice(0, limite)
+    .map((linha) => linha.item);
+}

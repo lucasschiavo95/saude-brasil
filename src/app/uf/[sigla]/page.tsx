@@ -4,7 +4,7 @@ import { Indicador } from "@/components/indicador";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, inteiro, reais, variacao } from "@/lib/formato";
+import { competenciaLeitos, decimal, fraseVariacao, inteiro, quantidade, reais } from "@/lib/formato";
 
 export function generateStaticParams() {
   return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
@@ -19,7 +19,8 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
     .filter((municipio) => municipio.nascidos_2025 >= 300)
     .sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1))
     .slice(0, 8);
-  const mudanca = variacao(estado.tmi_2025, estado.tmi_2024);
+  const mudanca = fraseVariacao(estado.tmi_2025, estado.tmi_2024, 2024);
+  const ripsa = estado.ripsa_infantil.at(-1);
 
   return (
     <div className="flex flex-col gap-8">
@@ -31,7 +32,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         </p>
         <h1 className="font-heading mt-2 text-4xl tracking-tight">{estado.nome}</h1>
         <p className="mt-2 text-muted-foreground">
-          {inteiro(estado.populacao)} habitantes em 2025 e {inteiro(estado.municipios)} municípios.
+          {inteiro(estado.populacao)} habitantes em 2025 e {quantidade(estado.municipios, "município", "municípios")}.
         </p>
       </div>
 
@@ -39,22 +40,22 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={`${decimal(estado.tmi_2025, 1)} por mil`}
-          detalhe={`${inteiro(estado.obitos_infantis_2025)} óbitos e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ? `${mudanca} ante 2024.` : ""}`}
+          detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${mudanca ?? ""}`}
         />
         <Indicador
           titulo="Menores de 5 anos"
           valor={`${decimal(estado.tm5_2025, 1)} por mil`}
-          detalhe={`${inteiro(estado.obitos_menores5_2025)} óbitos de crianças de 0 a 4 anos.`}
+          detalhe={`${quantidade(estado.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
         />
         <Indicador
           titulo="Leitos do SUS"
-          valor={decimal(estado.leitos_sus_por_mil, 2)}
+          valor={`${decimal(estado.leitos_sus_por_mil, 2)} por mil`}
           detalhe={`${inteiro(estado.leitos_sus)} leitos em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito fica no município do hospital.`}
         />
         <Indicador
           titulo="Atenção primária"
           valor={`${decimal(estado.aps_cobertura, 1)}%`}
-          detalhe={`Cobertura potencial em ${painel.brasil.aps_competencia}.`}
+          detalhe={`Cobertura potencial em ${painel.brasil.aps_competencia}. Pode passar de 100% quando a capacidade das equipes supera a população.`}
         />
       </section>
 
@@ -86,7 +87,12 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         <Card>
           <CardHeader>
             <CardTitle>Série da Ripsa</CardTitle>
-            <CardDescription>Taxa estimada de mortalidade infantil do estado.</CardDescription>
+            <CardDescription>
+              Taxa estimada de mortalidade infantil do estado.
+              {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil.` : ""}
+              {" "}
+              A taxa registrada de 2025 é {decimal(estado.tmi_2025, 1)} por mil.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Serie pontos={estado.ripsa_infantil} rotulo="Menores de 1 ano por mil nascidos vivos" />
@@ -102,13 +108,15 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         ) : (
           <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
             {cidades.map((municipio) => (
-              <li key={municipio.id} className="flex items-center justify-between px-4 py-3 text-sm">
+              <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
                   {municipio.nome}
                 </Link>
-                <span>
+                <span className="text-right">
                   {decimal(municipio.tmi_2025, 1)} por mil
-                  <span className="ml-3 text-muted-foreground">{inteiro(municipio.obitos_infantis_2025)} óbitos</span>
+                  <span className="ml-3 text-muted-foreground">
+                    {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")}
+                  </span>
                 </span>
               </li>
             ))}

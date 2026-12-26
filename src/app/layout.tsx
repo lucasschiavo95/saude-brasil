@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Cabecalho } from "@/components/cabecalho";
 import { Rodape } from "@/components/rodape";
+import { indiceBusca } from "@/lib/dados";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -24,8 +25,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <Cabecalho />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2"
+        >
+          Pular para o conteúdo
+        </a>
+        <Cabecalho itens={indiceBusca} />
+        <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+          {children}
+        </main>
         <Rodape />
       </body>
     </html>

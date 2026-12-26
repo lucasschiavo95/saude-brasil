@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { decimal, inteiro, reais, semAcento } from "@/lib/formato";
 
@@ -19,14 +19,47 @@ type Linha = {
   gasto_por_habitante_2025: number | null;
 };
 
-const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
+const ORDENS = ["nome", "mortalidade", "leitos", "gasto"] as const;
+const PAGINA = 40;
+
+function taxaVisivel(municipio: Linha): string {
+  if (municipio.nascidos_2025 < 300) return "poucos nascimentos";
+  return `${decimal(municipio.tmi_2025, 1)} por mil`;
+}
 
 export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
   const parametros = useSearchParams();
+  const router = useRouter();
+  const caminho = usePathname();
   const ufInicial = parametros.get("uf")?.toUpperCase() ?? "todos";
-  const [termo, setTermo] = useState("");
+  const ordemInicial = parametros.get("ordem") ?? "nome";
+  const [termo, setTermo] = useState(parametros.get("q") ?? "");
   const [uf, setUf] = useState(UFS.includes(ufInicial) ? ufInicial : "todos");
-  const [ordem, setOrdem] = useState("nome");
+  const [ordem, setOrdem] = useState(ORDENS.includes(ordemInicial as (typeof ORDENS)[number]) ? ordemInicial : "nome");
+  const [limite, setLimite] = useState(PAGINA);
+  const consultaEscrita = useRef<string | null>(null);
+
+  useEffect(() => {
+    const consulta = parametros.toString();
+    if (consultaEscrita.current === consulta) return;
+    const ufParam = parametros.get("uf")?.toUpperCase() ?? "todos";
+    const ordemParam = parametros.get("ordem") ?? "nome";
+    setUf(UFS.includes(ufParam) ? ufParam : "todos");
+    setOrdem(ORDENS.includes(ordemParam as (typeof ORDENS)[number]) ? ordemParam : "nome");
+    setTermo(parametros.get("q") ?? "");
+    setLimite(PAGINA);
+  }, [parametros]);
+
+  useEffect(() => {
+    const proximos = new URLSearchParams();
+    if (uf !== "todos") proximos.set("uf", uf);
+    if (termo.trim()) proximos.set("q", termo.trim());
+    if (ordem !== "nome") proximos.set("ordem", ordem);
+    const consulta = proximos.toString();
+    consultaEscrita.current = consulta;
+    router.replace(consulta ? `${caminho}?${consulta}` : caminho, { scroll: false });
+  }, [caminho, ordem, router, termo, uf]);
 
   const linhas = useMemo(() => {
     const busca = semAcento(termo.trim());
@@ -47,88 +80,146 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
     });
   }, [municipios, termo, uf, ordem]);
 
+  const visiveis = linhas.slice(0, limite);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 md:grid-cols-3">
-        <Input
-          value={termo}
-          onChange={(evento) => setTermo(evento.target.value)}
-          placeholder="Filtrar pelo nome"
-          aria-label="Filtrar município pelo nome"
-        />
-        <select
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
-          value={uf}
-          onChange={(evento) => setUf(evento.target.value)}
-          aria-label="Filtrar por estado"
-        >
-          <option value="todos">Todos os estados</option>
-          {UFS.map((sigla) => (
-            <option key={sigla} value={sigla}>
-              {sigla}
-            </option>
-          ))}
-        </select>
-        <select
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
-          value={ordem}
-          onChange={(evento) => setOrdem(evento.target.value)}
-          aria-label="Ordenar municípios"
-        >
-          <option value="nome">Ordem alfabética</option>
-          <option value="mortalidade">Maior mortalidade infantil</option>
-          <option value="leitos">Mais leitos SUS por mil</option>
-          <option value="gasto">Maior gasto da prefeitura por habitante</option>
-        </select>
+        <label className="flex flex-col gap-1 text-sm">
+          Nome
+          <Input
+            value={termo}
+            onChange={(evento) => {
+              setTermo(evento.target.value);
+              setLimite(PAGINA);
+            }}
+            placeholder="Filtrar pelo nome"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Estado
+          <select
+            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+            value={uf}
+            onChange={(evento) => {
+              setUf(evento.target.value);
+              setLimite(PAGINA);
+            }}
+          >
+            <option value="todos">Todos os estados</option>
+            {UFS.map((sigla) => (
+              <option key={sigla} value={sigla}>
+                {sigla}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Ordenar por
+          <select
+            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+            value={ordem}
+            onChange={(evento) => {
+              setOrdem(evento.target.value);
+              setLimite(PAGINA);
+            }}
+          >
+            <option value="nome">Ordem alfabética</option>
+            <option value="mortalidade">Maior mortalidade infantil</option>
+            <option value="leitos">Mais leitos SUS por mil</option>
+            <option value="gasto">Maior gasto da prefeitura por habitante</option>
+          </select>
+        </label>
       </div>
       <p className="text-sm text-muted-foreground">
         {linhas.length === 1 ? "1 município nesta lista." : `${inteiro(linhas.length)} municípios nesta lista.`}
+        {linhas.length > visiveis.length ? ` Mostrando ${inteiro(visiveis.length)}.` : ""}
       </p>
       {linhas.length === 0 ? (
         <p className="rounded-xl bg-card px-4 py-8 text-center text-muted-foreground ring-1 ring-foreground/10">
           Nenhum município encontrado com esse filtro.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b">
-                <th className="px-4 py-3 font-medium">Município</th>
-                <th className="px-4 py-3 font-medium">População</th>
-                <th className="px-4 py-3 font-medium">Óbitos infantis</th>
-                <th className="px-4 py-3 font-medium">Taxa</th>
-                <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
-                <th className="px-4 py-3 font-medium">Atenção primária</th>
-                <th className="px-4 py-3 font-medium">Gasto / hab.</th>
-              </tr>
-            </thead>
-            <tbody>
-              {linhas.slice(0, 200).map((municipio) => (
-                <tr key={municipio.id} className="border-b last:border-0">
-                  <td className="px-4 py-3">
-                    <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
-                      {municipio.nome}
-                    </Link>
-                    <span className="ml-2 text-muted-foreground">{municipio.uf}</span>
-                  </td>
-                  <td className="px-4 py-3">{inteiro(municipio.populacao)}</td>
-                  <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
-                  <td className="px-4 py-3">
-                    {municipio.nascidos_2025 >= 300 ? decimal(municipio.tmi_2025, 1) : "poucos nascimentos"}
-                  </td>
-                  <td className="px-4 py-3">{decimal(municipio.leitos_sus_por_mil, 2)}</td>
-                  <td className="px-4 py-3">{decimal(municipio.aps_cobertura, 1)}%</td>
-                  <td className="px-4 py-3">{reais(municipio.gasto_por_habitante_2025)}</td>
+        <>
+          <ul className="flex flex-col gap-3 md:hidden">
+            {visiveis.map((municipio) => (
+              <li key={municipio.id} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                  {municipio.nome}
+                </Link>
+                <span className="ml-2 text-sm text-muted-foreground">{municipio.uf}</span>
+                <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <dt className="text-muted-foreground">Mortalidade infantil</dt>
+                    <dd>{taxaVisivel(municipio)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Óbitos infantis</dt>
+                    <dd>{inteiro(municipio.obitos_infantis_2025)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Leitos SUS / mil</dt>
+                    <dd>{decimal(municipio.leitos_sus_por_mil, 2)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Atenção primária</dt>
+                    <dd>{decimal(municipio.aps_cobertura, 1)}%</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">População</dt>
+                    <dd>{inteiro(municipio.populacao)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Gasto por habitante</dt>
+                    <dd>{reais(municipio.gasto_por_habitante_2025)}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+            <table className="w-full min-w-[760px] text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr className="border-b">
+                  <th className="sticky left-0 bg-card px-4 py-3 font-medium">Município</th>
+                  <th className="px-4 py-3 font-medium">População</th>
+                  <th className="px-4 py-3 font-medium">Óbitos infantis</th>
+                  <th className="px-4 py-3 font-medium">Taxa por mil</th>
+                  <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
+                  <th className="px-4 py-3 font-medium">Atenção primária</th>
+                  <th className="px-4 py-3 font-medium">Gasto / hab.</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {linhas.length > 200 && (
-            <p className="px-4 py-3 text-sm text-muted-foreground">
-              A tabela mostra os 200 primeiros desta ordem. Use o nome ou o estado para achar os demais.
-            </p>
+              </thead>
+              <tbody>
+                {visiveis.map((municipio) => (
+                  <tr key={municipio.id} className="border-b last:border-0">
+                    <td className="sticky left-0 bg-card px-4 py-3">
+                      <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                        {municipio.nome}
+                      </Link>
+                      <span className="ml-2 text-muted-foreground">{municipio.uf}</span>
+                    </td>
+                    <td className="px-4 py-3">{inteiro(municipio.populacao)}</td>
+                    <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
+                    <td className="px-4 py-3">{taxaVisivel(municipio)}</td>
+                    <td className="px-4 py-3">{decimal(municipio.leitos_sus_por_mil, 2)}</td>
+                    <td className="px-4 py-3">{decimal(municipio.aps_cobertura, 1)}%</td>
+                    <td className="px-4 py-3">{reais(municipio.gasto_por_habitante_2025)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {linhas.length > visiveis.length && (
+            <button
+              type="button"
+              className="self-start rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              onClick={() => setLimite((atual) => atual + PAGINA)}
+            >
+              Mostrar mais municípios
+            </button>
           )}
-        </div>
+        </>
       )}
     </div>
   );

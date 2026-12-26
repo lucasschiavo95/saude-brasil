@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  { href: "/", rotulo: "Brasil" },
+  { href: "/estados", rotulo: "Estados" },
+  { href: "/municipios", rotulo: "Municípios" },
+  { href: "/metodologia", rotulo: "Como ler" },
+];
+
+function atual(caminho: string, href: string): boolean {
+  if (href === "/") return caminho === "/";
+  if (href === "/estados") return caminho === "/estados" || caminho.startsWith("/uf/");
+  if (href === "/municipios") return caminho === "/municipios" || caminho.startsWith("/municipio/");
+  return caminho === href;
+}
+
+export function Navegacao() {
+  const caminho = usePathname();
+
+  return (
+    <nav className="flex flex-wrap gap-1 text-sm" aria-label="Principal">
+      {links.map((link) => {
+        const selecionado = atual(caminho, link.href);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={selecionado ? "page" : undefined}
+            className={`rounded-lg px-3 py-2 ${selecionado ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground"}`}
+          >
+            {link.rotulo}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

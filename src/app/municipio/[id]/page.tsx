@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Indicador } from "@/components/indicador";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipioPorId, municipios, painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, inteiro, reais, variacao } from "@/lib/formato";
+import { competenciaLeitos, decimal, fraseVariacao, inteiro, quantidade, reais } from "@/lib/formato";
 
 export function generateStaticParams() {
   return municipios.map((municipio) => ({ id: municipio.id }));
@@ -14,8 +14,10 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
   const municipio = municipioPorId(id);
   if (!municipio) notFound();
   const estado = estadoPorSigla(municipio.uf);
-  const mudanca = variacao(municipio.tmi_2025, municipio.tmi_2024);
+  const mudanca = fraseVariacao(municipio.tmi_2025, municipio.tmi_2024, 2024);
   const poucos = municipio.nascidos_2025 < 300;
+  const semLeito = municipio.leitos_sus === 0;
+  const coberturaAlta = (municipio.aps_cobertura ?? 0) > 100;
 
   return (
     <div className="flex flex-col gap-8">
@@ -28,7 +30,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
         <h1 className="font-heading mt-2 text-4xl tracking-tight">{municipio.nome}</h1>
         <p className="mt-2 text-muted-foreground">
           {inteiro(municipio.populacao)} habitantes em 2025.
-          {estado ? ` No estado, a mortalidade infantil registrada foi ${decimal(estado.tmi_2025, 1)} por mil.` : ""}
+          {estado ? ` No estado, a mortalidade infantil registrada foi ${decimal(estado.tmi_2025, 1)} por mil nascidos vivos.` : ""}
         </p>
       </div>
 
@@ -42,17 +44,21 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={municipio.nascidos_2025 ? `${decimal(municipio.tmi_2025, 1)} por mil` : "—"}
-          detalhe={`${inteiro(municipio.obitos_infantis_2025)} óbitos de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. ${mudanca ? `${mudanca} ante 2024.` : ""}`}
+          detalhe={`${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${poucos ? "" : (mudanca ?? "")}`}
         />
         <Indicador
           titulo="Menores de 5 anos"
           valor={municipio.nascidos_2025 ? `${decimal(municipio.tm5_2025, 1)} por mil` : "—"}
-          detalhe={`${inteiro(municipio.obitos_menores5_2025)} óbitos de crianças de 0 a 4 anos.`}
+          detalhe={`${quantidade(municipio.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
         />
         <Indicador
           titulo="Leitos do SUS"
-          valor={decimal(municipio.leitos_sus_por_mil, 2)}
-          detalhe={`${inteiro(municipio.leitos_sus)} leitos SUS e ${inteiro(municipio.leitos_existentes)} leitos no total, em ${competenciaLeitos(painel.brasil.leitos_competencia)}.`}
+          valor={`${decimal(municipio.leitos_sus_por_mil, 2)} por mil`}
+          detalhe={
+            semLeito
+              ? `Nenhum leito SUS cadastrado em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito conta no município do hospital, então moradores podem se internar em outra cidade.`
+              : `${inteiro(municipio.leitos_sus)} leitos SUS e ${inteiro(municipio.leitos_existentes)} leitos no total, em ${competenciaLeitos(painel.brasil.leitos_competencia)}. O leito conta no município do hospital.`
+          }
         />
         <Indicador
           titulo="Atenção primária"
@@ -60,7 +66,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
           detalhe={
             municipio.aps_esf === null
               ? "Sem dado de cobertura nesta competência."
-              : `${inteiro(municipio.aps_esf)} equipes de Saúde da Família. Cobertura potencial em ${painel.brasil.aps_competencia}.`
+              : `${quantidade(municipio.aps_esf, "equipe", "equipes")} de Saúde da Família. Cobertura potencial em ${painel.brasil.aps_competencia}.${coberturaAlta ? " Passa de 100% quando a capacidade das equipes supera a população." : ""}`
           }
         />
       </section>
@@ -89,7 +95,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
 
       <section className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
         <p>
-          2024: {inteiro(municipio.obitos_infantis_2024)} óbitos infantis, {inteiro(municipio.nascidos_2024)} nascidos vivos, taxa de {decimal(municipio.tmi_2024, 1)} por mil.
+          2024: {quantidade(municipio.obitos_infantis_2024, "óbito infantil", "óbitos infantis")}, {inteiro(municipio.nascidos_2024)} nascidos vivos, taxa de {decimal(municipio.tmi_2024, 1)} por mil.
         </p>
         <p>
           Brasil em 2025: {decimal(painel.brasil.tmi_2025, 1)} óbitos infantis por mil nascidos vivos.

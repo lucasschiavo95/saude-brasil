@@ -4,12 +4,13 @@ import { Indicador } from "@/components/indicador";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { indiceBusca, painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, inteiro, reais, variacao } from "@/lib/formato";
+import { competenciaLeitos, decimal, fraseVariacao, inteiro, quantidade, reais } from "@/lib/formato";
 
 export default function Home() {
   const { brasil, estados } = painel;
   const ranking = [...estados].sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
-  const mudanca = variacao(brasil.tmi_2025, brasil.tmi_2024);
+  const mudanca = fraseVariacao(brasil.tmi_2025, brasil.tmi_2024, 2024);
+  const ripsa = brasil.ripsa_infantil.at(-1);
 
   return (
     <div className="flex flex-col gap-10">
@@ -31,17 +32,17 @@ export default function Home() {
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={`${decimal(brasil.tmi_2025, 1)} por mil`}
-          detalhe={`${inteiro(brasil.obitos_infantis_2025)} óbitos de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. ${mudanca ? `${mudanca} em relação a 2024.` : ""}`}
+          detalhe={`${quantidade(brasil.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(brasil.nascidos_2025)} nascidos vivos. A taxa é por mil nascidos vivos. ${mudanca ?? ""}`}
         />
         <Indicador
           titulo="Menores de 5 anos em 2025"
           valor={`${decimal(brasil.tm5_2025, 1)} por mil`}
-          detalhe={`${inteiro(brasil.obitos_menores5_2025)} óbitos de crianças de 0 a 4 anos, por mil nascidos vivos.`}
+          detalhe={`${quantidade(brasil.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
         />
         <Indicador
           titulo="Leitos do SUS"
-          valor={decimal(brasil.leitos_sus_por_mil, 2)}
-          detalhe={`${inteiro(brasil.leitos_sus)} leitos SUS por mil habitantes, em ${competenciaLeitos(brasil.leitos_competencia)}.`}
+          valor={`${decimal(brasil.leitos_sus_por_mil, 2)} por mil`}
+          detalhe={`${inteiro(brasil.leitos_sus)} leitos SUS no país, em ${competenciaLeitos(brasil.leitos_competencia)}.`}
         />
         <Indicador
           titulo="Atenção primária"
@@ -77,7 +78,14 @@ export default function Home() {
           <CardHeader>
             <CardTitle>Série oficial da Ripsa</CardTitle>
             <CardDescription>
-              Taxa estimada de mortalidade infantil, com correção de sub-registro. Vai até o último ano publicado.
+              Taxa estimada de mortalidade infantil, com correção de sub-registro.
+              {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil.` : ""}
+              {" "}
+              Esse número não é o mesmo que a taxa registrada de 2025, {decimal(brasil.tmi_2025, 1)} por mil.
+              {" "}
+              <Link href="/metodologia" className="font-medium text-primary hover:underline">
+                Entenda a diferença
+              </Link>
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -90,7 +98,7 @@ export default function Home() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-heading text-2xl">Estados em 2025</h2>
-            <p className="text-muted-foreground">Ordenados pela mortalidade infantil registrada.</p>
+            <p className="text-muted-foreground">Ordenados pela mortalidade infantil registrada, por mil nascidos vivos.</p>
           </div>
           <Link href="/estados" className="text-sm font-medium text-primary hover:underline">
             Ver tabela completa
@@ -100,7 +108,7 @@ export default function Home() {
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
-                <th className="px-4 py-3 font-medium">Estado</th>
+                <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
                 <th className="px-4 py-3 font-medium">Mortalidade infantil</th>
                 <th className="px-4 py-3 font-medium">Leitos SUS / mil</th>
                 <th className="px-4 py-3 font-medium">Atenção primária</th>
@@ -109,12 +117,12 @@ export default function Home() {
             <tbody>
               {ranking.slice(0, 8).map((estado) => (
                 <tr key={estado.sigla} className="border-b last:border-0">
-                  <td className="px-4 py-3">
+                  <td className="sticky left-0 bg-card px-4 py-3">
                     <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
                       {estado.nome}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)}</td>
+                  <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)} por mil</td>
                   <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
                   <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
                 </tr>

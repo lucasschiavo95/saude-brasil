@@ -21,4 +21,6 @@ export const indiceBusca = municipios.map((municipio) => ({
   id: municipio.id,
   nome: municipio.nome,
   uf: municipio.uf,
+  uf_nome: municipio.uf_nome,
+  populacao: municipio.populacao,
 }));

@@ -20,21 +20,17 @@ export function reais(valor: number | null | undefined): string {
   });
 }
 
-export function reaisHabitante(valor: number | null | undefined): string {
-  if (valor === null || valor === undefined) return "—";
-  return `${valor.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })} por habitante`;
+export function quantidade(valor: number, singular: string, plural: string): string {
+  return `${inteiro(valor)} ${valor === 1 ? singular : plural}`;
 }
 
-export function variacao(atual: number | null, anterior: number | null): string | null {
+export function fraseVariacao(atual: number | null, anterior: number | null, anoAnterior: number): string | null {
   if (atual === null || anterior === null || anterior === 0) return null;
   const delta = ((atual - anterior) / anterior) * 100;
-  const sinal = delta > 0 ? "+" : "";
-  return `${sinal}${delta.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
+  const tamanho = Math.abs(delta).toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  if (delta > 0) return `A taxa subiu ${tamanho}% em relação a ${anoAnterior}.`;
+  if (delta < 0) return `A taxa caiu ${tamanho}% em relação a ${anoAnterior}.`;
+  return `A taxa ficou igual à de ${anoAnterior}.`;
 }
 
 export function competenciaLeitos(codigo: string): string {

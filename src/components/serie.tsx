@@ -29,6 +29,14 @@ export function Serie({ pontos, rotulo }: { pontos: PontoRipsa[]; rotulo: string
           {pontos.at(-1)?.ano}: {decimal(pontos.at(-1)?.taxa ?? null, 1)} por mil
         </span>
       </div>
+      <p className="mt-3 text-xs text-muted-foreground">Últimos cinco anos, por mil nascidos vivos</p>
+      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {pontos.slice(-5).map((ponto) => (
+          <li key={ponto.ano}>
+            <span className="text-muted-foreground">{ponto.ano}</span> {decimal(ponto.taxa, 1)}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

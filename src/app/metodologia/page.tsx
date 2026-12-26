@@ -1,5 +1,5 @@
 import { painel } from "@/lib/dados";
-import { competenciaLeitos } from "@/lib/formato";
+import { competenciaLeitos, decimal } from "@/lib/formato";
 
 export default function MetodologiaPage() {
   const { brasil } = painel;
@@ -9,6 +9,11 @@ export default function MetodologiaPage() {
       <p>
         O painel junta fontes oficiais abertas. Ele mostra o Brasil, cada estado e cada município. Os arquivos de origem
         e o script que monta os números ficam no repositório, em <code>scripts/</code>.
+      </p>
+      <p className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+        A taxa grande da página inicial, {decimal(brasil.tmi_2025, 1)} por mil, conta os óbitos e os nascimentos
+        registrados em 2025. A série da Ripsa usa uma estimativa, com correção de sub-registro, e vai só até{" "}
+        {brasil.ripsa_infantil.at(-1)?.ano}. Por isso os dois números não coincidem.
       </p>
 
       <section className="flex flex-col gap-2">

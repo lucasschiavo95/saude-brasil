@@ -19,6 +19,12 @@ npm install
 npm run dev
 ```
 
+Para conferir os números e a busca:
+
+```bash
+npm test
+```
+
 Os JSON em `src/data/` já vêm montados. Para refazer a base:
 
 ```bash
