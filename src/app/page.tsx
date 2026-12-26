@@ -5,7 +5,7 @@ import { Indicador } from "@/components/indicador";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { indiceBusca, painel } from "@/lib/dados";
+import { indiceBusca, municipios, painel } from "@/lib/dados";
 import { atualizacaoVital2025 } from "@/lib/fontes";
 import { resumoRegioes } from "@/lib/regioes";
 import {
@@ -26,6 +26,11 @@ export default function Home() {
   const mudanca = fraseVariacao(brasil.tmi_2025, brasil.tmi_2024, 2024);
   const ripsa = brasil.ripsa_infantil.at(-1);
   const regioes = resumoRegioes(estados);
+  const estadosPorTaxa = [...estados].sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
+  const maiorEstado = estadosPorTaxa[0];
+  const menorEstado = estadosPorTaxa.at(-1);
+  const regioesPorTaxa = [...regioes].sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
+  const cidadesNoRanking = municipios.filter((municipio) => municipio.nascidos_2025 >= 300 && municipio.tmi_2025 !== null).length;
 
   return (
     <div className="flex flex-col gap-10">
@@ -49,10 +54,33 @@ export default function Home() {
             <Link href="/comparar" className="font-medium text-primary hover:underline">
               Comparar dois lugares
             </Link>
+            {" · "}
+            <Link href="/mapa" className="font-medium text-primary hover:underline">
+              Ver o mapa
+            </Link>
           </p>
         </div>
         <Busca itens={indiceBusca} />
       </section>
+
+      {maiorEstado && menorEstado && regioesPorTaxa[0] && regioesPorTaxa.at(-1) ? (
+        <section className="rounded-xl bg-card px-4 py-4 ring-1 ring-foreground/10">
+          <h2 className="font-heading text-2xl">O que os registros de 2025 mostram</h2>
+          <p className="mt-2 text-muted-foreground">
+            A taxa registrada do Brasil foi {decimal(brasil.tmi_2024, 1)} por mil nascidos vivos em 2024 e {decimal(brasil.tmi_2025, 1)} em 2025.
+            Entre os estados, a maior taxa foi a de {maiorEstado.nome}, {decimal(maiorEstado.tmi_2025, 1)}, e a menor foi a de {menorEstado.nome}, {decimal(menorEstado.tmi_2025, 1)}.
+            Entre as regiões, a maior foi a {regioesPorTaxa[0].nome}, {decimal(regioesPorTaxa[0].tmi_2025, 1)}, e a menor foi a {regioesPorTaxa.at(-1)?.nome}, {decimal(regioesPorTaxa.at(-1)?.tmi_2025, 1)}.
+            Esses números descrevem o registro do ano. Não provam, sozinhos, que um serviço é melhor ou pior.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {inteiro(cidadesNoRanking)} municípios tiveram pelo menos 300 nascidos vivos e entram no ranking nacional.
+            {" "}
+            <Link href="/municipios#ranking" className="font-medium text-primary hover:underline">
+              Ver o ranking
+            </Link>
+          </p>
+        </section>
+      ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Indicador

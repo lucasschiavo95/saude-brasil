@@ -1,9 +1,18 @@
 import { Suspense } from "react";
 import { Fonte } from "@/components/fonte";
 import { ListaMunicipios } from "@/components/lista-municipios";
+import Link from "next/link";
 import { municipios, painel } from "@/lib/dados";
+import { decimal, inteiro } from "@/lib/formato";
 
 export default function MunicipiosPage() {
+  const ranking = municipios
+    .filter((municipio) => municipio.nascidos_2025 >= 300 && municipio.tmi_2025 !== null)
+    .sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1) || a.nome.localeCompare(b.nome, "pt-BR"));
+  const maiores = ranking.slice(0, 8);
+  const menores = [...ranking].reverse().slice(0, 8);
+  const semObito = ranking.filter((municipio) => municipio.obitos_infantis_2025 === 0).length;
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -22,6 +31,44 @@ export default function MunicipiosPage() {
           <Fonte itens={["sim", "sinasc", "leitos", "aps", "gasto", "populacao"]} />
         </div>
       </div>
+      <section id="ranking" className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <h2 className="font-heading text-2xl">Maiores taxas no país</h2>
+          <p className="text-sm text-muted-foreground">
+            {inteiro(ranking.length)} municípios com pelo menos 300 nascidos vivos. Taxa maior não prova, sozinha, serviço pior.
+          </p>
+          <ol className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+            {maiores.map((municipio, indice) => (
+              <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                  {indice + 1}. {municipio.nome} ({municipio.uf})
+                </Link>
+                <span>{decimal(municipio.tmi_2025, 1)} por mil</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h2 className="font-heading text-2xl">Menores taxas no país</h2>
+          <p className="text-sm text-muted-foreground">
+            {semObito === 1
+              ? "1 município do ranking não teve óbito infantil registrado em 2025."
+              : `${inteiro(semObito)} municípios do ranking não tiveram óbito infantil registrado em 2025.`}
+            {" "}
+            Taxa zero em um único ano não prova serviço melhor.
+          </p>
+          <ol className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+            {menores.map((municipio) => (
+              <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                  {municipio.nome} ({municipio.uf})
+                </Link>
+                <span>{decimal(municipio.tmi_2025, 1)} por mil</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
       <Suspense fallback={<p className="text-muted-foreground">Carregando a lista.</p>}>
         <ListaMunicipios
           municipios={municipios.map((municipio) => ({

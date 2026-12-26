@@ -37,6 +37,16 @@ export function Serie({ pontos, rotulo }: { pontos: PontoRipsa[]; rotulo: string
           </li>
         ))}
       </ul>
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer font-medium text-primary">Ver a série completa em números</summary>
+        <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+          {pontos.map((ponto) => (
+            <li key={ponto.ano}>
+              <span className="text-muted-foreground">{ponto.ano}</span> {decimal(ponto.taxa, 1)}
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

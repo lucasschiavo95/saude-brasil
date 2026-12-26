@@ -31,4 +31,8 @@ export const fontes = {
     nome: "IBGE, estimativa 2025",
     url: "https://sidra.ibge.gov.br/tabela/6579",
   },
+  malha: {
+    nome: "IBGE, malha dos estados",
+    url: "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+  },
 } as const;

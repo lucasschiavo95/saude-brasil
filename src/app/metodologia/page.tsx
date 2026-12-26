@@ -24,6 +24,17 @@ export default function MetodologiaPage() {
       </p>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Palavras usadas no painel</h2>
+        <p>
+          Mortalidade infantil é a morte de bebê com menos de 1 ano. Mortalidade neonatal é a morte nos primeiros 28 dias.
+          Nascido vivo é o bebê que nasceu com sinal de vida, mesmo que tenha morrido depois. Baixo peso é nascer com menos
+          de 2.500 gramas. Prematuro é nascer antes de 37 semanas. Leito do SUS é o leito cadastrado para atendimento pelo
+          sistema público, contado no município do hospital. Cobertura da atenção primária é a capacidade das equipes, não
+          a porcentagem de pessoas atendidas.
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">Mortalidade infantil</h2>
         <p>
           Para 2024 e 2025, a taxa é o número de mortes de bebês com menos de 1 ano dividido pelos nascidos vivos, vezes
@@ -81,6 +92,11 @@ export default function MetodologiaPage() {
           A tabela das cinco regiões soma os óbitos, os nascimentos e os demais registros dos estados de cada região.
           A taxa regional não é a média das taxas dos estados.
         </p>
+        <p>
+          O mapa usa a malha territorial mínima do IBGE. A cor mostra o tamanho do número no estado. O clique abre a página
+          do estado. O ranking nacional de municípios usa a mesma regra de 300 nascidos vivos.
+        </p>
+        <Fonte itens={["malha"]} />
       </section>
 
       <section className="flex flex-col gap-2">

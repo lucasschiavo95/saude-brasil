@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/", rotulo: "Brasil" },
   { href: "/estados", rotulo: "Estados" },
+  { href: "/mapa", rotulo: "Mapa" },
   { href: "/municipios", rotulo: "Municípios" },
   { href: "/comparar", rotulo: "Comparar" },
   { href: "/metodologia", rotulo: "Como ler" },
@@ -14,6 +15,7 @@ const links = [
 function atual(caminho: string, href: string): boolean {
   if (href === "/") return caminho === "/";
   if (href === "/estados") return caminho === "/estados" || caminho.startsWith("/uf/");
+  if (href === "/mapa") return caminho === "/mapa";
   if (href === "/municipios") return caminho === "/municipios" || caminho.startsWith("/municipio/");
   if (href === "/comparar") return caminho === "/comparar";
   return caminho === href;

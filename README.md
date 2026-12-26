@@ -9,8 +9,10 @@ Os números vêm de fontes oficiais abertas. A página Como ler explica cada con
 - Ver o Brasil: mortalidade infantil, neonatal e de menores de 5 anos em 2025, peso ao nascer, prematuridade, pré-natal, cesáreas, leitos do SUS, atenção primária e gasto
 - Ver as cinco regiões, com a taxa somada a partir dos estados
 - Comparar os 27 estados
+- Ver o mapa dos estados e abrir a página de cada um
 - Buscar qualquer município ou estado e abrir a página
-- Comparar dois lugares lado a lado
+- Comparar dois lugares lado a lado, ver a diferença das taxas e baixar essa comparação
+- Ver o ranking nacional dos municípios com pelo menos 300 nascidos vivos
 - Filtrar e ordenar a lista de municípios
 - Baixar a tabela dos municípios
 - Ler a série estimada da Ripsa, de 2000 até o último ano publicado
@@ -51,6 +53,7 @@ python3 scripts/testar_dados.py
 | Atenção primária | Relatórios Públicos da APS, competência 10/2026 |
 | Gasto com saúde | Siconfi, DCA Anexo I-E, despesa liquidada da função 10 |
 | População e lista de municípios | IBGE, estimativa 2025 e API de localidades |
+| Contorno dos estados | IBGE, malha territorial mínima |
 
 ## Cuidados
 

@@ -5,6 +5,68 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EscolherLugar, type OpcaoLugar } from "@/components/escolher-lugar";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import type { LinhaComparacao } from "@/lib/comparacao";
+import { decimal } from "@/lib/formato";
+
+function taxaComparavel(linha: LinhaComparacao): boolean {
+  if (!linha.nascidos_2025) return false;
+  if (linha.chave.length === 7 && linha.nascidos_2025 < 300) return false;
+  return linha.tmi_2025 !== null;
+}
+
+function fraseDiferenca(a: LinhaComparacao, b: LinhaComparacao): string | null {
+  if (!taxaComparavel(a) || !taxaComparavel(b) || a.tmi_2025 === null || b.tmi_2025 === null) return null;
+  const delta = Math.abs(a.tmi_2025 - b.tmi_2025);
+  const tamanho = decimal(delta, 1);
+  if (delta === 0) return `${a.nome} e ${b.nome} tiveram a mesma taxa registrada de mortalidade infantil em 2025.`;
+  const maior = a.tmi_2025 > b.tmi_2025 ? a : b;
+  const menor = a.tmi_2025 > b.tmi_2025 ? b : a;
+  return `${maior.nome} ficou ${tamanho} por mil nascidos vivos acima de ${menor.nome}. A diferença descreve o registro de 2025 e não prova, sozinha, serviço melhor ou pior.`;
+}
+
+function baixarComparacao(linhas: LinhaComparacao[]) {
+  const cabecalho = [
+    "lugar",
+    "nascidos_2025",
+    "obitos_infantis_2025",
+    "mortalidade_infantil_2025",
+    "mortalidade_neonatal_2025",
+    "baixo_peso_pct_2025",
+    "cesareas_pct_2025",
+    "mortalidade_menores5_2025",
+    "leitos_sus_por_mil",
+    "cobertura_aps",
+    "gasto_prefeituras_por_habitante",
+  ];
+  const corpo = linhas.map((linha) => {
+    const taxaOk = taxaComparavel(linha);
+    return [
+      linha.nome,
+      linha.nascidos_2025,
+      linha.obitos_infantis_2025,
+      taxaOk ? linha.tmi_2025 : "",
+      taxaOk ? linha.tmn_2025 : "",
+      taxaOk ? linha.baixo_peso_pct_2025 : "",
+      taxaOk ? linha.cesareas_pct_2025 : "",
+      taxaOk ? linha.tm5_2025 : "",
+      linha.leitos_sus_por_mil,
+      linha.aps_cobertura,
+      linha.gasto_municipal_por_habitante,
+    ]
+      .map((valor) => {
+        const texto = valor === null || valor === undefined ? "" : String(valor);
+        return /[",\n]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
+      })
+      .join(",");
+  });
+  const csv = `\uFEFF${cabecalho.join(",")}\n${corpo.join("\n")}\n`;
+  const arquivo = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(arquivo);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "comparacao-saude-2025.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export function CompararLugares({
   opcoes,
@@ -20,6 +82,8 @@ export function CompararLugares({
   const [b, setB] = useState(parametros.get("b") ?? "");
 
   const escolhidas = useMemo(() => [linhas[a], linhas[b]].filter(Boolean), [a, b, linhas]);
+  const [avisoLink, setAvisoLink] = useState("");
+  const diferenca = escolhidas.length === 2 ? fraseDiferenca(escolhidas[0], escolhidas[1]) : null;
 
   function atualizar(proximaA: string, proximaB: string) {
     setA(proximaA);
@@ -42,7 +106,34 @@ export function CompararLugares({
           Escolha dois lugares para ver os números lado a lado.
         </p>
       ) : (
-        <TabelaComparacao linhas={escolhidas} />
+        <>
+          {diferenca ? <p className="rounded-xl bg-accent px-4 py-3 text-sm">{diferenca}</p> : null}
+          <TabelaComparacao linhas={escolhidas} />
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              onClick={() => baixarComparacao(escolhidas)}
+            >
+              Baixar esta comparação
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-card px-4 py-2 text-sm font-medium ring-1 ring-foreground/10"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(window.location.href);
+                  setAvisoLink("Link copiado.");
+                } catch {
+                  setAvisoLink("Não foi possível copiar o link.");
+                }
+              }}
+            >
+              Copiar o link desta comparação
+            </button>
+            {avisoLink ? <p className="self-center text-sm text-muted-foreground">{avisoLink}</p> : null}
+          </div>
+        </>
       )}
       <p className="text-sm text-muted-foreground">
         O gasto da comparação é o das prefeituras, por habitante. No estado e no Brasil, ele soma as prefeituras que declararam. O gasto do governo estadual fica de fora, porque é outra conta.
