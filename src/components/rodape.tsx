@@ -17,7 +17,8 @@ export function Rodape() {
         <p>
           Mortalidade infantil municipal usa registros do SIM e do Sinasc, sem a correção de sub-registro da Ripsa.
           Os arquivos de óbitos e nascimentos de 2025 foram atualizados em {atualizacaoVital2025}. Os de dengue foram
-          atualizados em {atualizacaoDengue}. Os dois ainda podem ser revistos.
+          atualizados em {atualizacaoDengue}. As internações usam a competência de processamento de 2024 e de 2025. Esses
+          arquivos ainda podem ser revistos.
         </p>
         <p>
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">

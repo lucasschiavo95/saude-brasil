@@ -40,4 +40,8 @@ export const fontes = {
     nome: "Sinan, dengue, Ministério da Saúde",
     url: "https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue",
   },
+  sih: {
+    nome: "SIH/SUS, Ministério da Saúde",
+    url: "https://datasus.saude.gov.br/acesso-a-informacao/producao-hospitalar-sih-sus/",
+  },
 } as const;

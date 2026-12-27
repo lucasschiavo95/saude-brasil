@@ -6,11 +6,13 @@ import { Indicador } from "@/components/indicador";
 import { MapaMunicipios } from "@/components/mapa-municipios";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { QuadroDoencas } from "@/components/quadro-doencas";
+import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
 import { doencasDoEstado } from "@/lib/doencas";
+import { internacoesDoEstado } from "@/lib/internacoes";
 import { caminhosDoEstado } from "@/lib/malha-municipios";
 import {
   competenciaLeitos,
@@ -55,6 +57,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
   const municipiosDoEstado = municipiosDaUf(estado.sigla);
   const semContorno = municipiosDoEstado.filter((municipio) => !idsNoMapa.has(municipio.id)).map((municipio) => municipio.nome);
   const doencas = doencasDoEstado(estado.sigla);
+  const internacoes = internacoesDoEstado(estado.sigla);
 
   return (
     <div className="flex flex-col gap-8">
@@ -231,6 +234,10 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
       </section>
 
       {doencas && <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Dengue e causas de morte em ${estado.nome}, 2025`} />}
+
+      {internacoes && (
+        <QuadroInternacoes lugar={internacoes} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-2xl">Gasto do governo do estado, 2019 a 2025</h2>

@@ -120,6 +120,37 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Internações</h2>
+        <p>
+          As internações vêm dos arquivos reduzidos de AIH do SIH/SUS, publicados pelo DATASUS. Cada linha é uma AIH
+          aprovada. O ano é o da competência de processamento, que em geral acompanha o mês da alta e pode trazer
+          internação de mês anterior. A conta usa o município de residência.
+        </p>
+        <p>
+          Internação, aqui, é a AIH aprovada sem a de continuação da longa permanência. Esse é o mesmo critério do TabNet
+          para a quantidade de internações. Transferência e reinternação entram de novo, então o número não é a quantidade
+          de pessoas. A média de permanência divide os dias de todas as AIH aprovadas, inclusive as de continuação, pelo
+          número de internações. O óbito é a alta por morte na AIH de internação. A taxa de mortalidade hospitalar divide
+          esses óbitos pelas internações e multiplica por 100. O valor é o valor aprovado da produção, e não o repasse
+          efetivo ao hospital.
+        </p>
+        <p>
+          O diagnóstico é o principal da AIH, agrupado pelos capítulos da CID-10. Lesão e envenenamento usam os códigos
+          S00 a T98. A taxa divide as internações pela população do IBGE em 2025 e multiplica por 10 mil. A conta cobre só
+          o SUS. Internação sem município de residência entra no Brasil. Quando o código aponta só o estado, entra no
+          estado e no Brasil. Em cidade pequena, poucas internações mudam muito a taxa. O painel não monta ranking
+          nacional de municípios por internação.
+        </p>
+        <p>
+          A conta usa todos os diagnósticos do arquivo de AIH. O TabNet deixa de fora a internação cujo diagnóstico
+          principal não está na tabela de conversão da CID-10 que ele usa. Em 2025, essa diferença foi de 578 internações
+          no Brasil. Em 2024, foi de 416. Por isso o total do painel pode ficar um pouco acima do total publicado no
+          TabNet.
+        </p>
+        <Fonte itens={["sih", "populacao"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">Causas de morte</h2>
         <p>
           As causas vêm da causa básica do SIM, nos óbitos não fetais de 2024 e de 2025, pelo município de residência. Os
@@ -200,7 +231,7 @@ export default function MetodologiaPage() {
         <h2 className="font-heading text-2xl">Como citar</h2>
         <p>
           Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
-          óbitos, causas de morte e nascimentos; Sinan, para a dengue; Ripsa, para a série estimada; CNES, para leitos;
+          óbitos, causas de morte e nascimentos; Sinan, para a dengue; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
           Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
           origem e as contas estão no{" "}
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">

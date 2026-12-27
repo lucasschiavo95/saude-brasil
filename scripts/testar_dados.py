@@ -148,6 +148,39 @@ campinas_doencas = doencas["municipios"]["3509502"]
 conferir(campinas_doencas["dengue_provaveis_2025"] == 46176, f"dengue provável de Campinas: {campinas_doencas['dengue_provaveis_2025']}")
 conferir(campinas_doencas["obitos_2025"] == 9288, f"óbitos não fetais de Campinas: {campinas_doencas['obitos_2025']}")
 
+internacoes = json.loads((RAIZ / "src" / "data" / "internacoes.json").read_text())
+totais_internacoes = json.loads((RAIZ / "src" / "data" / "totais-internacoes.json").read_text())
+conferir(len(internacoes["estados"]) == 27, "a base de internações não tem os 27 estados")
+conferir(len(internacoes["municipios"]) == len(municipios), "a base de internações não tem todos os municípios")
+for campo in ("internacoes_2024", "internacoes_2025", "obitos_2024", "obitos_2025"):
+    conferir(
+        internacoes["brasil"][campo] == totais_internacoes["brasil"][campo],
+        f"{campo} do Brasil: painel {internacoes['brasil'][campo]}, nova contagem {totais_internacoes['brasil'][campo]}",
+    )
+conferir(sum(internacoes["brasil"]["grupos_2025"].values()) == internacoes["brasil"]["internacoes_2025"], "os diagnósticos de 2025 não fecham com as internações")
+conferir(internacoes["brasil"]["obitos_2025"] <= internacoes["brasil"]["internacoes_2025"], "óbitos na internação acima das internações")
+for estado in estados:
+    lugar = internacoes["estados"].get(estado["sigla"])
+    oficial = totais_internacoes["estados"].get(estado["sigla"])
+    conferir(lugar is not None and oficial is not None, f"faltam as internações de {estado['sigla']}")
+    if not lugar or not oficial:
+        continue
+    conferir(
+        lugar["internacoes_2025"] == oficial["internacoes_2025"],
+        f"{estado['sigla']} internações: {lugar['internacoes_2025']} != {oficial['internacoes_2025']}",
+    )
+    conferir(sum(lugar["grupos_2025"].values()) == lugar["internacoes_2025"], f"{estado['sigla']} diagnósticos não fecham com as internações")
+soma_mun_internacoes = sum(item["internacoes_2025"] for item in internacoes["municipios"].values())
+conferir(soma_mun_internacoes == internacoes["brasil"]["internacoes_2025"], "as internações dos municípios não fecham com o Brasil")
+conferir(internacoes["brasil"]["internacoes_2025"] == 14513602, f"internações de 2025: {internacoes['brasil']['internacoes_2025']}")
+conferir(internacoes["brasil"]["internacoes_2024"] == 14037828, f"internações de 2024: {internacoes['brasil']['internacoes_2024']}")
+conferir(internacoes["brasil"]["obitos_2025"] == 629080, f"óbitos na internação em 2025: {internacoes['brasil']['obitos_2025']}")
+conferir(internacoes["brasil"]["grupos_2025"]["circulatorio"] == 1421278, "internações circulatórias de 2025 fora da contagem conferida")
+conferir(internacoes["estados"]["SP"]["internacoes_2025"] == 2881180, f"internações de São Paulo: {internacoes['estados']['SP']['internacoes_2025']}")
+campinas_internacoes = internacoes["municipios"]["3509502"]
+conferir(campinas_internacoes["internacoes_2025"] == 59911, f"internações de Campinas: {campinas_internacoes['internacoes_2025']}")
+conferir(campinas_internacoes["obitos_2025"] == 3584, f"óbitos na internação em Campinas: {campinas_internacoes['obitos_2025']}")
+
 if erros:
     print("Falhas:")
     for erro in erros:

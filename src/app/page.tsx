@@ -4,11 +4,13 @@ import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { QuadroDoencas } from "@/components/quadro-doencas";
+import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { indiceBusca, municipios, painel } from "@/lib/dados";
 import { doencas } from "@/lib/doencas";
+import { internacoes } from "@/lib/internacoes";
 import { atualizacaoVital2025 } from "@/lib/fontes";
 import { resumoRegioes } from "@/lib/regioes";
 import {
@@ -44,7 +46,7 @@ export default function Home() {
             Como está a saúde onde você mora
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Mortalidade infantil, nascimentos, dengue, causas de morte, leitos do SUS, atenção primária e gasto público com saúde.
+            Mortalidade infantil, nascimentos, dengue, causas de morte, internações do SUS, leitos, atenção primária e gasto público com saúde.
             Busque a cidade ou o estado, abra os números e compare dois lugares.
           </p>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -79,6 +81,9 @@ export default function Home() {
         </a>
         <a href="#dengue" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
           Dengue e causas
+        </a>
+        <a href="#internacoes" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
+          Internações
         </a>
         <a href="#estados" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
           Estados
@@ -266,6 +271,16 @@ export default function Home() {
           </Link>
         </div>
         <QuadroDoencas lugar={doencas.brasil} populacao={brasil.populacao} titulo="Brasil em 2025" subtitulo />
+      </section>
+
+      <section id="internacoes" className="flex scroll-mt-60 flex-col gap-4">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="font-heading text-2xl">Internações do SUS</h2>
+          <Link href="/internacoes" className="text-sm font-medium text-primary hover:underline">
+            Ver cada estado
+          </Link>
+        </div>
+        <QuadroInternacoes lugar={internacoes.brasil} populacao={brasil.populacao} titulo="Brasil em 2025" subtitulo />
       </section>
 
       <section id="estados" className="flex scroll-mt-60 flex-col gap-4">

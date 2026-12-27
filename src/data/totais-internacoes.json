@@ -1,0 +1,172 @@
+{
+  "brasil": {
+    "internacoes_2024": 14037828,
+    "internacoes_2025": 14513602,
+    "obitos_2024": 621077,
+    "obitos_2025": 629080
+  },
+  "estados": {
+    "RO": {
+      "internacoes_2024": 134370,
+      "internacoes_2025": 139957,
+      "obitos_2024": 3868,
+      "obitos_2025": 4334
+    },
+    "AC": {
+      "internacoes_2024": 55642,
+      "internacoes_2025": 59781,
+      "obitos_2024": 1732,
+      "obitos_2025": 1718
+    },
+    "AM": {
+      "internacoes_2024": 229601,
+      "internacoes_2025": 267263,
+      "obitos_2024": 7224,
+      "obitos_2025": 8286
+    },
+    "RR": {
+      "internacoes_2024": 38582,
+      "internacoes_2025": 36566,
+      "obitos_2024": 1161,
+      "obitos_2025": 1073
+    },
+    "PA": {
+      "internacoes_2024": 556379,
+      "internacoes_2025": 583475,
+      "obitos_2024": 15041,
+      "obitos_2025": 16616
+    },
+    "AP": {
+      "internacoes_2024": 55110,
+      "internacoes_2025": 55554,
+      "obitos_2024": 1382,
+      "obitos_2025": 1371
+    },
+    "TO": {
+      "internacoes_2024": 106013,
+      "internacoes_2025": 110336,
+      "obitos_2024": 3641,
+      "obitos_2025": 3852
+    },
+    "MA": {
+      "internacoes_2024": 502654,
+      "internacoes_2025": 513158,
+      "obitos_2024": 14866,
+      "obitos_2025": 15476
+    },
+    "PI": {
+      "internacoes_2024": 212174,
+      "internacoes_2025": 216017,
+      "obitos_2024": 8122,
+      "obitos_2025": 7830
+    },
+    "CE": {
+      "internacoes_2024": 582253,
+      "internacoes_2025": 593831,
+      "obitos_2024": 23810,
+      "obitos_2025": 23623
+    },
+    "RN": {
+      "internacoes_2024": 215218,
+      "internacoes_2025": 223536,
+      "obitos_2024": 7958,
+      "obitos_2025": 8328
+    },
+    "PB": {
+      "internacoes_2024": 261504,
+      "internacoes_2025": 258807,
+      "obitos_2024": 12705,
+      "obitos_2025": 13050
+    },
+    "PE": {
+      "internacoes_2024": 659675,
+      "internacoes_2025": 662572,
+      "obitos_2024": 28087,
+      "obitos_2025": 27972
+    },
+    "AL": {
+      "internacoes_2024": 172281,
+      "internacoes_2025": 175896,
+      "obitos_2024": 7849,
+      "obitos_2025": 8133
+    },
+    "SE": {
+      "internacoes_2024": 118012,
+      "internacoes_2025": 121482,
+      "obitos_2024": 5601,
+      "obitos_2025": 5635
+    },
+    "BA": {
+      "internacoes_2024": 949123,
+      "internacoes_2025": 965806,
+      "obitos_2024": 36743,
+      "obitos_2025": 37658
+    },
+    "MG": {
+      "internacoes_2024": 1556556,
+      "internacoes_2025": 1597372,
+      "obitos_2024": 72529,
+      "obitos_2025": 71536
+    },
+    "ES": {
+      "internacoes_2024": 306567,
+      "internacoes_2025": 320672,
+      "obitos_2024": 11924,
+      "obitos_2025": 12489
+    },
+    "RJ": {
+      "internacoes_2024": 895065,
+      "internacoes_2025": 918878,
+      "obitos_2024": 56265,
+      "obitos_2025": 59000
+    },
+    "SP": {
+      "internacoes_2024": 2785887,
+      "internacoes_2025": 2881180,
+      "obitos_2024": 146877,
+      "obitos_2025": 147065
+    },
+    "PR": {
+      "internacoes_2024": 1018083,
+      "internacoes_2025": 1080757,
+      "obitos_2024": 42397,
+      "obitos_2025": 42028
+    },
+    "SC": {
+      "internacoes_2024": 649252,
+      "internacoes_2025": 689813,
+      "obitos_2024": 25757,
+      "obitos_2025": 26170
+    },
+    "RS": {
+      "internacoes_2024": 827906,
+      "internacoes_2025": 859423,
+      "obitos_2024": 45370,
+      "obitos_2025": 44821
+    },
+    "MS": {
+      "internacoes_2024": 216997,
+      "internacoes_2025": 216410,
+      "obitos_2024": 8976,
+      "obitos_2025": 8942
+    },
+    "MT": {
+      "internacoes_2024": 246755,
+      "internacoes_2025": 263378,
+      "obitos_2024": 7990,
+      "obitos_2025": 8453
+    },
+    "GO": {
+      "internacoes_2024": 492098,
+      "internacoes_2025": 506881,
+      "obitos_2024": 16904,
+      "obitos_2025": 17434
+    },
+    "DF": {
+      "internacoes_2024": 194071,
+      "internacoes_2025": 194801,
+      "obitos_2024": 6298,
+      "obitos_2025": 6187
+    }
+  }
+}
