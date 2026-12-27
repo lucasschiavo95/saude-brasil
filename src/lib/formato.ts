@@ -59,6 +59,11 @@ export function pesoInformado(informados: number, nascidos: number): string | nu
   return `Peso informado em ${decimal(pct, 1)}% dos nascimentos: ${inteiro(informados)} de ${inteiro(nascidos)}.`;
 }
 
+export function porCemMil(casos: number, populacao: number | null | undefined): number | null {
+  if (!populacao) return null;
+  return (casos / populacao) * 100000;
+}
+
 export function leitosPorMilHabitantes(valor: number | null | undefined): string {
   if (valor === null || valor === undefined) return "—";
   return `${decimal(valor, 2)} por mil habitantes`;

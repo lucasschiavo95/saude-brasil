@@ -1,4 +1,5 @@
 export const atualizacaoVital2025 = "18 de dezembro de 2026";
+export const atualizacaoDengue = "26 de dezembro de 2026";
 
 export const repositorio = "https://github.com/lucasschiavo95/saude-brasil";
 
@@ -34,5 +35,9 @@ export const fontes = {
   malha: {
     nome: "IBGE, malha territorial",
     url: "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+  },
+  dengue: {
+    nome: "Sinan, dengue, Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue",
   },
 } as const;

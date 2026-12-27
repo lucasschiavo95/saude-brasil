@@ -3,10 +3,12 @@ import { Busca } from "@/components/busca";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
+import { QuadroDoencas } from "@/components/quadro-doencas";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { indiceBusca, municipios, painel } from "@/lib/dados";
+import { doencas } from "@/lib/doencas";
 import { atualizacaoVital2025 } from "@/lib/fontes";
 import { resumoRegioes } from "@/lib/regioes";
 import {
@@ -205,6 +207,16 @@ export default function Home() {
             </div>
           </CardContent>
         </Card>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="font-heading text-2xl">Dengue e causas de morte</h2>
+          <Link href="/doencas" className="text-sm font-medium text-primary hover:underline">
+            Ver cada estado
+          </Link>
+        </div>
+        <QuadroDoencas lugar={doencas.brasil} populacao={brasil.populacao} titulo="Brasil em 2025" />
       </section>
 
       <section className="flex flex-col gap-4">

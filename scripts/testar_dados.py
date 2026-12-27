@@ -104,6 +104,50 @@ campinas = next(m for m in municipios if m["id"] == "3509502")
 conferir(campinas["obitos_infantis_2025"] == 133, f"óbitos infantis de Campinas: {campinas['obitos_infantis_2025']}")
 conferir(campinas["nascidos_2025"] == 11662, f"nascidos vivos de Campinas: {campinas['nascidos_2025']}")
 
+doencas = json.loads((RAIZ / "src" / "data" / "doencas.json").read_text())
+totais_doencas = json.loads((RAIZ / "src" / "data" / "totais-doencas.json").read_text())
+conferir(len(doencas["estados"]) == 27, "a base de doenças não tem os 27 estados")
+conferir(len(doencas["municipios"]) == len(municipios), "a base de doenças não tem todos os municípios")
+conferir(doencas["descartados_2024"] == 0 and doencas["descartados_2025"] == 0, "os arquivos de dengue trouxeram casos descartados")
+for campo in ("obitos_2024", "obitos_2025", "dengue_provaveis_2024", "dengue_provaveis_2025", "dengue_confirmados_2025", "dengue_obitos_2025"):
+    conferir(
+        doencas["brasil"][campo] == totais_doencas["brasil"][campo],
+        f"{campo} do Brasil: painel {doencas['brasil'][campo]}, arquivo oficial {totais_doencas['brasil'][campo]}",
+    )
+conferir(
+    doencas["brasil"]["causas_2025"]["circulatorio"] == totais_doencas["brasil"]["circulatorio_2025"],
+    "os óbitos por doença circulatória não batem com a nova contagem",
+)
+soma_causas = sum(doencas["brasil"]["causas_2025"].values())
+conferir(soma_causas == doencas["brasil"]["obitos_2025"], "as causas de 2025 não fecham com os óbitos não fetais")
+conferir(doencas["brasil"]["dengue_confirmados_2025"] <= doencas["brasil"]["dengue_provaveis_2025"], "confirmados de dengue acima dos prováveis")
+conferir(doencas["brasil"]["dengue_obitos_2025"] <= doencas["brasil"]["dengue_confirmados_2025"], "óbitos de dengue acima dos confirmados")
+for estado in estados:
+    lugar = doencas["estados"].get(estado["sigla"])
+    oficial = totais_doencas["estados"].get(estado["sigla"])
+    conferir(lugar is not None and oficial is not None, f"falta a doença de {estado['sigla']}")
+    if not lugar or not oficial:
+        continue
+    conferir(lugar["obitos_2025"] == oficial["obitos_2025"], f"{estado['sigla']} óbitos não fetais: {lugar['obitos_2025']} != {oficial['obitos_2025']}")
+    conferir(
+        lugar["dengue_provaveis_2025"] == oficial["dengue_provaveis_2025"],
+        f"{estado['sigla']} dengue provável: {lugar['dengue_provaveis_2025']} != {oficial['dengue_provaveis_2025']}",
+    )
+    conferir(sum(lugar["causas_2025"].values()) == lugar["obitos_2025"], f"{estado['sigla']} causas não fecham com os óbitos")
+soma_uf_obitos = sum(doencas["estados"][e["sigla"]]["obitos_2025"] for e in estados)
+soma_uf_dengue = sum(doencas["estados"][e["sigla"]]["dengue_provaveis_2025"] for e in estados)
+conferir(soma_uf_obitos <= doencas["brasil"]["obitos_2025"], "óbitos dos estados acima do Brasil")
+conferir(soma_uf_dengue <= doencas["brasil"]["dengue_provaveis_2025"], "dengue dos estados acima do Brasil")
+soma_mun_dengue = sum(item["dengue_provaveis_2025"] for item in doencas["municipios"].values())
+conferir(soma_mun_dengue <= doencas["brasil"]["dengue_provaveis_2025"], "dengue dos municípios acima do Brasil")
+conferir(doencas["brasil"]["obitos_2025"] == 1537397, f"óbitos não fetais de 2025: {doencas['brasil']['obitos_2025']}")
+conferir(doencas["brasil"]["causas_2025"]["circulatorio"] == 400307, "óbitos circulatórios de 2025 fora da contagem conferida")
+conferir(doencas["brasil"]["dengue_provaveis_2025"] == 1643215, f"casos prováveis de dengue em 2025: {doencas['brasil']['dengue_provaveis_2025']}")
+conferir(doencas["brasil"]["dengue_confirmados_2025"] == 1482273, f"casos confirmados de dengue em 2025: {doencas['brasil']['dengue_confirmados_2025']}")
+campinas_doencas = doencas["municipios"]["3509502"]
+conferir(campinas_doencas["dengue_provaveis_2025"] == 46176, f"dengue provável de Campinas: {campinas_doencas['dengue_provaveis_2025']}")
+conferir(campinas_doencas["obitos_2025"] == 9288, f"óbitos não fetais de Campinas: {campinas_doencas['obitos_2025']}")
+
 if erros:
     print("Falhas:")
     for erro in erros:

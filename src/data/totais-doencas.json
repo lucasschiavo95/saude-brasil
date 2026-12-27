@@ -1,0 +1,149 @@
+{
+  "brasil": {
+    "obitos_2024": 1527369,
+    "obitos_2025": 1537397,
+    "circulatorio_2025": 400307,
+    "dengue_provaveis_2024": 6564924,
+    "dengue_provaveis_2025": 1643215,
+    "dengue_confirmados_2024": 6014359,
+    "dengue_confirmados_2025": 1482273,
+    "dengue_obitos_2025": 1855
+  },
+  "estados": {
+    "RO": {
+      "obitos_2025": 10564,
+      "dengue_provaveis_2025": 2604,
+      "dengue_confirmados_2025": 1999
+    },
+    "AC": {
+      "obitos_2025": 4244,
+      "dengue_provaveis_2025": 8632,
+      "dengue_confirmados_2025": 7730
+    },
+    "AM": {
+      "obitos_2025": 20411,
+      "dengue_provaveis_2025": 5014,
+      "dengue_confirmados_2025": 4954
+    },
+    "RR": {
+      "obitos_2025": 3374,
+      "dengue_provaveis_2025": 472,
+      "dengue_confirmados_2025": 364
+    },
+    "PA": {
+      "obitos_2025": 46758,
+      "dengue_provaveis_2025": 17080,
+      "dengue_confirmados_2025": 15256
+    },
+    "AP": {
+      "obitos_2025": 3990,
+      "dengue_provaveis_2025": 2414,
+      "dengue_confirmados_2025": 2376
+    },
+    "TO": {
+      "obitos_2025": 9677,
+      "dengue_provaveis_2025": 3018,
+      "dengue_confirmados_2025": 2604
+    },
+    "MA": {
+      "obitos_2025": 40959,
+      "dengue_provaveis_2025": 5759,
+      "dengue_confirmados_2025": 4240
+    },
+    "PI": {
+      "obitos_2025": 23255,
+      "dengue_provaveis_2025": 9376,
+      "dengue_confirmados_2025": 7608
+    },
+    "CE": {
+      "obitos_2025": 63911,
+      "dengue_provaveis_2025": 5530,
+      "dengue_confirmados_2025": 5092
+    },
+    "RN": {
+      "obitos_2025": 23488,
+      "dengue_provaveis_2025": 9574,
+      "dengue_confirmados_2025": 4369
+    },
+    "PB": {
+      "obitos_2025": 30578,
+      "dengue_provaveis_2025": 7865,
+      "dengue_confirmados_2025": 7486
+    },
+    "PE": {
+      "obitos_2025": 70539,
+      "dengue_provaveis_2025": 21319,
+      "dengue_confirmados_2025": 15685
+    },
+    "AL": {
+      "obitos_2025": 22984,
+      "dengue_provaveis_2025": 8156,
+      "dengue_confirmados_2025": 7542
+    },
+    "SE": {
+      "obitos_2025": 14582,
+      "dengue_provaveis_2025": 732,
+      "dengue_confirmados_2025": 724
+    },
+    "BA": {
+      "obitos_2025": 106525,
+      "dengue_provaveis_2025": 32736,
+      "dengue_confirmados_2025": 18541
+    },
+    "MG": {
+      "obitos_2025": 160007,
+      "dengue_provaveis_2025": 162399,
+      "dengue_confirmados_2025": 122029
+    },
+    "ES": {
+      "obitos_2025": 29528,
+      "dengue_provaveis_2025": 34075,
+      "dengue_confirmados_2025": 32491
+    },
+    "RJ": {
+      "obitos_2025": 152308,
+      "dengue_provaveis_2025": 29647,
+      "dengue_confirmados_2025": 21720
+    },
+    "SP": {
+      "obitos_2025": 355496,
+      "dengue_provaveis_2025": 893490,
+      "dengue_confirmados_2025": 886021
+    },
+    "PR": {
+      "obitos_2025": 87849,
+      "dengue_provaveis_2025": 107475,
+      "dengue_confirmados_2025": 93085
+    },
+    "SC": {
+      "obitos_2025": 52280,
+      "dengue_provaveis_2025": 25162,
+      "dengue_confirmados_2025": 18325
+    },
+    "RS": {
+      "obitos_2025": 98756,
+      "dengue_provaveis_2025": 85607,
+      "dengue_confirmados_2025": 52799
+    },
+    "MS": {
+      "obitos_2025": 20061,
+      "dengue_provaveis_2025": 13135,
+      "dengue_confirmados_2025": 9871
+    },
+    "MT": {
+      "obitos_2025": 23062,
+      "dengue_provaveis_2025": 35463,
+      "dengue_confirmados_2025": 31443
+    },
+    "GO": {
+      "obitos_2025": 47095,
+      "dengue_provaveis_2025": 105673,
+      "dengue_confirmados_2025": 102700
+    },
+    "DF": {
+      "obitos_2025": 15116,
+      "dengue_provaveis_2025": 10808,
+      "dengue_confirmados_2025": 5219
+    }
+  }
+}

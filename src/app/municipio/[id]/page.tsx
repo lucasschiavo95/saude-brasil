@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
+import { QuadroDoencas } from "@/components/quadro-doencas";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
 import { estadoPorSigla, municipioPorId, municipios, painel } from "@/lib/dados";
+import { doencasDoMunicipio } from "@/lib/doencas";
 import {
   competenciaLeitos,
   decimal,
@@ -44,6 +46,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
   const poucos = municipio.nascidos_2025 < 300;
   const semLeito = municipio.leitos_sus === 0;
   const coberturaAlta = (municipio.aps_cobertura ?? 0) > 100;
+  const doencas = doencasDoMunicipio(municipio.id);
   const valorInfantil = !municipio.nascidos_2025
     ? "—"
     : poucos
@@ -180,6 +183,10 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           <Fonte itens={["gasto", "populacao"]} />
         </CardContent>
       </Card>
+
+      {doencas && (
+        <QuadroDoencas lugar={doencas} populacao={municipio.populacao} titulo={`Dengue e causas de morte em ${municipio.nome}, 2025`} />
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-2xl">2024 e 2025</h2>

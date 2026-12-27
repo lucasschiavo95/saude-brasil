@@ -8,6 +8,7 @@ const links = [
   { href: "/estados", rotulo: "Estados" },
   { href: "/mapa", rotulo: "Mapa" },
   { href: "/municipios", rotulo: "Municípios" },
+  { href: "/doencas", rotulo: "Doenças" },
   { href: "/comparar", rotulo: "Comparar" },
   { href: "/metodologia", rotulo: "Como ler" },
 ];
@@ -18,6 +19,7 @@ function atual(caminho: string, href: string): boolean {
   if (href === "/mapa") return caminho === "/mapa";
   if (href === "/municipios") return caminho === "/municipios" || caminho.startsWith("/municipio/");
   if (href === "/comparar") return caminho === "/comparar";
+  if (href === "/doencas") return caminho === "/doencas";
   return caminho === href;
 }
 

@@ -1,6 +1,6 @@
 # Saúde no Brasil
 
-Painel independente com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, leitos do SUS, cobertura da atenção primária e gasto público com saúde. Não é um site do governo.
+Painel independente com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, dengue, causas de morte, leitos do SUS, cobertura da atenção primária e gasto público com saúde. Não é um site do governo.
 
 ![Página inicial do painel](docs/painel.jpg)
 
@@ -12,7 +12,8 @@ Os números vêm de fontes oficiais abertas. A página Como ler explica cada con
 
 ## O que dá para fazer
 
-- Ver o Brasil: mortalidade infantil, neonatal e de menores de 5 anos em 2025, peso ao nascer, prematuridade, pré-natal, cesáreas, leitos do SUS, atenção primária e gasto
+- Ver o Brasil: mortalidade infantil, neonatal e de menores de 5 anos em 2025, peso ao nascer, prematuridade, pré-natal, cesáreas, dengue, causas de morte, leitos do SUS, atenção primária e gasto
+- Ver os casos prováveis de dengue e as causas de morte de cada estado e de cada município
 - Ver as cinco regiões, com a taxa somada a partir dos estados
 - Comparar os 27 estados
 - Ver o mapa dos estados e, em cada estado, o mapa dos municípios, com busca pelo nome da cidade
@@ -38,7 +39,7 @@ Para conferir os números e a busca:
 npm test
 ```
 
-`npm test` compara o painel com os totais de nascimentos e de óbitos infantis de cada estado, em 2024 e em 2025, contados de novo nos arquivos do SIM e do Sinasc. Esses totais ficam em `src/data/totais-oficiais.json`. Para refazê-los, com os arquivos oficiais em `/tmp/saude-raw`:
+`npm test` compara o painel com os totais de nascimentos e de óbitos infantis de cada estado, em 2024 e em 2025, contados de novo nos arquivos do SIM e do Sinasc. Também confere os casos prováveis de dengue e os óbitos não fetais. Esses totais ficam em `src/data/totais-oficiais.json` e em `src/data/totais-doencas.json`. Para refazer os totais de nascimentos e de óbitos infantis, com os arquivos oficiais em `/tmp/saude-raw`:
 
 ```bash
 python3 scripts/contar_totais_oficiais.py
@@ -52,6 +53,8 @@ Os JSON em `src/data/` já vêm montados. Para refazer a base:
 scripts/baixar.sh
 python3 scripts/baixar_gasto.py
 python3 scripts/montar_dados.py
+python3 scripts/montar_doencas.py
+python3 scripts/contar_doencas.py
 python3 scripts/testar_dados.py
 ```
 
@@ -59,7 +62,7 @@ python3 scripts/testar_dados.py
 
 ## Como citar
 
-Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, para óbitos e nascimentos; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de origem e as contas estão neste repositório.
+Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, para óbitos, causas de morte e nascimentos; Sinan, para a dengue; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de origem e as contas estão neste repositório.
 
 ## Avisar um número
 
@@ -73,7 +76,8 @@ O código deste repositório está sob a licença MIT. Os números oficiais cont
 
 | Dado | Fonte |
 |---|---|
-| Óbitos | SIM, Ministério da Saúde, arquivos de 2024 e 2025 |
+| Óbitos e causas de morte | SIM, Ministério da Saúde, arquivos de 2024 e 2025 |
+| Dengue | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
 | Nascidos vivos | Sinasc, Ministério da Saúde, 2024 e 2025 |
 | Série estimada de mortalidade | Ripsa, Portal de Dados Abertos do SUS |
 | Leitos | CNES, leitos cadastrados, competência mais recente de 2026 no arquivo anual |
@@ -86,7 +90,8 @@ O código deste repositório está sob a licença MIT. Os números oficiais cont
 
 - A taxa municipal usa o registro do SIM e do Sinasc. A série da Ripsa usa estimativa com correção de sub-registro. Não misture as duas.
 - A mortalidade neonatal conta os primeiros 28 dias. Peso, gestação, pré-natal e tipo de parto usam só os nascimentos com aquele campo preenchido.
-- Os arquivos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos.
+- Os arquivos de óbitos e nascimentos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos. Os de dengue foram atualizados em 26 de dezembro de 2026.
+- A incidência de dengue usa os casos prováveis, pelo município de residência. Caso confirmado, sinais de alarme, dengue grave e óbito seguem a classificação e o critério do Sinan. No Espírito Santo, o arquivo aberto guarda só os casos do Sinan Online.
 - Em município pequeno a taxa muda muito de um ano para outro. O ranking exige 300 nascidos vivos. A página da cidade destaca os óbitos e os nascimentos.
 - Leito conta no município do hospital. A taxa de leitos é por mil habitantes.
 - A cobertura da atenção primária é a capacidade das equipes, não a porcentagem de pessoas atendidas.

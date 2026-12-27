@@ -1,6 +1,6 @@
 import { Fonte } from "@/components/fonte";
 import { painel } from "@/lib/dados";
-import { atualizacaoVital2025, repositorio } from "@/lib/fontes";
+import { atualizacaoDengue, atualizacaoVital2025, repositorio } from "@/lib/fontes";
 import { competenciaLeitos, decimal } from "@/lib/formato";
 
 export default function MetodologiaPage() {
@@ -96,6 +96,46 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Dengue</h2>
+        <p>
+          Os casos vêm dos arquivos de dengue do Sinan, publicados no portal de dados abertos do SUS e atualizados em{" "}
+          {atualizacaoDengue}. Cada arquivo reúne as semanas epidemiológicas daquele ano. A conta usa o município de
+          residência. Caso provável é a notificação de dengue que não foi descartada. Nos arquivos de 2024 e de 2025
+          publicados nessa data, não havia registro classificado como descartado.
+        </p>
+        <p>
+          Caso confirmado é a classificação final dengue, dengue com sinais de alarme ou dengue grave. Ficam de fora os
+          casos inconclusivos e os que ainda não têm classificação. Sinais de alarme, dengue grave e óbito por dengue
+          seguem a nota do próprio arquivo: classificação correspondente e critério laboratorial ou clínico-epidemiológico.
+          O óbito exige também evolução óbito pelo agravo. A incidência divide os casos prováveis pela população do IBGE em
+          2025 e multiplica por 100 mil.
+        </p>
+        <p>
+          Esses arquivos podem divergir um pouco dos números congelados pela vigilância de arboviroses. O painel Saúde de A
+          a Z usa outra atualização. Desde 2020, o Espírito Santo registra arboviroses no e-SUS Vigilância em Saúde, e o
+          arquivo aberto de dengue guarda só os casos desse estado que estão no Sinan Online. Em cidade pequena, poucos
+          casos mudam muito a taxa. O painel não monta ranking nacional de municípios por dengue.
+        </p>
+        <Fonte itens={["dengue", "populacao"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Causas de morte</h2>
+        <p>
+          As causas vêm da causa básica do SIM, nos óbitos não fetais de 2024 e de 2025, pelo município de residência. Os
+          grupos seguem os capítulos da CID-10: aparelho circulatório, neoplasias, aparelho respiratório, causas externas,
+          doenças endócrinas, infecciosas, aparelho digestivo, causas mal definidas e as demais causas. A taxa divide os
+          óbitos do grupo pela população do IBGE em 2025 e multiplica por 100 mil. Óbito sem município de residência entra
+          no Brasil. Quando o código aponta só o estado, entra no estado e no Brasil.
+        </p>
+        <p>
+          Os arquivos de 2025 foram atualizados em {atualizacaoVital2025} e ainda podem ser revistos. Causa mal definida
+          alta indica registro incompleto, e não uma doença em si.
+        </p>
+        <Fonte itens={["sim", "populacao"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">Regiões</h2>
         <p>
           A tabela das cinco regiões soma os óbitos, os nascimentos e os demais registros dos estados de cada região.
@@ -160,8 +200,8 @@ export default function MetodologiaPage() {
         <h2 className="font-heading text-2xl">Como citar</h2>
         <p>
           Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
-          óbitos e nascimentos; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a
-          atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
+          óbitos, causas de morte e nascimentos; Sinan, para a dengue; Ripsa, para a série estimada; CNES, para leitos;
+          Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
           origem e as contas estão no{" "}
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
             repositório
