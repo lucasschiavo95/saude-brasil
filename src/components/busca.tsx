@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { buscarMunicipios, type ItemBusca } from "@/lib/busca";
@@ -21,6 +21,7 @@ export function Busca({
   const [termo, setTermo] = useState("");
   const [aberto, setAberto] = useState(false);
   const [ativo, setAtivo] = useState(0);
+  const campo = useRef<HTMLInputElement>(null);
 
   const resultados = useMemo(() => buscarMunicipios(itens, termo), [itens, termo]);
   const mostrar = aberto && termo.trim().length >= 2;
@@ -29,6 +30,7 @@ export function Busca({
     setTermo("");
     setAberto(false);
     setAtivo(0);
+    campo.current?.blur();
     router.push(item.href ?? `/municipio/${item.id}`);
   }
 
@@ -38,6 +40,7 @@ export function Busca({
         Buscar município ou estado
       </label>
       <Input
+        ref={campo}
         id={campoId}
         role="combobox"
         aria-expanded={mostrar}
