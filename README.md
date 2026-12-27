@@ -2,8 +2,6 @@
 
 Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
 
-Demonstração: [saude-brasil.apps.grok.bot](https://saude-brasil.apps.grok.bot/)
-
 ![Página inicial do painel](docs/painel.jpg)
 
 ![Mapa dos estados pela mortalidade infantil de 2025](docs/mapa-estados.jpg)
