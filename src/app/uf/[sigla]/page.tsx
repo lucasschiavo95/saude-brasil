@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
+import { MapaMunicipios } from "@/components/mapa-municipios";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
+import { caminhosDoEstado } from "@/lib/malha-municipios";
 import {
   competenciaLeitos,
   decimal,
@@ -44,6 +46,10 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
   const ripsaMenores5 = estado.ripsa_menores5.at(-1);
   const mudanca = fraseVariacao(estado.tmi_2025, estado.tmi_2024, 2024);
   const ripsa = estado.ripsa_infantil.at(-1);
+  const caminhos = caminhosDoEstado(estado.codigo);
+  const idsNoMapa = new Set(caminhos.map((caminho) => caminho.id));
+  const municipiosDoEstado = municipiosDaUf(estado.sigla);
+  const semContorno = municipiosDoEstado.filter((municipio) => !idsNoMapa.has(municipio.id)).map((municipio) => municipio.nome);
 
   return (
     <div className="flex flex-col gap-8">
@@ -90,6 +96,29 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
           detalhe={textoCoberturaAps(painel.brasil.aps_competencia)}
           fonte={<Fonte itens={["aps"]} />}
         />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-2xl">Mapa dos municípios</h2>
+        <p className="text-sm text-muted-foreground">
+          O clique abre a cidade.
+        </p>
+        <MapaMunicipios
+          caminhos={caminhos}
+          semContorno={semContorno}
+          municipios={municipiosDoEstado.map((municipio) => ({
+            id: municipio.id,
+            nome: municipio.nome,
+            nascidos_2025: municipio.nascidos_2025,
+            obitos_infantis_2025: municipio.obitos_infantis_2025,
+            obitos_neonatais_2025: municipio.obitos_neonatais_2025,
+            tmi_2025: municipio.tmi_2025,
+            tmn_2025: municipio.tmn_2025,
+            leitos_sus_por_mil: municipio.leitos_sus_por_mil,
+            aps_cobertura: municipio.aps_cobertura,
+          }))}
+        />
+        <Fonte itens={["sim", "sinasc", "leitos", "aps", "malha"]} />
       </section>
 
       <PerfilNascimentos dados={estado} />

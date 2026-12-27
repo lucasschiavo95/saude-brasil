@@ -93,8 +93,10 @@ export default function MetodologiaPage() {
           A taxa regional não é a média das taxas dos estados.
         </p>
         <p>
-          O mapa usa a malha territorial mínima do IBGE. A cor mostra o tamanho do número no estado. O clique abre a página
-          do estado. O ranking nacional de municípios usa a mesma regra de 300 nascidos vivos.
+          O mapa dos estados e o mapa dos municípios usam a malha territorial mínima do IBGE. A cor mostra o tamanho do
+          número. No mapa municipal, a taxa de mortalidade só entra na cor quando houve pelo menos 300 nascidos vivos.
+          Boa Esperança do Norte, em Mato Grosso, ainda não aparece nesse contorno. O ranking nacional de municípios usa a
+          mesma regra de 300 nascidos vivos.
         </p>
         <Fonte itens={["malha"]} />
       </section>

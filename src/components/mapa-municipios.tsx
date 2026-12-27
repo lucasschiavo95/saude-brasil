@@ -1,0 +1,142 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { decimal, inteiro, quantidade } from "@/lib/formato";
+import type { CaminhoMunicipio } from "@/lib/malha-municipios";
+import { tamanhoMapa } from "@/lib/malha";
+
+export type MunicipioNoMapa = {
+  id: string;
+  nome: string;
+  nascidos_2025: number;
+  obitos_infantis_2025: number;
+  obitos_neonatais_2025: number;
+  tmi_2025: number | null;
+  tmn_2025: number | null;
+  leitos_sus_por_mil: number | null;
+  aps_cobertura: number | null;
+};
+
+const INDICADORES = [
+  { chave: "infantil", rotulo: "Mortalidade infantil" },
+  { chave: "neonatal", rotulo: "Mortalidade neonatal" },
+  { chave: "leitos", rotulo: "Leitos do SUS" },
+  { chave: "aps", rotulo: "Atenção primária" },
+] as const;
+
+type Chave = (typeof INDICADORES)[number]["chave"];
+
+function valorDoMapa(municipio: MunicipioNoMapa, chave: Chave): number | null {
+  if (chave === "infantil") return municipio.nascidos_2025 >= 300 ? municipio.tmi_2025 : null;
+  if (chave === "neonatal") return municipio.nascidos_2025 >= 300 ? municipio.tmn_2025 : null;
+  if (chave === "leitos") return municipio.leitos_sus_por_mil;
+  return municipio.aps_cobertura;
+}
+
+function texto(municipio: MunicipioNoMapa, chave: Chave): string {
+  if (chave === "infantil" || chave === "neonatal") {
+    if (municipio.nascidos_2025 < 300) {
+      const obitos = chave === "infantil" ? municipio.obitos_infantis_2025 : municipio.obitos_neonatais_2025;
+      return `${municipio.nome}: ${quantidade(obitos, "óbito", "óbitos")} e ${inteiro(municipio.nascidos_2025)} nascidos vivos. Poucos nascimentos para comparar a taxa.`;
+    }
+    const taxa = chave === "infantil" ? municipio.tmi_2025 : municipio.tmn_2025;
+    return `${municipio.nome}: ${decimal(taxa, 1)} por mil nascidos vivos.`;
+  }
+  if (chave === "leitos") return `${municipio.nome}: ${decimal(municipio.leitos_sus_por_mil, 2)} leitos SUS por mil habitantes.`;
+  return `${municipio.nome}: ${decimal(municipio.aps_cobertura, 1)}% de cobertura potencial.`;
+}
+
+function cor(valor: number | null, minimo: number, maximo: number): string {
+  if (valor === null) return "oklch(0.90 0.01 245)";
+  const faixa = maximo - minimo || 1;
+  const t = (valor - minimo) / faixa;
+  const luz = 0.9 - t * 0.42;
+  return `oklch(${luz.toFixed(3)} 0.08 245)`;
+}
+
+export function MapaMunicipios({
+  caminhos,
+  municipios,
+  semContorno,
+}: {
+  caminhos: CaminhoMunicipio[];
+  municipios: MunicipioNoMapa[];
+  semContorno: string[];
+}) {
+  const [chave, setChave] = useState<Chave>("infantil");
+  const [ativo, setAtivo] = useState<string | null>(null);
+  const porId = useMemo(() => new Map(municipios.map((municipio) => [municipio.id, municipio])), [municipios]);
+  const valores = municipios.map((municipio) => valorDoMapa(municipio, chave)).filter((valor): valor is number => valor !== null);
+  const minimo = valores.length ? Math.min(...valores) : 0;
+  const maximo = valores.length ? Math.max(...valores) : 0;
+  const destacado = municipios.find((municipio) => municipio.id === ativo) ?? null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Indicador do mapa municipal">
+        {INDICADORES.map((item) => (
+          <button
+            key={item.chave}
+            type="button"
+            aria-pressed={item.chave === chave}
+            className={`rounded-lg px-3 py-2 text-sm ${item.chave === chave ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/10"}`}
+            onClick={() => setChave(item.chave)}
+          >
+            {item.rotulo}
+          </button>
+        ))}
+      </div>
+      <p className="min-h-12 text-sm text-muted-foreground">
+        {chave === "infantil" || chave === "neonatal"
+          ? "A cor mais escura marca a taxa maior. A cidade com menos de 300 nascidos vivos fica em cinza."
+          : chave === "leitos"
+            ? "A cor mais escura marca mais leitos do SUS por mil habitantes. O leito conta no município do hospital."
+            : "A cor mais escura marca a maior cobertura potencial da atenção primária. Pode passar de 100%."}
+        {destacado ? ` ${texto(destacado, chave)}` : " Passe o mouse, use o teclado ou toque em um município."}
+      </p>
+      <div className="mx-auto w-full max-w-[560px] rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+        <svg
+          viewBox={`0 0 ${tamanhoMapa.largura} ${tamanhoMapa.altura}`}
+          role="img"
+          aria-label="Mapa dos municípios do estado"
+          className="mx-auto block h-auto w-full max-w-[520px]"
+        >
+          {caminhos.map((caminho) => {
+            const municipio = porId.get(caminho.id);
+            if (!municipio) return null;
+            return (
+              <a
+                key={municipio.id}
+                href={`/municipio/${municipio.id}`}
+                aria-label={texto(municipio, chave)}
+                onMouseEnter={() => setAtivo(municipio.id)}
+                onMouseLeave={() => setAtivo(null)}
+                onFocus={() => setAtivo(municipio.id)}
+                onBlur={() => setAtivo(null)}
+              >
+                <path
+                  d={caminho.d}
+                  fill={cor(valorDoMapa(municipio, chave), minimo, maximo)}
+                  stroke="oklch(0.99 0.005 245)"
+                  strokeWidth={ativo === municipio.id ? 1.6 : 0.4}
+                />
+              </a>
+            );
+          })}
+        </svg>
+        {valores.length > 0 ? (
+          <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+            <span>{decimal(minimo, chave === "leitos" ? 2 : 1)}</span>
+            <span className="h-2 flex-1 rounded-full bg-gradient-to-r from-[oklch(0.90_0.08_245)] to-[oklch(0.48_0.08_245)]" />
+            <span>{decimal(maximo, chave === "leitos" ? 2 : 1)}</span>
+          </div>
+        ) : null}
+      </div>
+      {semContorno.length > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {semContorno.join(", ")} ainda não aparece no contorno municipal do IBGE. A página da cidade continua disponível pela busca.
+        </p>
+      ) : null}
+    </div>
+  );
+}
