@@ -27,12 +27,36 @@ for campo in ("leitos_sus",):
     soma_uf = sum(e[campo] for e in estados)
     conferir(soma_mun == soma_uf == brasil[campo], f"{campo}: municípios {soma_mun}, estados {soma_uf}, Brasil {brasil[campo]}")
 
-for campo in ("nascidos_2025", "obitos_infantis_2025", "obitos_menores5_2025"):
+for campo in ("nascidos_2024", "nascidos_2025", "obitos_infantis_2024", "obitos_infantis_2025", "obitos_menores5_2025"):
     soma_uf = sum(e[campo] for e in estados)
     soma_mun = sum(m[campo] for m in municipios)
     conferir(soma_uf == brasil[campo], f"{campo}: estados {soma_uf}, Brasil {brasil[campo]}")
     conferir(soma_mun <= brasil[campo], f"{campo}: municípios {soma_mun} acima do Brasil {brasil[campo]}")
 
+oficiais = json.loads((RAIZ / "src" / "data" / "totais-oficiais.json").read_text())
+conferir(len(oficiais["estados"]) == 27, "a conferência oficial não tem os 27 estados")
+for campo in ("nascidos_2024", "nascidos_2025", "obitos_infantis_2024", "obitos_infantis_2025"):
+    conferir(
+        brasil[campo] == oficiais["brasil"][campo],
+        f"{campo} do Brasil: painel {brasil[campo]}, arquivo oficial {oficiais['brasil'][campo]}",
+    )
+for estado in estados:
+    oficial = oficiais["estados"].get(estado["sigla"])
+    conferir(oficial is not None, f"falta o total oficial de {estado['sigla']}")
+    if not oficial:
+        continue
+    for campo in ("nascidos_2024", "nascidos_2025", "obitos_infantis_2024", "obitos_infantis_2025"):
+        conferir(
+            estado[campo] == oficial[campo],
+            f"{estado['sigla']} {campo}: painel {estado[campo]}, arquivo oficial {oficial[campo]}",
+        )
+    da_uf = [m for m in municipios if m["uf"] == estado["sigla"]]
+    for campo in ("nascidos_2024", "nascidos_2025", "obitos_infantis_2024", "obitos_infantis_2025"):
+        soma = sum(m[campo] for m in da_uf)
+        conferir(soma <= estado[campo], f"{estado['sigla']} {campo}: municípios {soma} acima do estado {estado[campo]}")
+
+conferir(brasil["obitos_infantis_2024"] == 29843, f"óbitos infantis de 2024: {brasil['obitos_infantis_2024']}")
+conferir(brasil["nascidos_2024"] == 2389325, f"nascidos vivos de 2024: {brasil['nascidos_2024']}")
 conferir(brasil["obitos_infantis_2025"] == 29950, f"óbitos infantis de 2025: {brasil['obitos_infantis_2025']}")
 conferir(brasil["nascidos_2025"] == 2458390, f"nascidos vivos de 2025: {brasil['nascidos_2025']}")
 conferir(brasil["obitos_neonatais_2025"] == 20413, f"óbitos neonatais de 2025: {brasil['obitos_neonatais_2025']}")

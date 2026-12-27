@@ -1,0 +1,174 @@
+{
+  "fonte": "SIM e Sinasc, Ministério da Saúde, arquivos de 2024 e 2025 atualizados em 18 de dezembro de 2026",
+  "regra": "Nascido vivo conta pelo município de residência da mãe. Óbito infantil conta óbito não fetal de menor de 1 ano, também pela residência.",
+  "brasil": {
+    "nascidos_2024": 2389325,
+    "obitos_infantis_2024": 29843,
+    "nascidos_2025": 2458390,
+    "obitos_infantis_2025": 29950
+  },
+  "estados": {
+    "AC": {
+      "nascidos_2024": 13101,
+      "obitos_infantis_2024": 233,
+      "nascidos_2025": 14307,
+      "obitos_infantis_2025": 246
+    },
+    "AL": {
+      "nascidos_2024": 45436,
+      "obitos_infantis_2024": 629,
+      "nascidos_2025": 46408,
+      "obitos_infantis_2025": 574
+    },
+    "AM": {
+      "nascidos_2024": 65950,
+      "obitos_infantis_2024": 1045,
+      "nascidos_2025": 69661,
+      "obitos_infantis_2025": 1136
+    },
+    "AP": {
+      "nascidos_2024": 12327,
+      "obitos_infantis_2024": 218,
+      "nascidos_2025": 12621,
+      "obitos_infantis_2025": 218
+    },
+    "BA": {
+      "nascidos_2024": 160002,
+      "obitos_infantis_2024": 2397,
+      "nascidos_2025": 164605,
+      "obitos_infantis_2025": 2347
+    },
+    "CE": {
+      "nascidos_2024": 105453,
+      "obitos_infantis_2024": 1172,
+      "nascidos_2025": 107397,
+      "obitos_infantis_2025": 1204
+    },
+    "DF": {
+      "nascidos_2024": 33282,
+      "obitos_infantis_2024": 347,
+      "nascidos_2025": 34901,
+      "obitos_infantis_2025": 336
+    },
+    "ES": {
+      "nascidos_2024": 49937,
+      "obitos_infantis_2024": 597,
+      "nascidos_2025": 51484,
+      "obitos_infantis_2025": 616
+    },
+    "GO": {
+      "nascidos_2024": 88867,
+      "obitos_infantis_2024": 1079,
+      "nascidos_2025": 91744,
+      "obitos_infantis_2025": 1056
+    },
+    "MA": {
+      "nascidos_2024": 92173,
+      "obitos_infantis_2024": 1262,
+      "nascidos_2025": 92162,
+      "obitos_infantis_2025": 1277
+    },
+    "MG": {
+      "nascidos_2024": 219819,
+      "obitos_infantis_2024": 2477,
+      "nascidos_2025": 228450,
+      "obitos_infantis_2025": 2519
+    },
+    "MS": {
+      "nascidos_2024": 37908,
+      "obitos_infantis_2024": 488,
+      "nascidos_2025": 39430,
+      "obitos_infantis_2025": 523
+    },
+    "MT": {
+      "nascidos_2024": 55310,
+      "obitos_infantis_2024": 782,
+      "nascidos_2025": 57712,
+      "obitos_infantis_2025": 817
+    },
+    "PA": {
+      "nascidos_2024": 118566,
+      "obitos_infantis_2024": 1807,
+      "nascidos_2025": 120313,
+      "obitos_infantis_2025": 1782
+    },
+    "PB": {
+      "nascidos_2024": 49376,
+      "obitos_infantis_2024": 605,
+      "nascidos_2025": 51161,
+      "obitos_infantis_2025": 628
+    },
+    "PE": {
+      "nascidos_2024": 110827,
+      "obitos_infantis_2024": 1490,
+      "nascidos_2025": 112959,
+      "obitos_infantis_2025": 1451
+    },
+    "PI": {
+      "nascidos_2024": 39697,
+      "obitos_infantis_2024": 569,
+      "nascidos_2025": 40692,
+      "obitos_infantis_2025": 565
+    },
+    "PR": {
+      "nascidos_2024": 131027,
+      "obitos_infantis_2024": 1395,
+      "nascidos_2025": 138549,
+      "obitos_infantis_2025": 1468
+    },
+    "RJ": {
+      "nascidos_2024": 163722,
+      "obitos_infantis_2024": 2182,
+      "nascidos_2025": 166078,
+      "obitos_infantis_2025": 2183
+    },
+    "RN": {
+      "nascidos_2024": 36612,
+      "obitos_infantis_2024": 463,
+      "nascidos_2025": 38216,
+      "obitos_infantis_2025": 455
+    },
+    "RO": {
+      "nascidos_2024": 21716,
+      "obitos_infantis_2024": 295,
+      "nascidos_2025": 23232,
+      "obitos_infantis_2025": 295
+    },
+    "RR": {
+      "nascidos_2024": 12090,
+      "obitos_infantis_2024": 231,
+      "nascidos_2025": 12594,
+      "obitos_infantis_2025": 264
+    },
+    "RS": {
+      "nascidos_2024": 111988,
+      "obitos_infantis_2024": 1131,
+      "nascidos_2025": 115752,
+      "obitos_infantis_2025": 1142
+    },
+    "SC": {
+      "nascidos_2024": 93787,
+      "obitos_infantis_2024": 970,
+      "nascidos_2025": 97515,
+      "obitos_infantis_2025": 928
+    },
+    "SE": {
+      "nascidos_2024": 27545,
+      "obitos_infantis_2024": 385,
+      "nascidos_2025": 28926,
+      "obitos_infantis_2025": 442
+    },
+    "SP": {
+      "nascidos_2024": 470887,
+      "obitos_infantis_2024": 5284,
+      "nascidos_2025": 478290,
+      "obitos_infantis_2025": 5211
+    },
+    "TO": {
+      "nascidos_2024": 21920,
+      "obitos_infantis_2024": 310,
+      "nascidos_2025": 23231,
+      "obitos_infantis_2025": 267
+    }
+  }
+}

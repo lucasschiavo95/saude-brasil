@@ -101,7 +101,9 @@ export function MapaMunicipios({
                 href={`/municipio/${municipio.id}`}
                 className="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-muted"
                 onMouseEnter={() => setAtivo(municipio.id)}
+                onMouseLeave={() => setAtivo(null)}
                 onFocus={() => setAtivo(municipio.id)}
+                onBlur={() => setAtivo(null)}
               >
                 <span>{municipio.nome}</span>
                 <span className="text-muted-foreground">{texto(municipio, chave).replace(`${municipio.nome}: `, "")}</span>

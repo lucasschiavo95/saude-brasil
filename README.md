@@ -2,6 +2,14 @@
 
 Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
 
+Demonstração: [saude-brasil.apps.grok.bot](https://saude-brasil.apps.grok.bot/)
+
+![Página inicial do painel](docs/painel.jpg)
+
+![Mapa dos estados pela mortalidade infantil de 2025](docs/mapa-estados.jpg)
+
+![Mapa dos municípios de São Paulo](docs/mapa-municipios.jpg)
+
 Os números vêm de fontes oficiais abertas. A página Como ler explica cada conta e o que ela não diz. Os arquivos de óbitos e nascimentos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos.
 
 ## O que dá para fazer
@@ -31,6 +39,14 @@ Para conferir os números e a busca:
 ```bash
 npm test
 ```
+
+`npm test` compara o painel com os totais de nascimentos e de óbitos infantis de cada estado, em 2024 e em 2025, contados de novo nos arquivos do SIM e do Sinasc. Esses totais ficam em `src/data/totais-oficiais.json`. Para refazê-los, com os arquivos oficiais em `/tmp/saude-raw`:
+
+```bash
+python3 scripts/contar_totais_oficiais.py
+```
+
+No GitHub, cada envio para o repositório roda o teste, o lint e o build.
 
 Os JSON em `src/data/` já vêm montados. Para refazer a base:
 
