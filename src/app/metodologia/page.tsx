@@ -157,6 +157,20 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Como citar</h2>
+        <p>
+          Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
+          óbitos e nascimentos; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a
+          atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
+          origem e as contas estão no{" "}
+          <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
+            repositório
+          </a>
+          .
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">O que o painel não diz</h2>
         <p>
           Taxa maior não prova, sozinha, que o serviço piorou. Registro incompleto, hospital de referência e tamanho da

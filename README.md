@@ -57,6 +57,10 @@ python3 scripts/testar_dados.py
 
 `baixar.sh` grava os arquivos grandes em `/tmp/saude-raw`. O gasto de todos os municípios leva alguns minutos, porque o Siconfi responde um ente de cada vez.
 
+## Como citar
+
+Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, para óbitos e nascimentos; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de origem e as contas estão neste repositório.
+
 ## Fontes
 
 | Dado | Fonte |
