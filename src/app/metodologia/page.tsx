@@ -171,6 +171,14 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">O que o painel guarda</h2>
+        <p>
+          Este painel não pede cadastro, nome nem e-mail. No navegador, ele guarda só a escolha entre o modo claro e o
+          modo noturno.
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">O que o painel não diz</h2>
         <p>
           Taxa maior não prova, sozinha, que o serviço piorou. Registro incompleto, hospital de referência e tamanho da

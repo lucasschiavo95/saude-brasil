@@ -61,6 +61,10 @@ python3 scripts/testar_dados.py
 
 Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, para óbitos e nascimentos; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de origem e as contas estão neste repositório.
 
+## Avisar um número
+
+Se um número do painel não bater com a fonte oficial, abra uma issue com a página, o valor mostrado e o valor da fonte.
+
 ## Fontes
 
 | Dado | Fonte |
