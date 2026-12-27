@@ -9,7 +9,7 @@ import { inteiro } from "@/lib/formato";
 export function Busca({
   itens,
   id,
-  placeholder = "Buscar município ou estado, como Campinas ou Ceará",
+  placeholder = "Buscar município ou estado",
 }: {
   itens: ItemBusca[];
   id?: string;

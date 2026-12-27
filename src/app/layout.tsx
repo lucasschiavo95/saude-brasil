@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <Cabecalho itens={indiceBusca} />
-        <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 scroll-mt-60 px-4 py-8">
           {children}
         </main>
         <Rodape />

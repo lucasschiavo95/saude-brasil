@@ -35,7 +35,7 @@ export function Navegacao() {
             key={link.href}
             href={link.href}
             aria-current={selecionado ? "page" : undefined}
-            className={`rounded-lg px-3 py-2 ${selecionado ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground"}`}
+            className={`rounded-lg px-3 py-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${selecionado ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground"}`}
           >
             {link.rotulo}
           </Link>

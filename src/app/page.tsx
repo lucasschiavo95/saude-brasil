@@ -44,7 +44,7 @@ export default function Home() {
             Como está a saúde onde você mora
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Mortalidade infantil, mortes nos primeiros 28 dias, perfil dos nascimentos, leitos do SUS, atenção primária e gasto público com saúde.
+            Mortalidade infantil, nascimentos, dengue, causas de morte, leitos do SUS, atenção primária e gasto público com saúde.
             Busque a cidade ou o estado, abra os números e compare dois lugares.
           </p>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -66,6 +66,24 @@ export default function Home() {
         </div>
         <Busca itens={indiceBusca} />
       </section>
+
+      <nav aria-label="Nesta página" className="flex flex-wrap gap-2 text-sm">
+        <a href="#numeros" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
+          Números
+        </a>
+        <a href="#nascimentos" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
+          Nascimentos
+        </a>
+        <a href="#regioes" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
+          Regiões
+        </a>
+        <a href="#dengue" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
+          Dengue e causas
+        </a>
+        <a href="#estados" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
+          Estados
+        </a>
+      </nav>
 
       {maiorEstado && menorEstado && regioesPorTaxa[0] && regioesPorTaxa.at(-1) ? (
         <section className="rounded-xl bg-card px-4 py-4 ring-1 ring-foreground/10">
@@ -89,7 +107,7 @@ export default function Home() {
         </section>
       ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section id="numeros" className="grid scroll-mt-60 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={taxaPorMilNascidos(brasil.tmi_2025)}
@@ -122,16 +140,47 @@ export default function Home() {
         />
       </section>
 
-      <PerfilNascimentos dados={brasil} />
+      <div id="nascimentos" className="scroll-mt-60">
+        <PerfilNascimentos dados={brasil} />
+      </div>
 
-      <section className="flex flex-col gap-4">
+      <section id="regioes" className="flex scroll-mt-60 flex-col gap-4">
         <div>
           <h2 className="font-heading text-2xl">As cinco regiões em 2025</h2>
           <p className="text-muted-foreground">
             A taxa de cada região soma os óbitos e os nascimentos dos estados. Não é a média das taxas estaduais.
           </p>
         </div>
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+        <ul className="flex flex-col gap-3 md:hidden">
+          {regioes.map((regiao) => (
+            <li key={regiao.nome} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              <p className="font-medium">{regiao.nome}</p>
+              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <dt className="text-muted-foreground">Mortalidade infantil</dt>
+                  <dd>{decimal(regiao.tmi_2025, 1)} por mil nascidos vivos</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Mortalidade neonatal</dt>
+                  <dd>{decimal(regiao.tmn_2025, 1)} por mil nascidos vivos</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Baixo peso</dt>
+                  <dd>{decimal(regiao.baixo_peso_pct_2025, 1)}%</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Cesáreas</dt>
+                  <dd>{decimal(regiao.cesareas_pct_2025, 1)}%</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Nascidos vivos</dt>
+                  <dd>{inteiro(regiao.nascidos_2025)}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
@@ -209,17 +258,17 @@ export default function Home() {
         </Card>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section id="dengue" className="flex scroll-mt-60 flex-col gap-4">
         <div className="flex items-end justify-between gap-4">
           <h2 className="font-heading text-2xl">Dengue e causas de morte</h2>
           <Link href="/doencas" className="text-sm font-medium text-primary hover:underline">
             Ver cada estado
           </Link>
         </div>
-        <QuadroDoencas lugar={doencas.brasil} populacao={brasil.populacao} titulo="Brasil em 2025" />
+        <QuadroDoencas lugar={doencas.brasil} populacao={brasil.populacao} titulo="Brasil em 2025" subtitulo />
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section id="estados" className="flex scroll-mt-60 flex-col gap-4">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-heading text-2xl">Estados em 2025</h2>
@@ -229,7 +278,34 @@ export default function Home() {
             Ver tabela completa
           </Link>
         </div>
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+        <ul className="flex flex-col gap-3 md:hidden">
+          {ranking.slice(0, 8).map((estado) => (
+            <li key={estado.sigla} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
+                {estado.nome}
+              </Link>
+              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <dt className="text-muted-foreground">Mortalidade infantil</dt>
+                  <dd>{decimal(estado.tmi_2025, 1)} por mil nascidos vivos</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Mortalidade neonatal</dt>
+                  <dd>{decimal(estado.tmn_2025, 1)} por mil nascidos vivos</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Leitos SUS / mil hab.</dt>
+                  <dd>{decimal(estado.leitos_sus_por_mil, 2)}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Atenção primária</dt>
+                  <dd>{decimal(estado.aps_cobertura, 1)}%</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">

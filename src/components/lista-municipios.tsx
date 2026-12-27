@@ -94,7 +94,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
   const neonatal = ordem === "neonatal";
 
   return (
-    <div id="lista" className="flex scroll-mt-6 flex-col gap-4">
+    <div id="lista" className="flex scroll-mt-60 flex-col gap-4">
       <div className="grid gap-3 md:grid-cols-3">
         <label className="flex flex-col gap-1 text-sm">
           Nome

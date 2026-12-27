@@ -38,7 +38,7 @@ export default function MunicipiosPage() {
           <Fonte itens={["sim", "sinasc", "leitos", "aps", "gasto", "populacao"]} />
         </div>
       </div>
-      <section id="ranking" className="grid gap-4 lg:grid-cols-2">
+      <section id="ranking" className="grid scroll-mt-60 gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-3">
           <h2 className="font-heading text-2xl">Maiores taxas no país</h2>
           <p className="text-sm text-muted-foreground">
