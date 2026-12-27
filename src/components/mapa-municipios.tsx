@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { decimal, inteiro, quantidade } from "@/lib/formato";
+import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { decimal, inteiro, quantidade, semAcento } from "@/lib/formato";
 import type { CaminhoMunicipio } from "@/lib/malha-municipios";
 import { tamanhoMapa } from "@/lib/malha";
 
@@ -65,7 +67,17 @@ export function MapaMunicipios({
 }) {
   const [chave, setChave] = useState<Chave>("infantil");
   const [ativo, setAtivo] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
   const porId = useMemo(() => new Map(municipios.map((municipio) => [municipio.id, municipio])), [municipios]);
+  const achados = useMemo(() => {
+    const termo = semAcento(busca.trim());
+    if (termo.length < 2) return [];
+    return municipios
+      .filter((municipio) => semAcento(municipio.nome).includes(termo))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+      .slice(0, 6);
+  }, [busca, municipios]);
+  const idsAchados = new Set(achados.map((municipio) => municipio.id));
   const valores = municipios.map((municipio) => valorDoMapa(municipio, chave)).filter((valor): valor is number => valor !== null);
   const minimo = valores.length ? Math.min(...valores) : 0;
   const maximo = valores.length ? Math.max(...valores) : 0;
@@ -73,6 +85,31 @@ export function MapaMunicipios({
 
   return (
     <div className="flex flex-col gap-3">
+      <label className="flex max-w-md flex-col gap-1 text-sm">
+        Encontrar município
+        <Input
+          value={busca}
+          onChange={(evento) => setBusca(evento.target.value)}
+          placeholder="Digite o nome da cidade"
+        />
+      </label>
+      {achados.length > 0 ? (
+        <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+          {achados.map((municipio) => (
+            <li key={municipio.id}>
+              <Link
+                href={`/municipio/${municipio.id}`}
+                className="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-muted"
+                onMouseEnter={() => setAtivo(municipio.id)}
+                onFocus={() => setAtivo(municipio.id)}
+              >
+                <span>{municipio.nome}</span>
+                <span className="text-muted-foreground">{texto(municipio, chave).replace(`${municipio.nome}: `, "")}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Indicador do mapa municipal">
         {INDICADORES.map((item) => (
           <button
@@ -92,7 +129,7 @@ export function MapaMunicipios({
           : chave === "leitos"
             ? "A cor mais escura marca mais leitos do SUS por mil habitantes. O leito conta no município do hospital."
             : "A cor mais escura marca a maior cobertura potencial da atenção primária. Pode passar de 100%."}
-        {destacado ? ` ${texto(destacado, chave)}` : " Passe o mouse, use o teclado ou toque em um município."}
+        {destacado ? ` ${texto(destacado, chave)}` : " Toque em um município, use o teclado ou busque pelo nome."}
       </p>
       <div className="mx-auto w-full max-w-[560px] rounded-xl bg-card p-3 ring-1 ring-foreground/10">
         <svg
@@ -117,8 +154,8 @@ export function MapaMunicipios({
                 <path
                   d={caminho.d}
                   fill={cor(valorDoMapa(municipio, chave), minimo, maximo)}
-                  stroke="oklch(0.99 0.005 245)"
-                  strokeWidth={ativo === municipio.id ? 1.6 : 0.4}
+                  stroke={ativo === municipio.id || idsAchados.has(municipio.id) ? "oklch(0.35 0.08 245)" : "oklch(0.99 0.005 245)"}
+                  strokeWidth={ativo === municipio.id || idsAchados.has(municipio.id) ? 1.8 : 0.4}
                 />
               </a>
             );

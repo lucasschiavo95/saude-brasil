@@ -175,18 +175,43 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
         </CardContent>
       </Card>
 
-      <section className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-        <p>
-          2024: {quantidade(municipio.obitos_infantis_2024, "óbito infantil", "óbitos infantis")} e {inteiro(municipio.nascidos_2024)} nascidos vivos
-          {poucos ? "." : `, taxa de ${decimal(municipio.tmi_2024, 1)} por mil nascidos vivos.`}
-          {" "}
-          Menores de 5 anos em 2024: {quantidade(municipio.obitos_menores5_2024, "óbito", "óbitos")}.
+      <section className="flex flex-col gap-3">
+        <h2 className="font-heading text-2xl">2024 e 2025</h2>
+        <p className="text-sm text-muted-foreground">
+          Os dois anos usam o registro do SIM e do Sinasc. A série estimada da Ripsa não entra nesta conta e não existe para cada município.
         </p>
-        <p>
-          <Link href={`/municipios?uf=${municipio.uf}`} className="font-medium text-primary underline underline-offset-2">
-            Ver os municípios de {municipio.uf_nome}
-          </Link>
-        </p>
+        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr className="border-b">
+                <th className="px-4 py-3 font-medium">Ano</th>
+                <th className="px-4 py-3 font-medium">Óbitos infantis</th>
+                <th className="px-4 py-3 font-medium">Nascidos vivos</th>
+                <th className="px-4 py-3 font-medium">Taxa por mil nascidos vivos</th>
+                <th className="px-4 py-3 font-medium">Óbitos de menores de 5 anos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b">
+                <td className="px-4 py-3">2024</td>
+                <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2024)}</td>
+                <td className="px-4 py-3">{inteiro(municipio.nascidos_2024)}</td>
+                <td className="px-4 py-3">{municipio.nascidos_2024 >= 300 ? decimal(municipio.tmi_2024, 1) : "poucos nascimentos"}</td>
+                <td className="px-4 py-3">{inteiro(municipio.obitos_menores5_2024)}</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3">2025</td>
+                <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
+                <td className="px-4 py-3">{inteiro(municipio.nascidos_2025)}</td>
+                <td className="px-4 py-3">{municipio.nascidos_2025 >= 300 ? decimal(municipio.tmi_2025, 1) : "poucos nascimentos"}</td>
+                <td className="px-4 py-3">{inteiro(municipio.obitos_menores5_2025)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <Link href={`/municipios?uf=${municipio.uf}`} className="text-sm font-medium text-primary underline underline-offset-2">
+          Ver os municípios de {municipio.uf_nome}
+        </Link>
       </section>
 
       {parecidas.length > 0 && (

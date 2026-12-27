@@ -69,6 +69,17 @@ conferir(ripsa_2023["obitos"] == 32521, f"óbitos infantis estimados da Ripsa em
 conferir(brasil["populacao"] == 213421037, f"população do Brasil em 2025 veio {brasil['populacao']}")
 conferir(all(m["uf"] for m in municipios), "município sem UF")
 
+malha = json.loads((RAIZ / "src" / "data" / "malha-municipios.json").read_text())
+poligonos = {item["id"] for caminhos in malha.values() for item in caminhos}
+ids = {m["id"] for m in municipios}
+conferir(len(malha) == 27, f"malha com {len(malha)} estados")
+conferir(poligonos <= ids, "há polígono de município que não está no painel")
+sem_poligono = sorted(ids - poligonos)
+conferir(sem_poligono == ["5101837"], f"municípios sem contorno: {sem_poligono}")
+campinas = next(m for m in municipios if m["id"] == "3509502")
+conferir(campinas["obitos_infantis_2025"] == 133, f"óbitos infantis de Campinas: {campinas['obitos_infantis_2025']}")
+conferir(campinas["nascidos_2025"] == 11662, f"nascidos vivos de Campinas: {campinas['nascidos_2025']}")
+
 if erros:
     print("Falhas:")
     for erro in erros:
