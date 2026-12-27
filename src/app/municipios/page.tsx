@@ -26,9 +26,12 @@ export default function MunicipiosPage() {
           quando houve pelo menos 300 nascidos vivos em 2025, porque em cidade pequena um único óbito muda muito o número.
           A lista mostra os óbitos e os nascimentos de cada cidade.
         </p>
-        <p className="mt-2">
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           <a href="/dados/municipios.csv" className="text-sm font-medium text-primary underline underline-offset-2">
             Baixar a tabela dos municípios
+          </a>
+          <a href="#lista" className="text-sm font-medium text-primary underline underline-offset-2">
+            Filtrar a lista de municípios
           </a>
         </p>
         <div className="mt-2">

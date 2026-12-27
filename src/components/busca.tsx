@@ -6,7 +6,15 @@ import { Input } from "@/components/ui/input";
 import { buscarMunicipios, type ItemBusca } from "@/lib/busca";
 import { inteiro } from "@/lib/formato";
 
-export function Busca({ itens, id }: { itens: ItemBusca[]; id?: string }) {
+export function Busca({
+  itens,
+  id,
+  placeholder = "Buscar município ou estado, como Campinas ou Ceará",
+}: {
+  itens: ItemBusca[];
+  id?: string;
+  placeholder?: string;
+}) {
   const router = useRouter();
   const listaId = useId();
   const campoId = id ?? "busca-municipio";
@@ -37,7 +45,7 @@ export function Busca({ itens, id }: { itens: ItemBusca[]; id?: string }) {
         aria-autocomplete="list"
         aria-activedescendant={mostrar && resultados[ativo] ? `${listaId}-${resultados[ativo].id}` : undefined}
         value={termo}
-        placeholder="Buscar município ou estado, como Campinas ou Ceará"
+        placeholder={placeholder}
         autoComplete="off"
         className="h-12 bg-card text-base"
         onChange={(evento) => {
