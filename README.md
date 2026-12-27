@@ -65,6 +65,10 @@ Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, pa
 
 Se um número do painel não bater com a fonte oficial, abra uma issue com a página, o valor mostrado e o valor da fonte.
 
+## Licença
+
+O código deste repositório está sob a licença MIT. Os números oficiais continuam com os termos de cada fonte.
+
 ## Fontes
 
 | Dado | Fonte |
