@@ -1,7 +1,7 @@
 import { Fonte } from "@/components/fonte";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DetalheVital } from "@/lib/tipos";
-import { decimal, inteiro, quantidade } from "@/lib/formato";
+import { decimal, inteiro, pesoInformado, quantidade } from "@/lib/formato";
 
 function item(rotulo: string, valor: number | null, detalhe: string) {
   return (
@@ -26,6 +26,7 @@ export function PerfilNascimentos({
         <CardTitle>Como foram os nascimentos em 2025</CardTitle>
         <CardDescription>
           Cada porcentagem usa só os nascimentos em que aquele dado foi preenchido.
+          {pesoInformado(dados.peso_informado_2025, dados.nascidos_2025) ? ` ${pesoInformado(dados.peso_informado_2025, dados.nascidos_2025)}` : ""}
           {poucos ? " Com poucos nascimentos, a porcentagem muda muito de um ano para outro." : ""}
         </CardDescription>
       </CardHeader>

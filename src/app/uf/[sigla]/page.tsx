@@ -5,6 +5,7 @@ import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { MapaMunicipios } from "@/components/mapa-municipios";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
+import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
@@ -15,6 +16,7 @@ import {
   fraseVariacao,
   inteiro,
   leitosPorMilHabitantes,
+  margemDaTaxa,
   quantidade,
   reais,
   taxaPorMilNascidos,
@@ -63,13 +65,16 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         <p className="mt-2 text-muted-foreground">
           {inteiro(estado.populacao)} habitantes em 2025 e {quantidade(estado.municipios, "município", "municípios")}.
         </p>
+        <div className="mt-3">
+          <SeloPreliminar />
+        </div>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Indicador
           titulo="Mortalidade infantil em 2025"
           valor={taxaPorMilNascidos(estado.tmi_2025)}
-          detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`}
+          detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ?? ""} ${margemDaTaxa(estado.obitos_infantis_2025, estado.nascidos_2025) ?? ""}`}
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />
         <Indicador

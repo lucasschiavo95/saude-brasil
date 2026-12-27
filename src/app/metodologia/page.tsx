@@ -47,11 +47,20 @@ export default function MetodologiaPage() {
           meses. Menores de 5 anos somam também quem morreu com 1, 2, 3 ou 4 anos. Ficam de fora os óbitos fetais.
         </p>
         <p>
-          Essa conta usa o que foi registrado. A Ripsa publica outra taxa, estimada, para o Brasil e para os estados, até{" "}
+          Essa conta usa o que foi registrado. O SIM e o Sinasc podem deixar de fora óbitos ou nascimentos, e isso pesa mais quando o número é pequeno. Uma taxa muito baixa ou muito alta pede essa cautela. A Ripsa publica outra taxa, estimada, para o Brasil e para os estados, até{" "}
           {brasil.ripsa_infantil.at(-1)?.ano}. As duas séries não devem ser misturadas. A Ripsa não publica a taxa de cada
           município, porque em cidade pequena o número oscila demais. Por isso o ranking municipal exige pelo menos 300
           nascidos vivos no ano. A página da cidade mostra sempre os óbitos e os nascimentos. Quando houve menos de 300
           nascimentos, o cartão destaca esses dois números, e a taxa fica no texto de apoio.
+        </p>
+        <p>
+          Ao lado da taxa municipal e da taxa do estado aparece uma margem aproximada de 95%. Ela trata os óbitos como
+          uma contagem que oscila de um ano para outro e não corrige falta de registro. Em cidade com poucos óbitos, a
+          margem fica larga. Duas cidades com margens que se cruzam não devem ser lidas como diferentes só pela taxa.
+        </p>
+        <p>
+          Os arquivos de 2025 foram atualizados em {atualizacaoVital2025} e ainda podem ser revistos. Por isso as páginas
+          de 2025 trazem esse aviso junto dos números.
         </p>
         <Fonte itens={["ripsa"]} />
       </section>

@@ -38,6 +38,27 @@ export function taxaPorMilNascidos(valor: number | null | undefined): string {
   return `${decimal(valor, 1)} por mil nascidos vivos`;
 }
 
+function faixaPoisson(obitos: number): { baixo: number; alto: number } {
+  const z = 1.95996398454;
+  const baixo = obitos === 0 ? 0 : obitos * (1 - 1 / (9 * obitos) - z / (3 * Math.sqrt(obitos))) ** 3;
+  const alto = (obitos + 1) * (1 - 1 / (9 * (obitos + 1)) + z / (3 * Math.sqrt(obitos + 1))) ** 3;
+  return { baixo, alto };
+}
+
+export function margemDaTaxa(obitos: number, nascidos: number): string | null {
+  if (nascidos <= 0 || obitos < 0) return null;
+  const faixa = faixaPoisson(obitos);
+  const baixo = (faixa.baixo / nascidos) * 1000;
+  const alto = (faixa.alto / nascidos) * 1000;
+  return `A margem aproximada de 95% vai de ${decimal(baixo, 1)} a ${decimal(alto, 1)} por mil nascidos vivos.`;
+}
+
+export function pesoInformado(informados: number, nascidos: number): string | null {
+  if (nascidos <= 0) return null;
+  const pct = (informados / nascidos) * 100;
+  return `Peso informado em ${decimal(pct, 1)}% dos nascimentos: ${inteiro(informados)} de ${inteiro(nascidos)}.`;
+}
+
 export function leitosPorMilHabitantes(valor: number | null | undefined): string {
   if (valor === null || valor === undefined) return "—";
   return `${decimal(valor, 2)} por mil habitantes`;

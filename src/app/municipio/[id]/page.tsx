@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
+import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
@@ -14,6 +15,7 @@ import {
   fraseVariacao,
   inteiro,
   leitosPorMilHabitantes,
+  margemDaTaxa,
   quantidade,
   reais,
   taxaPorMilNascidos,
@@ -38,6 +40,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
   if (!municipio) notFound();
   const estado = estadoPorSigla(municipio.uf);
   const mudanca = fraseVariacao(municipio.tmi_2025, municipio.tmi_2024, 2024);
+  const margem = margemDaTaxa(municipio.obitos_infantis_2025, municipio.nascidos_2025);
   const poucos = municipio.nascidos_2025 < 300;
   const semLeito = municipio.leitos_sus === 0;
   const coberturaAlta = (municipio.aps_cobertura ?? 0) > 100;
@@ -72,6 +75,9 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           {inteiro(municipio.populacao)} habitantes em 2025.
           {estado ? ` No estado, a mortalidade infantil registrada foi ${decimal(estado.tmi_2025, 1)} por mil nascidos vivos.` : ""}
         </p>
+        <div className="mt-3">
+          <SeloPreliminar />
+        </div>
       </div>
 
       {poucos && (
@@ -86,8 +92,8 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           valor={valorInfantil}
           detalhe={
             poucos
-              ? `${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa correspondente é ${decimal(municipio.tmi_2025, 1)} por mil nascidos vivos.`
-              : `${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. ${mudanca ?? ""}`
+              ? `${inteiro(municipio.nascidos_2025)} nascidos vivos. A taxa correspondente é ${decimal(municipio.tmi_2025, 1)} por mil nascidos vivos. ${margem ?? ""}`
+              : `${quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} de menores de 1 ano e ${inteiro(municipio.nascidos_2025)} nascidos vivos. ${mudanca ?? ""} ${margem ?? ""}`
           }
           fonte={<Fonte itens={["sim", "sinasc"]} />}
         />

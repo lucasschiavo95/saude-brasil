@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Fonte } from "@/components/fonte";
 import { ListaMunicipios } from "@/components/lista-municipios";
+import { SeloPreliminar } from "@/components/selo-preliminar";
 import Link from "next/link";
 import { municipios, painel } from "@/lib/dados";
 import { decimal, inteiro } from "@/lib/formato";
@@ -17,6 +18,9 @@ export default function MunicipiosPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-heading text-4xl tracking-tight">Municípios</h1>
+        <div className="mt-3">
+          <SeloPreliminar />
+        </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           {painel.brasil.municipios.toLocaleString("pt-BR")} municípios. A taxa de mortalidade infantil só entra no ranking
           quando houve pelo menos 300 nascidos vivos em 2025, porque em cidade pequena um único óbito muda muito o número.

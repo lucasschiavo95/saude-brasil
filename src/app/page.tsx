@@ -3,6 +3,7 @@ import { Busca } from "@/components/busca";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
+import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { indiceBusca, municipios, painel } from "@/lib/dados";
@@ -67,6 +68,9 @@ export default function Home() {
       {maiorEstado && menorEstado && regioesPorTaxa[0] && regioesPorTaxa.at(-1) ? (
         <section className="rounded-xl bg-card px-4 py-4 ring-1 ring-foreground/10">
           <h2 className="font-heading text-2xl">O que os registros de 2025 mostram</h2>
+          <div className="mt-3">
+            <SeloPreliminar />
+          </div>
           <p className="mt-2 text-muted-foreground">
             A taxa registrada do Brasil foi {decimal(brasil.tmi_2024, 1)} por mil nascidos vivos em 2024 e {decimal(brasil.tmi_2025, 1)} em 2025.
             Entre os estados, a maior taxa foi a de {maiorEstado.nome}, {decimal(maiorEstado.tmi_2025, 1)}, e a menor foi a de {menorEstado.nome}, {decimal(menorEstado.tmi_2025, 1)}.

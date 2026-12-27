@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buscarMunicipios } from "../src/lib/busca";
-import { fraseVariacao, quantidade } from "../src/lib/formato";
+import { fraseVariacao, margemDaTaxa, pesoInformado, quantidade } from "../src/lib/formato";
 
 const itens = [
   { id: "2201903", nome: "Campinas do Piauí", uf: "PI", uf_nome: "Piauí", populacao: 5000 },
@@ -38,4 +38,17 @@ test("plural e variação da taxa", () => {
   assert.equal(quantidade(1, "óbito", "óbitos"), "1 óbito");
   assert.equal(quantidade(2, "óbito", "óbitos"), "2 óbitos");
   assert.equal(fraseVariacao(12.2, 12.5, 2024), "A taxa caiu 2,4% em relação a 2024.");
+});
+
+test("margem da taxa e peso informado", () => {
+  assert.equal(
+    margemDaTaxa(133, 11662),
+    "A margem aproximada de 95% vai de 9,5 a 13,5 por mil nascidos vivos.",
+  );
+  assert.equal(
+    margemDaTaxa(0, 300),
+    "A margem aproximada de 95% vai de 0,0 a 12,2 por mil nascidos vivos.",
+  );
+  assert.equal(margemDaTaxa(1, 0), null);
+  assert.equal(pesoInformado(230, 230), "Peso informado em 100,0% dos nascimentos: 230 de 230.");
 });
