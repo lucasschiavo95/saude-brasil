@@ -45,6 +45,7 @@ export default function Home() {
             Busque a cidade ou o estado, abra os números e compare dois lugares.
           </p>
           <p className="max-w-2xl text-sm text-muted-foreground">
+            Este painel é independente e não é um site do governo. Os números vêm de fontes oficiais abertas.
             Os arquivos de óbitos e nascimentos de 2025 foram atualizados em {atualizacaoVital2025}.
             Anos recentes ainda podem ser revistos pela fonte.{" "}
             <Link href="/metodologia" className="font-medium text-primary hover:underline">

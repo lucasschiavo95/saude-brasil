@@ -9,7 +9,7 @@ export default function MetodologiaPage() {
     <article className="mx-auto flex max-w-3xl flex-col gap-6 text-base leading-7">
       <h1 className="font-heading text-4xl tracking-tight">Como ler estes números</h1>
       <p>
-        O painel junta fontes oficiais abertas. Ele mostra o Brasil, cada estado e cada município, e deixa comparar dois lugares. O gasto da comparação é o das prefeituras, por habitante. Os arquivos de origem
+        Este painel é independente e não é um site do governo. Ele junta fontes oficiais abertas, mostra o Brasil, cada estado e cada município, e deixa comparar dois lugares. O gasto da comparação é o das prefeituras, por habitante. Os arquivos de origem
         e as contas ficam no{" "}
         <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
           repositório

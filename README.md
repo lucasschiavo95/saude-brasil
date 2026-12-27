@@ -1,6 +1,6 @@
 # Saúde no Brasil
 
-Painel com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, leitos do SUS, cobertura da atenção primária e gasto público com saúde.
+Painel independente com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, leitos do SUS, cobertura da atenção primária e gasto público com saúde. Não é um site do governo.
 
 ![Página inicial do painel](docs/painel.jpg)
 

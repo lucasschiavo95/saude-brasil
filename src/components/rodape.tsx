@@ -8,7 +8,7 @@ export function Rodape() {
     <footer className="mt-auto border-t border-border/80">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground">
         <p>
-          Números de fontes oficiais: Ministério da Saúde, IBGE e Tesouro Nacional. A base deste painel foi montada em {data}.
+          Painel independente, sem vínculo com o governo. Números de fontes oficiais: Ministério da Saúde, IBGE e Tesouro Nacional. A base deste painel foi montada em {data}.
           {" "}
           <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler e de onde vem cada número

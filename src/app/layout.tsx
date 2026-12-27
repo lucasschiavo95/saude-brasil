@@ -18,7 +18,7 @@ const heading = Fraunces({
 export const metadata: Metadata = {
   title: "Saúde no Brasil",
   description:
-    "Mortalidade infantil e neonatal, nascimentos, leitos do SUS, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
+    "Painel independente com mortalidade infantil e neonatal, nascimentos, leitos do SUS, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
 };
 
 const temaInicial = `(function(){try{var salvo=localStorage.getItem("tema");var escuro=salvo==="escuro"||(salvo!=="claro"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(escuro)document.documentElement.classList.add("dark");}catch(e){}})();`;
