@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-painel = json.loads((RAIZ / "src" / "data" / "painel.json").read_text())
-municipios = json.loads((RAIZ / "src" / "data" / "municipios.json").read_text())
+painel = json.loads((RAIZ / "src" / "data" / "painel.json").read_text(encoding="utf-8"))
+municipios = json.loads((RAIZ / "src" / "data" / "municipios.json").read_text(encoding="utf-8"))
 brasil = painel["brasil"]
 estados = painel["estados"]
 erros = []
@@ -33,7 +33,7 @@ for campo in ("nascidos_2024", "nascidos_2025", "obitos_infantis_2024", "obitos_
     conferir(soma_uf == brasil[campo], f"{campo}: estados {soma_uf}, Brasil {brasil[campo]}")
     conferir(soma_mun <= brasil[campo], f"{campo}: municípios {soma_mun} acima do Brasil {brasil[campo]}")
 
-oficiais = json.loads((RAIZ / "src" / "data" / "totais-oficiais.json").read_text())
+oficiais = json.loads((RAIZ / "src" / "data" / "totais-oficiais.json").read_text(encoding="utf-8"))
 conferir(len(oficiais["estados"]) == 27, "a conferência oficial não tem os 27 estados")
 for campo in ("nascidos_2024", "nascidos_2025", "obitos_infantis_2024", "obitos_infantis_2025"):
     conferir(
@@ -93,7 +93,7 @@ conferir(ripsa_2023["obitos"] == 32521, f"óbitos infantis estimados da Ripsa em
 conferir(brasil["populacao"] == 213421037, f"população do Brasil em 2025 veio {brasil['populacao']}")
 conferir(all(m["uf"] for m in municipios), "município sem UF")
 
-malha = json.loads((RAIZ / "src" / "data" / "malha-municipios.json").read_text())
+malha = json.loads((RAIZ / "src" / "data" / "malha-municipios.json").read_text(encoding="utf-8"))
 poligonos = {item["id"] for caminhos in malha.values() for item in caminhos}
 ids = {m["id"] for m in municipios}
 conferir(len(malha) == 27, f"malha com {len(malha)} estados")
@@ -104,8 +104,8 @@ campinas = next(m for m in municipios if m["id"] == "3509502")
 conferir(campinas["obitos_infantis_2025"] == 133, f"óbitos infantis de Campinas: {campinas['obitos_infantis_2025']}")
 conferir(campinas["nascidos_2025"] == 11662, f"nascidos vivos de Campinas: {campinas['nascidos_2025']}")
 
-doencas = json.loads((RAIZ / "src" / "data" / "doencas.json").read_text())
-totais_doencas = json.loads((RAIZ / "src" / "data" / "totais-doencas.json").read_text())
+doencas = json.loads((RAIZ / "src" / "data" / "doencas.json").read_text(encoding="utf-8"))
+totais_doencas = json.loads((RAIZ / "src" / "data" / "totais-doencas.json").read_text(encoding="utf-8"))
 conferir(len(doencas["estados"]) == 27, "a base de doenças não tem os 27 estados")
 conferir(len(doencas["municipios"]) == len(municipios), "a base de doenças não tem todos os municípios")
 conferir(doencas["descartados_2024"] == 0 and doencas["descartados_2025"] == 0, "os arquivos de dengue trouxeram casos descartados")
@@ -148,8 +148,24 @@ campinas_doencas = doencas["municipios"]["3509502"]
 conferir(campinas_doencas["dengue_provaveis_2025"] == 46176, f"dengue provável de Campinas: {campinas_doencas['dengue_provaveis_2025']}")
 conferir(campinas_doencas["obitos_2025"] == 9288, f"óbitos não fetais de Campinas: {campinas_doencas['obitos_2025']}")
 
-internacoes = json.loads((RAIZ / "src" / "data" / "internacoes.json").read_text())
-totais_internacoes = json.loads((RAIZ / "src" / "data" / "totais-internacoes.json").read_text())
+hiv_aids_esperados = {
+    "hiv_2023": 46495,
+    "hiv_2024": 19928,
+    "aids_2023": 18212,
+    "aids_2024": 7161,
+}
+for campo, esperado in hiv_aids_esperados.items():
+    total_brasil = doencas["brasil"]["sinan_hiv_aids"][campo]
+    soma_ufs = sum(doencas["estados"][estado["sigla"]]["sinan_hiv_aids"][campo] for estado in estados)
+    soma_municipios = sum(lugar["sinan_hiv_aids"][campo] for lugar in doencas["municipios"].values())
+    conferir(total_brasil == esperado, f"{campo} no Brasil: {total_brasil}, esperado {esperado}")
+    conferir(soma_ufs == total_brasil, f"{campo}: UFs {soma_ufs}, Brasil {total_brasil}")
+    conferir(soma_municipios <= total_brasil, f"{campo}: munic\u00edpios {soma_municipios} acima do Brasil {total_brasil}")
+conferir(doencas["sinan_hiv_aids_metadados"]["status_2023"] == "preliminar", "HIV/aids 2023 precisa estar marcado como preliminar")
+conferir(doencas["sinan_hiv_aids_metadados"]["status_2024"] == "preliminar", "HIV/aids 2024 precisa estar marcado como preliminar")
+
+internacoes = json.loads((RAIZ / "src" / "data" / "internacoes.json").read_text(encoding="utf-8"))
+totais_internacoes = json.loads((RAIZ / "src" / "data" / "totais-internacoes.json").read_text(encoding="utf-8"))
 conferir(len(internacoes["estados"]) == 27, "a base de internações não tem os 27 estados")
 conferir(len(internacoes["municipios"]) == len(municipios), "a base de internações não tem todos os municípios")
 for campo in ("internacoes_2024", "internacoes_2025", "obitos_2024", "obitos_2025"):

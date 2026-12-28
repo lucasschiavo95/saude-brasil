@@ -13,10 +13,12 @@ export default function DoencasPage() {
       return {
         estado,
         lugar,
-        incidencia: lugar ? porCemMil(lugar.dengue_provaveis_2025, estado.populacao) : null,
+        dengue: lugar ? porCemMil(lugar.dengue_provaveis_2025, estado.populacao) : null,
+        chikungunya: lugar ? porCemMil(lugar.chikungunya_provaveis_2025, estado.populacao) : null,
+        zika: lugar ? porCemMil(lugar.zika_provaveis_2025, estado.populacao) : null,
       };
     })
-    .sort((a, b) => (b.incidencia ?? -1) - (a.incidencia ?? -1));
+    .sort((a, b) => (b.dengue ?? -1) - (a.dengue ?? -1));
 
   return (
     <div className="flex flex-col gap-8">
@@ -26,50 +28,46 @@ export default function DoencasPage() {
           <SeloPreliminar />
         </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Casos prováveis de dengue em 2024 e 2025, e as causas de morte registradas no SIM. Os arquivos de dengue foram
-          atualizados em {doencas.atualizacao_dengue} e ainda podem ser revistos. A incidência usa os casos prováveis e a
-          população do IBGE em 2025.
+          Casos prováveis, confirmações e óbitos por dengue, chikungunya e zika; notificações de tuberculose, hanseníase,
+          malária, meningite, coqueluche, sífilis, leptospirose, HIV e aids; e causas de morte registradas no SIM. As bases de dengue
+          foram atualizadas em {doencas.atualizacao_dengue}; as de chikungunya, em {doencas.atualizacao_chikungunya}; e as
+          de zika, em {doencas.atualizacao_zika}. Os demais arquivos do SINAN foram coletados em {doencas.sinan_extracao}.
         </p>
         <div className="mt-2">
-          <Fonte itens={["dengue", "sim", "populacao"]} />
+          <Fonte itens={["dengue", "chikungunya", "zika", "sinan", "sim", "populacao"]} />
         </div>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          No Espírito Santo, o arquivo aberto de dengue guarda só os casos do Sinan Online. Desde 2020, o estado registra
-          arboviroses também no e-SUS Vigilância em Saúde.
+          No Espírito Santo, desde 2020, as arboviroses também são registradas no e-SUS Vigilância em Saúde. Os arquivos
+          do Sinan usados aqui não incluem esses registros.
         </p>
       </div>
 
-      <QuadroDoencas lugar={doencas.brasil} populacao={painel.brasil.populacao} titulo="Brasil" />
+      <QuadroDoencas lugar={doencas.brasil} populacao={painel.brasil.populacao} titulo="Brasil, 2025" />
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-2xl">Estados pela incidência de dengue em 2025</h2>
+        <h2 className="font-heading text-2xl">Estados: arboviroses em 2025</h2>
         <p className="text-sm text-muted-foreground">
-          Casos prováveis por 100 mil habitantes. Taxa maior descreve o registro do ano e não prova, sozinha, falha do
-          serviço.
+          Casos prováveis por 100 mil habitantes. A tabela fica ordenada pela incidência de dengue; ela descreve os
+          registros do ano e não prova, sozinha, falha do serviço.
         </p>
         <ul className="flex flex-col gap-3 md:hidden">
-          {estados.map(({ estado, lugar, incidencia }) => (
+          {estados.map(({ estado, lugar, dengue, chikungunya, zika }) => (
             <li key={estado.sigla} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
               <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
                 {estado.nome}
               </Link>
-              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <dt className="text-muted-foreground">Casos prováveis</dt>
-                  <dd>{inteiro(lugar?.dengue_provaveis_2025)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Por 100 mil habitantes</dt>
-                  <dd>{decimal(incidencia, 1)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Óbitos por dengue</dt>
-                  <dd>{inteiro(lugar?.dengue_obitos_2025)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Óbitos não fetais</dt>
-                  <dd>{inteiro(lugar?.obitos_2025)}</dd>
-                </div>
+              <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                {[
+                  { nome: "Dengue", casos: lugar?.dengue_provaveis_2025, incidencia: dengue },
+                  { nome: "Chikungunya", casos: lugar?.chikungunya_provaveis_2025, incidencia: chikungunya },
+                  { nome: "Zika", casos: lugar?.zika_provaveis_2025, incidencia: zika },
+                ].map((item) => (
+                  <div key={item.nome} className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
+                    <dt className="font-medium">{item.nome}</dt>
+                    <dd>{inteiro(item.casos)} casos prováveis</dd>
+                    <dd className="text-muted-foreground">{decimal(item.incidencia, 1)} por 100 mil</dd>
+                  </div>
+                ))}
               </dl>
             </li>
           ))}
@@ -79,14 +77,16 @@ export default function DoencasPage() {
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
                 <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium">Casos prováveis</th>
-                <th className="px-4 py-3 font-medium">Por 100 mil habitantes</th>
-                <th className="px-4 py-3 font-medium">Óbitos por dengue</th>
-                <th className="px-4 py-3 font-medium">Óbitos não fetais</th>
+                <th className="px-4 py-3 font-medium">Dengue · casos</th>
+                <th className="px-4 py-3 font-medium">Dengue · por 100 mil</th>
+                <th className="px-4 py-3 font-medium">Chikungunya · casos</th>
+                <th className="px-4 py-3 font-medium">Chikungunya · por 100 mil</th>
+                <th className="px-4 py-3 font-medium">Zika · casos</th>
+                <th className="px-4 py-3 font-medium">Zika · por 100 mil</th>
               </tr>
             </thead>
             <tbody>
-              {estados.map(({ estado, lugar, incidencia }) => (
+              {estados.map(({ estado, lugar, dengue, chikungunya, zika }) => (
                 <tr key={estado.sigla} className="border-b last:border-0">
                   <td className="sticky left-0 bg-card px-4 py-3">
                     <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
@@ -94,14 +94,17 @@ export default function DoencasPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3">{inteiro(lugar?.dengue_provaveis_2025)}</td>
-                  <td className="px-4 py-3">{decimal(incidencia, 1)}</td>
-                  <td className="px-4 py-3">{inteiro(lugar?.dengue_obitos_2025)}</td>
-                  <td className="px-4 py-3">{inteiro(lugar?.obitos_2025)}</td>
+                  <td className="px-4 py-3">{decimal(dengue, 1)}</td>
+                  <td className="px-4 py-3">{inteiro(lugar?.chikungunya_provaveis_2025)}</td>
+                  <td className="px-4 py-3">{decimal(chikungunya, 1)}</td>
+                  <td className="px-4 py-3">{inteiro(lugar?.zika_provaveis_2025)}</td>
+                  <td className="px-4 py-3">{decimal(zika, 1)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <Fonte itens={["dengue", "chikungunya", "zika", "populacao"]} />
       </section>
     </div>
   );

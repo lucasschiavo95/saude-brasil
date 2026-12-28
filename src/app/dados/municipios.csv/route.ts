@@ -1,4 +1,5 @@
 import { municipios } from "@/lib/dados";
+import { doencas } from "@/lib/doencas";
 
 function campo(valor: string | number | null): string {
   if (valor === null) return "";
@@ -29,14 +30,40 @@ export function GET() {
     "prenatal_7mais_pct_2025",
     "cesareas_2025",
     "cesareas_pct_2025",
+    "dengue_provaveis_2024",
+    "dengue_provaveis_2025",
+    "dengue_confirmados_2025",
+    "dengue_obitos_2025",
+    "dengue_sinais_alarme_ou_grave_2025",
+    "chikungunya_provaveis_2024",
+    "chikungunya_provaveis_2025",
+    "chikungunya_confirmados_2025",
+    "chikungunya_obitos_2025",
+    "zika_provaveis_2024",
+    "zika_provaveis_2025",
+    "zika_confirmados_2025",
+    "zika_obitos_2025",
+    ...doencas.sinan_doencas.flatMap((doenca) => [
+      `${doenca.id}_notificacoes_2024`,
+      `${doenca.id}_notificacoes_2025`,
+      `${doenca.id}_confirmados_2024`,
+      `${doenca.id}_confirmados_2025`,
+      `${doenca.id}_obitos_2024`,
+      `${doenca.id}_obitos_2025`,
+    ]),
+    "hiv_casos_diagnosticados_2023",
+    "hiv_casos_diagnosticados_2024",
+    "aids_casos_diagnosticados_sinan_2023",
+    "aids_casos_diagnosticados_sinan_2024",
     "leitos_sus",
     "leitos_sus_por_mil_habitantes",
     "cobertura_aps",
     "gasto_prefeitura_2025",
     "gasto_prefeitura_por_habitante_2025",
   ];
-  const linhas = municipios.map((municipio) =>
-    [
+  const linhas = municipios.map((municipio) => {
+    const arboviroses = doencas.municipios[municipio.id];
+    return [
       municipio.id,
       municipio.nome,
       municipio.uf,
@@ -57,6 +84,34 @@ export function GET() {
       municipio.nascidos_2025 >= 300 ? municipio.prenatal_7mais_pct_2025 : null,
       municipio.cesareas_2025,
       municipio.nascidos_2025 >= 300 ? municipio.cesareas_pct_2025 : null,
+      arboviroses.dengue_provaveis_2024,
+      arboviroses.dengue_provaveis_2025,
+      arboviroses.dengue_confirmados_2025,
+      arboviroses.dengue_obitos_2025,
+      arboviroses.dengue_alarme_ou_grave_2025,
+      arboviroses.chikungunya_provaveis_2024,
+      arboviroses.chikungunya_provaveis_2025,
+      arboviroses.chikungunya_confirmados_2025,
+      arboviroses.chikungunya_obitos_2025,
+      arboviroses.zika_provaveis_2024,
+      arboviroses.zika_provaveis_2025,
+      arboviroses.zika_confirmados_2025,
+      arboviroses.zika_obitos_2025,
+      ...doencas.sinan_doencas.flatMap((doenca) => {
+        const indicadores = arboviroses.sinan[doenca.id];
+        return [
+          indicadores.notificacoes_2024,
+          indicadores.notificacoes_2025,
+          indicadores.confirmados_2024,
+          indicadores.confirmados_2025,
+          indicadores.obitos_2024,
+          indicadores.obitos_2025,
+        ];
+      }),
+      arboviroses.sinan_hiv_aids.hiv_2023,
+      arboviroses.sinan_hiv_aids.hiv_2024,
+      arboviroses.sinan_hiv_aids.aids_2023,
+      arboviroses.sinan_hiv_aids.aids_2024,
       municipio.leitos_sus,
       municipio.leitos_sus_por_mil,
       municipio.aps_cobertura,
@@ -64,8 +119,8 @@ export function GET() {
       municipio.gasto_por_habitante_2025,
     ]
       .map(campo)
-      .join(","),
-  );
+      .join(",")
+  });
   const csv = `\uFEFF${cabecalho.join(",")}\n${linhas.join("\n")}\n`;
   return new Response(csv, {
     headers: {

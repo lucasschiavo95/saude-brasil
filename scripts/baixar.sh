@@ -22,6 +22,25 @@ baixar "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_k5p.csv.zip" tm
 baixar "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_939.csv.zip" mm5.zip
 baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR24.csv.zip" dengue2024.zip
 baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR25.csv.zip" dengue2025.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Chikungunya/json/CHIKBR24.json.zip" chikungunya2024.json.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Chikungunya/json/CHIKBR25.json.zip" chikungunya2025.json.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Zikavirus/json/ZIKABR24.json.zip" zika2024.json.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Zikavirus/json/ZIKABR25.json.zip" zika2025.json.zip
+
+baixar_sinan() {
+  local pasta="$1"
+  local arquivo="$2"
+  baixar "https://datasus-ftp-mirror.nyc3.cdn.digitaloceanspaces.com/SINAN/DADOS/$pasta/$arquivo" "$arquivo"
+}
+
+for arquivo in TUBEBR24.dbc TUBEBR25.dbc HANSBR24.dbc HANSBR25.dbc MALABR24.dbc MALABR25.dbc MENIBR24.dbc MENIBR25.dbc COQUBR24.dbc COQUBR25.dbc SIFABR24.dbc SIFABR25.dbc SIFCBR24.dbc SIFCBR25.dbc SIFGBR24.dbc SIFGBR25.dbc; do
+  baixar_sinan "PRELIM" "$arquivo"
+done
+baixar_sinan "FINAIS" LEPTBR24.dbc
+baixar_sinan "PRELIM" LEPTBR25.dbc
+for arquivo in HIVABR23.dbc HIVABR24.dbc HIVCBR23.dbc HIVCBR24.dbc AIDABR23.dbc AIDABR24.dbc AIDCBR23.dbc AIDCBR24.dbc; do
+  baixar_sinan "PRELIM" "$arquivo"
+done
 
 mkdir -p "$destino/sih"
 python3 - "$destino/sih" <<'PY'
@@ -70,4 +89,4 @@ curl -fL --retry 3 --max-time 60 -g -o pop2025_br.json \
 curl -fL --retry 3 --max-time 60 -g -o pop2025_uf.json \
   "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2025/variaveis/9324?localidades=N3[all]"
 
-echo "Arquivos em $destino. Em seguida: python3 scripts/baixar_gasto.py && python3 scripts/montar_dados.py && python3 scripts/montar_doencas.py && python3 scripts/montar_internacoes.py"
+echo "Arquivos em $destino. Em seguida: python3 scripts/baixar_gasto.py && python3 scripts/montar_dados.py && python3 scripts/montar_doencas.py && python3 scripts/montar_arboviroses.py && python3 scripts/montar_outras_doencas.py && python3 scripts/montar_hiv.py && python3 scripts/montar_internacoes.py && python3 scripts/testar_dados.py"

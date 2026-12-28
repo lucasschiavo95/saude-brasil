@@ -188,7 +188,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
       </Card>
 
       {doencas && (
-        <QuadroDoencas lugar={doencas} populacao={municipio.populacao} titulo={`Dengue e causas de morte em ${municipio.nome}, 2025`} />
+        <QuadroDoencas lugar={doencas} populacao={municipio.populacao} titulo={`Doenças e causas de morte em ${municipio.nome}, 2025`} />
       )}
 
       {internacoes && (
