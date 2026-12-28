@@ -120,6 +120,41 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Chikungunya e zika</h2>
+        <p>
+          Os casos vêm dos arquivos de chikungunya e de zika do Sinan, publicados no portal de dados abertos do SUS e
+          atualizados em {atualizacaoDengue}. A conta usa o município de residência. Caso provável é a notificação que não
+          foi descartada. No arquivo de chikungunya, o descarte é a classificação final 5. No de zika, o descarte é a
+          classificação final 2.
+        </p>
+        <p>
+          Caso confirmado de chikungunya é a classificação final 13. Caso confirmado de zika é a classificação final 1. O
+          óbito exige essa confirmação, critério laboratorial ou clínico-epidemiológico e evolução óbito pelo agravo. A
+          incidência divide os casos prováveis pela população do IBGE em 2025 e multiplica por 100 mil.
+        </p>
+        <p>
+          A série histórica do Ministério da Saúde, atualizada em 7 de julho de 2026, registra 264.038 casos prováveis de
+          chikungunya em 2024 e 126.699 em 2025, com 246 e 130 óbitos confirmados. Os arquivos abertos de 26 de dezembro
+          de 2026 repetem esses totais do Brasil. A mesma série deixa 1 caso de 2025 sem unidade da federação, e o arquivo
+          aberto coloca esse caso em Mato Grosso. Esses arquivos podem divergir dos números congelados pela vigilância de
+          arboviroses. No Espírito Santo, o arquivo de chikungunya guarda só os casos do Sinan Online, e o de zika guarda
+          os do Sinan Net. Em cidade pequena, poucos casos mudam muito a taxa. O painel não monta ranking nacional de
+          municípios por chikungunya nem por zika.
+        </p>
+        <p>
+          Caso sem município de residência entra no Brasil. Quando o código aponta só o estado, entra no estado e no
+          Brasil. Em 2025, 1 caso provável de chikungunya ficou sem município e entra em Mato Grosso. No mesmo ano, 3
+          casos prováveis de zika ficaram sem município e sem unidade da federação e entram só no Brasil.
+        </p>
+        <p>
+          Nos arquivos abertos de zika, o Brasil tem 5.114 casos prováveis em 2024 e 3.665 em 2025, com 1 óbito
+          confirmado em 2025. Informes publicados durante o ano contaram mais casos prováveis, antes de parte deles ser
+          descartada. A página oficial de situação epidemiológica da zika ainda publica a série só até 2023.
+        </p>
+        <Fonte itens={["chikungunya", "zika", "populacao"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">Internações</h2>
         <p>
           As internações vêm dos arquivos reduzidos de AIH do SIH/SUS, publicados pelo DATASUS. Cada linha é uma AIH
@@ -231,7 +266,7 @@ export default function MetodologiaPage() {
         <h2 className="font-heading text-2xl">Como citar</h2>
         <p>
           Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
-          óbitos, causas de morte e nascimentos; Sinan, para a dengue; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
+          óbitos, causas de morte e nascimentos; Sinan, para a dengue, a chikungunya e a zika; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
           Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
           origem e as contas estão no{" "}
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">

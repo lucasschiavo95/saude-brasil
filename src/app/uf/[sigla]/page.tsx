@@ -233,7 +233,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         )}
       </section>
 
-      {doencas && <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Dengue e causas de morte em ${estado.nome}, 2025`} />}
+      {doencas && <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Dengue, chikungunya, zika e causas de morte em ${estado.nome}, 2025`} />}
 
       {internacoes && (
         <QuadroInternacoes lugar={internacoes} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />

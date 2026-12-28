@@ -40,6 +40,14 @@ export const fontes = {
     nome: "Sinan, dengue, Ministério da Saúde",
     url: "https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue",
   },
+  chikungunya: {
+    nome: "Sinan, chikungunya, Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/arboviroses-febre-de-chikungunya",
+  },
+  zika: {
+    nome: "Sinan, zika, Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/arboviroses-zika-virus",
+  },
   sih: {
     nome: "SIH/SUS, Ministério da Saúde",
     url: "https://datasus.saude.gov.br/acesso-a-informacao/producao-hospitalar-sih-sus/",

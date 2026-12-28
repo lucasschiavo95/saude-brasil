@@ -22,6 +22,10 @@ baixar "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_k5p.csv.zip" tm
 baixar "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_939.csv.zip" mm5.zip
 baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR24.csv.zip" dengue2024.zip
 baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR25.csv.zip" dengue2025.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Chikungunya/csv/CHIKBR24.csv.zip" chik2024.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Chikungunya/csv/CHIKBR25.csv.zip" chik2025.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Zikavirus/csv/ZIKABR24.csv.zip" zika2024.zip
+baixar "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Zikavirus/csv/ZIKABR25.csv.zip" zika2025.zip
 
 mkdir -p "$destino/sih"
 python3 - "$destino/sih" <<'PY'

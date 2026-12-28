@@ -19,10 +19,23 @@ export type LugarDoencas = {
   dengue_alarme_ou_grave_2025: number;
   dengue_obitos_2024: number;
   dengue_obitos_2025: number;
+  chikungunya_provaveis_2024: number;
+  chikungunya_provaveis_2025: number;
+  chikungunya_confirmados_2024: number;
+  chikungunya_confirmados_2025: number;
+  chikungunya_obitos_2024: number;
+  chikungunya_obitos_2025: number;
+  zika_provaveis_2024: number;
+  zika_provaveis_2025: number;
+  zika_confirmados_2024: number;
+  zika_confirmados_2025: number;
+  zika_obitos_2024: number;
+  zika_obitos_2025: number;
 };
 
 type BaseDoencas = {
   atualizacao_dengue: string;
+  atualizacao_arboviroses: string;
   descartados_2024: number;
   descartados_2025: number;
   grupos: GrupoCausa[];

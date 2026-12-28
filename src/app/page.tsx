@@ -46,7 +46,7 @@ export default function Home() {
             Como está a saúde onde você mora
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Mortalidade infantil, nascimentos, dengue, causas de morte, internações do SUS, leitos, atenção primária e gasto público com saúde.
+            Mortalidade infantil, nascimentos, dengue, chikungunya, zika, causas de morte, internações do SUS, leitos, atenção primária e gasto público com saúde.
             Busque a cidade ou o estado, abra os números e compare dois lugares.
           </p>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -80,7 +80,7 @@ export default function Home() {
           Regiões
         </a>
         <a href="#dengue" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
-          Dengue e causas
+          Doenças e causas
         </a>
         <a href="#internacoes" className="rounded-lg bg-card px-3 py-2 ring-1 ring-foreground/10 hover:bg-muted">
           Internações
@@ -265,7 +265,7 @@ export default function Home() {
 
       <section id="dengue" className="flex scroll-mt-60 flex-col gap-4">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-heading text-2xl">Dengue e causas de morte</h2>
+          <h2 className="font-heading text-2xl">Dengue, chikungunya, zika e causas de morte</h2>
           <Link href="/doencas" className="text-sm font-medium text-primary hover:underline">
             Ver cada estado
           </Link>

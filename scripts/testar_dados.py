@@ -109,7 +109,23 @@ totais_doencas = json.loads((RAIZ / "src" / "data" / "totais-doencas.json").read
 conferir(len(doencas["estados"]) == 27, "a base de doenças não tem os 27 estados")
 conferir(len(doencas["municipios"]) == len(municipios), "a base de doenças não tem todos os municípios")
 conferir(doencas["descartados_2024"] == 0 and doencas["descartados_2025"] == 0, "os arquivos de dengue trouxeram casos descartados")
-for campo in ("obitos_2024", "obitos_2025", "dengue_provaveis_2024", "dengue_provaveis_2025", "dengue_confirmados_2025", "dengue_obitos_2025"):
+for campo in (
+    "obitos_2024",
+    "obitos_2025",
+    "dengue_provaveis_2024",
+    "dengue_provaveis_2025",
+    "dengue_confirmados_2025",
+    "dengue_obitos_2025",
+    "chikungunya_provaveis_2024",
+    "chikungunya_provaveis_2025",
+    "chikungunya_confirmados_2025",
+    "chikungunya_obitos_2024",
+    "chikungunya_obitos_2025",
+    "zika_provaveis_2024",
+    "zika_provaveis_2025",
+    "zika_confirmados_2025",
+    "zika_obitos_2025",
+):
     conferir(
         doencas["brasil"][campo] == totais_doencas["brasil"][campo],
         f"{campo} do Brasil: painel {doencas['brasil'][campo]}, arquivo oficial {totais_doencas['brasil'][campo]}",
@@ -133,6 +149,14 @@ for estado in estados:
         lugar["dengue_provaveis_2025"] == oficial["dengue_provaveis_2025"],
         f"{estado['sigla']} dengue provável: {lugar['dengue_provaveis_2025']} != {oficial['dengue_provaveis_2025']}",
     )
+    conferir(
+        lugar["chikungunya_provaveis_2025"] == oficial["chikungunya_provaveis_2025"],
+        f"{estado['sigla']} chikungunya provável: {lugar['chikungunya_provaveis_2025']} != {oficial['chikungunya_provaveis_2025']}",
+    )
+    conferir(
+        lugar["zika_provaveis_2025"] == oficial["zika_provaveis_2025"],
+        f"{estado['sigla']} zika provável: {lugar['zika_provaveis_2025']} != {oficial['zika_provaveis_2025']}",
+    )
     conferir(sum(lugar["causas_2025"].values()) == lugar["obitos_2025"], f"{estado['sigla']} causas não fecham com os óbitos")
 soma_uf_obitos = sum(doencas["estados"][e["sigla"]]["obitos_2025"] for e in estados)
 soma_uf_dengue = sum(doencas["estados"][e["sigla"]]["dengue_provaveis_2025"] for e in estados)
@@ -140,12 +164,28 @@ conferir(soma_uf_obitos <= doencas["brasil"]["obitos_2025"], "óbitos dos estado
 conferir(soma_uf_dengue <= doencas["brasil"]["dengue_provaveis_2025"], "dengue dos estados acima do Brasil")
 soma_mun_dengue = sum(item["dengue_provaveis_2025"] for item in doencas["municipios"].values())
 conferir(soma_mun_dengue <= doencas["brasil"]["dengue_provaveis_2025"], "dengue dos municípios acima do Brasil")
+soma_uf_chikungunya = sum(doencas["estados"][e["sigla"]]["chikungunya_provaveis_2025"] for e in estados)
+soma_uf_zika = sum(doencas["estados"][e["sigla"]]["zika_provaveis_2025"] for e in estados)
+soma_mun_chikungunya = sum(item["chikungunya_provaveis_2025"] for item in doencas["municipios"].values())
+soma_mun_zika = sum(item["zika_provaveis_2025"] for item in doencas["municipios"].values())
+conferir(soma_uf_chikungunya == doencas["brasil"]["chikungunya_provaveis_2025"], "chikungunya dos estados diferente do Brasil")
+conferir(soma_uf_zika == 3662, f"zika dos estados: {soma_uf_zika}")
+conferir(soma_mun_chikungunya == 126698, f"chikungunya dos municípios: {soma_mun_chikungunya}")
+conferir(soma_mun_zika == 3662, f"zika dos municípios: {soma_mun_zika}")
 conferir(doencas["brasil"]["obitos_2025"] == 1537397, f"óbitos não fetais de 2025: {doencas['brasil']['obitos_2025']}")
 conferir(doencas["brasil"]["causas_2025"]["circulatorio"] == 400307, "óbitos circulatórios de 2025 fora da contagem conferida")
 conferir(doencas["brasil"]["dengue_provaveis_2025"] == 1643215, f"casos prováveis de dengue em 2025: {doencas['brasil']['dengue_provaveis_2025']}")
 conferir(doencas["brasil"]["dengue_confirmados_2025"] == 1482273, f"casos confirmados de dengue em 2025: {doencas['brasil']['dengue_confirmados_2025']}")
+conferir(doencas["brasil"]["chikungunya_provaveis_2024"] == 264038, f"casos prováveis de chikungunya em 2024: {doencas['brasil']['chikungunya_provaveis_2024']}")
+conferir(doencas["brasil"]["chikungunya_provaveis_2025"] == 126699, f"casos prováveis de chikungunya em 2025: {doencas['brasil']['chikungunya_provaveis_2025']}")
+conferir(doencas["brasil"]["chikungunya_obitos_2024"] == 246, f"óbitos de chikungunya em 2024: {doencas['brasil']['chikungunya_obitos_2024']}")
+conferir(doencas["brasil"]["chikungunya_obitos_2025"] == 130, f"óbitos de chikungunya em 2025: {doencas['brasil']['chikungunya_obitos_2025']}")
+conferir(doencas["brasil"]["zika_provaveis_2025"] == 3665, f"casos prováveis de zika em 2025: {doencas['brasil']['zika_provaveis_2025']}")
+conferir(doencas["brasil"]["zika_confirmados_2025"] <= doencas["brasil"]["zika_provaveis_2025"], "confirmados de zika acima dos prováveis")
+conferir(doencas["brasil"]["chikungunya_confirmados_2025"] <= doencas["brasil"]["chikungunya_provaveis_2025"], "confirmados de chikungunya acima dos prováveis")
 campinas_doencas = doencas["municipios"]["3509502"]
 conferir(campinas_doencas["dengue_provaveis_2025"] == 46176, f"dengue provável de Campinas: {campinas_doencas['dengue_provaveis_2025']}")
+conferir(campinas_doencas["chikungunya_provaveis_2025"] == 30, f"chikungunya provável de Campinas: {campinas_doencas['chikungunya_provaveis_2025']}")
 conferir(campinas_doencas["obitos_2025"] == 9288, f"óbitos não fetais de Campinas: {campinas_doencas['obitos_2025']}")
 
 internacoes = json.loads((RAIZ / "src" / "data" / "internacoes.json").read_text())

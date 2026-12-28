@@ -7,143 +7,206 @@
     "dengue_provaveis_2025": 1643215,
     "dengue_confirmados_2024": 6014359,
     "dengue_confirmados_2025": 1482273,
-    "dengue_obitos_2025": 1855
+    "dengue_obitos_2025": 1855,
+    "chikungunya_provaveis_2024": 264038,
+    "chikungunya_provaveis_2025": 126699,
+    "chikungunya_confirmados_2025": 110477,
+    "chikungunya_obitos_2024": 246,
+    "chikungunya_obitos_2025": 130,
+    "zika_provaveis_2024": 5114,
+    "zika_provaveis_2025": 3665,
+    "zika_confirmados_2025": 1875,
+    "zika_obitos_2025": 1
   },
   "estados": {
     "RO": {
       "obitos_2025": 10564,
       "dengue_provaveis_2025": 2604,
-      "dengue_confirmados_2025": 1999
+      "dengue_confirmados_2025": 1999,
+      "chikungunya_provaveis_2025": 4592,
+      "zika_provaveis_2025": 80
     },
     "AC": {
       "obitos_2025": 4244,
       "dengue_provaveis_2025": 8632,
-      "dengue_confirmados_2025": 7730
+      "dengue_confirmados_2025": 7730,
+      "chikungunya_provaveis_2025": 162,
+      "zika_provaveis_2025": 43
     },
     "AM": {
       "obitos_2025": 20411,
       "dengue_provaveis_2025": 5014,
-      "dengue_confirmados_2025": 4954
+      "dengue_confirmados_2025": 4954,
+      "chikungunya_provaveis_2025": 200,
+      "zika_provaveis_2025": 38
     },
     "RR": {
       "obitos_2025": 3374,
       "dengue_provaveis_2025": 472,
-      "dengue_confirmados_2025": 364
+      "dengue_confirmados_2025": 364,
+      "chikungunya_provaveis_2025": 50,
+      "zika_provaveis_2025": 14
     },
     "PA": {
       "obitos_2025": 46758,
       "dengue_provaveis_2025": 17080,
-      "dengue_confirmados_2025": 15256
+      "dengue_confirmados_2025": 15256,
+      "chikungunya_provaveis_2025": 667,
+      "zika_provaveis_2025": 68
     },
     "AP": {
       "obitos_2025": 3990,
       "dengue_provaveis_2025": 2414,
-      "dengue_confirmados_2025": 2376
+      "dengue_confirmados_2025": 2376,
+      "chikungunya_provaveis_2025": 69,
+      "zika_provaveis_2025": 20
     },
     "TO": {
       "obitos_2025": 9677,
       "dengue_provaveis_2025": 3018,
-      "dengue_confirmados_2025": 2604
+      "dengue_confirmados_2025": 2604,
+      "chikungunya_provaveis_2025": 476,
+      "zika_provaveis_2025": 42
     },
     "MA": {
       "obitos_2025": 40959,
       "dengue_provaveis_2025": 5759,
-      "dengue_confirmados_2025": 4240
+      "dengue_confirmados_2025": 4240,
+      "chikungunya_provaveis_2025": 585,
+      "zika_provaveis_2025": 183
     },
     "PI": {
       "obitos_2025": 23255,
       "dengue_provaveis_2025": 9376,
-      "dengue_confirmados_2025": 7608
+      "dengue_confirmados_2025": 7608,
+      "chikungunya_provaveis_2025": 625,
+      "zika_provaveis_2025": 27
     },
     "CE": {
       "obitos_2025": 63911,
       "dengue_provaveis_2025": 5530,
-      "dengue_confirmados_2025": 5092
+      "dengue_confirmados_2025": 5092,
+      "chikungunya_provaveis_2025": 855,
+      "zika_provaveis_2025": 72
     },
     "RN": {
       "obitos_2025": 23488,
       "dengue_provaveis_2025": 9574,
-      "dengue_confirmados_2025": 4369
+      "dengue_confirmados_2025": 4369,
+      "chikungunya_provaveis_2025": 3046,
+      "zika_provaveis_2025": 769
     },
     "PB": {
       "obitos_2025": 30578,
       "dengue_provaveis_2025": 7865,
-      "dengue_confirmados_2025": 7486
+      "dengue_confirmados_2025": 7486,
+      "chikungunya_provaveis_2025": 561,
+      "zika_provaveis_2025": 20
     },
     "PE": {
       "obitos_2025": 70539,
       "dengue_provaveis_2025": 21319,
-      "dengue_confirmados_2025": 15685
+      "dengue_confirmados_2025": 15685,
+      "chikungunya_provaveis_2025": 2513,
+      "zika_provaveis_2025": 97
     },
     "AL": {
       "obitos_2025": 22984,
       "dengue_provaveis_2025": 8156,
-      "dengue_confirmados_2025": 7542
+      "dengue_confirmados_2025": 7542,
+      "chikungunya_provaveis_2025": 3964,
+      "zika_provaveis_2025": 53
     },
     "SE": {
       "obitos_2025": 14582,
       "dengue_provaveis_2025": 732,
-      "dengue_confirmados_2025": 724
+      "dengue_confirmados_2025": 724,
+      "chikungunya_provaveis_2025": 190,
+      "zika_provaveis_2025": 13
     },
     "BA": {
       "obitos_2025": 106525,
       "dengue_provaveis_2025": 32736,
-      "dengue_confirmados_2025": 18541
+      "dengue_confirmados_2025": 18541,
+      "chikungunya_provaveis_2025": 2573,
+      "zika_provaveis_2025": 301
     },
     "MG": {
       "obitos_2025": 160007,
       "dengue_provaveis_2025": 162399,
-      "dengue_confirmados_2025": 122029
+      "dengue_confirmados_2025": 122029,
+      "chikungunya_provaveis_2025": 20131,
+      "zika_provaveis_2025": 44
     },
     "ES": {
       "obitos_2025": 29528,
       "dengue_provaveis_2025": 34075,
-      "dengue_confirmados_2025": 32491
+      "dengue_confirmados_2025": 32491,
+      "chikungunya_provaveis_2025": 2356,
+      "zika_provaveis_2025": 5
     },
     "RJ": {
       "obitos_2025": 152308,
       "dengue_provaveis_2025": 29647,
-      "dengue_confirmados_2025": 21720
+      "dengue_confirmados_2025": 21720,
+      "chikungunya_provaveis_2025": 1815,
+      "zika_provaveis_2025": 2
     },
     "SP": {
       "obitos_2025": 355496,
       "dengue_provaveis_2025": 893490,
-      "dengue_confirmados_2025": 886021
+      "dengue_confirmados_2025": 886021,
+      "chikungunya_provaveis_2025": 8423,
+      "zika_provaveis_2025": 13
     },
     "PR": {
       "obitos_2025": 87849,
       "dengue_provaveis_2025": 107475,
-      "dengue_confirmados_2025": 93085
+      "dengue_confirmados_2025": 93085,
+      "chikungunya_provaveis_2025": 7107,
+      "zika_provaveis_2025": 4
     },
     "SC": {
       "obitos_2025": 52280,
       "dengue_provaveis_2025": 25162,
-      "dengue_confirmados_2025": 18325
+      "dengue_confirmados_2025": 18325,
+      "chikungunya_provaveis_2025": 853,
+      "zika_provaveis_2025": 3
     },
     "RS": {
       "obitos_2025": 98756,
       "dengue_provaveis_2025": 85607,
-      "dengue_confirmados_2025": 52799
+      "dengue_confirmados_2025": 52799,
+      "chikungunya_provaveis_2025": 535,
+      "zika_provaveis_2025": 3
     },
     "MS": {
       "obitos_2025": 20061,
       "dengue_provaveis_2025": 13135,
-      "dengue_confirmados_2025": 9871
+      "dengue_confirmados_2025": 9871,
+      "chikungunya_provaveis_2025": 12386,
+      "zika_provaveis_2025": 358
     },
     "MT": {
       "obitos_2025": 23062,
       "dengue_provaveis_2025": 35463,
-      "dengue_confirmados_2025": 31443
+      "dengue_confirmados_2025": 31443,
+      "chikungunya_provaveis_2025": 49275,
+      "zika_provaveis_2025": 1338
     },
     "GO": {
       "obitos_2025": 47095,
       "dengue_provaveis_2025": 105673,
-      "dengue_confirmados_2025": 102700
+      "dengue_confirmados_2025": 102700,
+      "chikungunya_provaveis_2025": 2412,
+      "zika_provaveis_2025": 46
     },
     "DF": {
       "obitos_2025": 15116,
       "dengue_provaveis_2025": 10808,
-      "dengue_confirmados_2025": 5219
+      "dengue_confirmados_2025": 5219,
+      "chikungunya_provaveis_2025": 278,
+      "zika_provaveis_2025": 6
     }
   }
 }
