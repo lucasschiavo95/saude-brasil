@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { caminhoInterno } from "@/components/link";
 import { Input } from "@/components/ui/input";
 import { buscarMunicipios, type ItemBusca } from "@/lib/busca";
 import { inteiro } from "@/lib/formato";
@@ -15,7 +15,6 @@ export function Busca({
   id?: string;
   placeholder?: string;
 }) {
-  const router = useRouter();
   const listaId = useId();
   const campoId = id ?? "busca-municipio";
   const [termo, setTermo] = useState("");
@@ -31,7 +30,7 @@ export function Busca({
     setAberto(false);
     setAtivo(0);
     campo.current?.blur();
-    router.push(item.href ?? `/municipio/${item.id}`);
+    window.location.assign(caminhoInterno(item.href ?? `/municipio/${item.id}`));
   }
 
   return (

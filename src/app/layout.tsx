@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Cabecalho } from "@/components/cabecalho";
 import { Rodape } from "@/components/rodape";
-import { indiceBusca } from "@/lib/dados";
 import "./globals.css";
+
+const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const sans = Source_Sans_3({
   variable: "--font-sans",
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
         <meta property="og:title" content="Saúde no Brasil" />
-        <meta property="og:image" content="/og.jpg" />
+        <meta property="og:image" content={`${basePath}/og.jpg`} />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Pular para o conteúdo
         </a>
-        <Cabecalho itens={indiceBusca} />
+        <Cabecalho />
         <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 scroll-mt-60 px-4 py-8">
           {children}
         </main>

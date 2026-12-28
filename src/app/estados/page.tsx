@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { Fonte } from "@/components/fonte";
 import { painel } from "@/lib/dados";
 import { decimal, inteiro, reais } from "@/lib/formato";

@@ -2,6 +2,8 @@
 
 Painel independente com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, doenças de notificação, causas de morte, internações do SUS, leitos, cobertura da atenção primária e gasto público com saúde. Não é um site do governo.
 
+Site: https://lucasschiavo95.github.io/saude-brasil/
+
 ![Página inicial do painel](docs/painel.jpg)
 
 ![Mapa dos estados pela mortalidade infantil de 2025](docs/mapa-estados.jpg)

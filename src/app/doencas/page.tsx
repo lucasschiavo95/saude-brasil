@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { Fonte } from "@/components/fonte";
 import { QuadroDoencas } from "@/components/quadro-doencas";
 import { SeloPreliminar } from "@/components/selo-preliminar";

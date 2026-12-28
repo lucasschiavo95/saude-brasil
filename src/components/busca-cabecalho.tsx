@@ -2,10 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { Busca } from "@/components/busca";
-import type { ItemBusca } from "@/lib/busca";
+import { indiceBusca } from "@/lib/dados";
 
-export function BuscaCabecalho({ itens }: { itens: ItemBusca[] }) {
+export function BuscaCabecalho() {
   const caminho = usePathname();
   if (caminho === "/") return null;
-  return <Busca key={caminho} itens={itens} id="busca-cabecalho" placeholder="Buscar município ou estado" />;
+  return <Busca key={caminho} itens={indiceBusca} id="busca-cabecalho" placeholder="Buscar município ou estado" />;
 }

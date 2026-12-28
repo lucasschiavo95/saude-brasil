@@ -1,4 +1,5 @@
 import { Fonte } from "@/components/fonte";
+import { Link } from "@/components/link";
 import {
   gruposDeInternacao,
   mediaDePermanencia,
@@ -36,9 +37,9 @@ export function QuadroInternacoes({
         <p className="mt-2 text-sm text-muted-foreground">
           Internações do SUS pelo município de residência, na competência de processamento de 2025. A conta deixa de fora
           a AIH de continuação da longa permanência. Transferência e reinternação entram de novo.{" "}
-          <a href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
+          <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler estas contas
-          </a>
+          </Link>
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
@@ -29,6 +29,8 @@ import {
 export function generateStaticParams() {
   return municipios.map((municipio) => ({ id: municipio.id }));
 }
+
+export const dynamicParams = false;
 
 export default function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
   return (

@@ -1,4 +1,5 @@
 import { Fonte } from "@/components/fonte";
+import { Link } from "@/components/link";
 import { causasOrdenadas, doencas, type LugarDoencas } from "@/lib/doencas";
 import { decimal, inteiro, porCemMil } from "@/lib/formato";
 
@@ -48,9 +49,9 @@ export function QuadroDoencas({
         <p className="mt-2 text-sm text-muted-foreground">
           Dengue, chikungunya e zika pelo município de residência. Casos prováveis são notificações não descartadas. As
           causas seguem a causa básica do SIM, sem óbito fetal.{" "}
-          <a href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
+          <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler estas contas
-          </a>
+          </Link>
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Link } from "@/components/link";
+import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { decimal, inteiro, reais, semAcento } from "@/lib/formato";
 
@@ -33,8 +33,6 @@ function taxaVisivel(municipio: Linha, neonatal: boolean): string {
 
 export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
   const parametros = useSearchParams();
-  const router = useRouter();
-  const caminho = usePathname();
   const ufInicial = parametros.get("uf")?.toUpperCase() ?? "todos";
   const ordemInicial = parametros.get("ordem") ?? "nome";
   const [termo, setTermo] = useState(parametros.get("q") ?? "");
@@ -61,8 +59,10 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
     if (ordem !== "nome") proximos.set("ordem", ordem);
     const consulta = proximos.toString();
     consultaEscrita.current = consulta;
-    router.replace(consulta ? `${caminho}?${consulta}` : caminho, { scroll: false });
-  }, [caminho, ordem, router, termo, uf]);
+    const url = new URL(window.location.href);
+    url.search = consulta;
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [ordem, termo, uf]);
 
   const linhas = useMemo(() => {
     const busca = semAcento(termo.trim());

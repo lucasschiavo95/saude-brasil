@@ -1,6 +1,8 @@
 import { municipios } from "@/lib/dados";
 import { doencas } from "@/lib/doencas";
 
+export const dynamic = "force-static";
+
 function campo(valor: string | number | null): string {
   if (valor === null) return "";
   const texto = String(valor);

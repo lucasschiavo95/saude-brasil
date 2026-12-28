@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { EscolherLugar, type OpcaoLugar } from "@/components/escolher-lugar";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import type { LinhaComparacao } from "@/lib/comparacao";
@@ -76,8 +76,6 @@ export function CompararLugares({
   linhas: Record<string, LinhaComparacao>;
 }) {
   const parametros = useSearchParams();
-  const router = useRouter();
-  const caminho = usePathname();
   const [a, setA] = useState(parametros.get("a") ?? "");
   const [b, setB] = useState(parametros.get("b") ?? "");
 
@@ -92,7 +90,9 @@ export function CompararLugares({
     if (proximaA) consulta.set("a", proximaA);
     if (proximaB) consulta.set("b", proximaB);
     const texto = consulta.toString();
-    router.replace(texto ? `${caminho}?${texto}` : caminho, { scroll: false });
+    const url = new URL(window.location.href);
+    url.search = texto;
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
 
   return (

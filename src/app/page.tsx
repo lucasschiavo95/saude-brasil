@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { Busca } from "@/components/busca";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
