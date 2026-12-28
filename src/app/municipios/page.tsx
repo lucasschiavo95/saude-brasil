@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Fonte } from "@/components/fonte";
 import { ListaMunicipios } from "@/components/lista-municipios";
 import { SeloPreliminar } from "@/components/selo-preliminar";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { municipios, painel } from "@/lib/dados";
 import { decimal, inteiro } from "@/lib/formato";
 
@@ -27,9 +27,9 @@ export default function MunicipiosPage() {
           A lista mostra os óbitos e os nascimentos de cada cidade.
         </p>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          <a href="/dados/municipios.csv" className="text-sm font-medium text-primary underline underline-offset-2">
+          <Link href="/dados/municipios.csv" className="text-sm font-medium text-primary underline underline-offset-2">
             Baixar a tabela dos municípios
-          </a>
+          </Link>
           <a href="#lista" className="text-sm font-medium text-primary underline underline-offset-2">
             Filtrar a lista de municípios
           </a>

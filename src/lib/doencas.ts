@@ -6,6 +6,34 @@ export type GrupoCausa = {
   cid: string;
 };
 
+export type IndicadoresSinan = {
+  notificacoes_2024: number | null;
+  notificacoes_2025: number | null;
+  confirmados_2024: number | null;
+  confirmados_2025: number | null;
+  obitos_2024: number | null;
+  obitos_2025: number | null;
+};
+
+export type IndicadoresHivAids = {
+  hiv_2023: number;
+  hiv_2024: number;
+  aids_2023: number;
+  aids_2024: number;
+};
+
+export type DoencaSinan = {
+  id: string;
+  nome: string;
+  arquivo: string;
+  status_2024: "final" | "preliminar";
+  status_2025: "final" | "preliminar";
+  campo_confirmacao?: string;
+  valor_confirmacao?: string;
+  campo_obito?: string;
+  valor_obito?: string;
+};
+
 export type LugarDoencas = {
   obitos_2024: number;
   obitos_2025: number;
@@ -31,11 +59,22 @@ export type LugarDoencas = {
   zika_confirmados_2025: number;
   zika_obitos_2024: number;
   zika_obitos_2025: number;
+  sinan: Record<string, IndicadoresSinan>;
+  sinan_hiv_aids: IndicadoresHivAids;
 };
 
 type BaseDoencas = {
   atualizacao_dengue: string;
-  atualizacao_arboviroses: string;
+  atualizacao_chikungunya: string;
+  atualizacao_zika: string;
+  sinan_extracao: string;
+  sinan_doencas: DoencaSinan[];
+  sinan_hiv_aids_metadados: {
+    extracao: string;
+    status_2023: "final" | "preliminar";
+    status_2024: "final" | "preliminar";
+    descricao: string;
+  };
   descartados_2024: number;
   descartados_2025: number;
   grupos: GrupoCausa[];

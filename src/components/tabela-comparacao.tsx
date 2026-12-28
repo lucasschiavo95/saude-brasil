@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import type { LinhaComparacao } from "@/lib/comparacao";
 import { decimal, inteiro, quantidade, reais } from "@/lib/formato";
 

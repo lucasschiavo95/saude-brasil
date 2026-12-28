@@ -1,10 +1,9 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { BuscaCabecalho } from "@/components/busca-cabecalho";
 import { Navegacao } from "@/components/navegacao";
 import { Tema } from "@/components/tema";
-import type { ItemBusca } from "@/lib/busca";
 
-export function Cabecalho({ itens }: { itens: ItemBusca[] }) {
+export function Cabecalho() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-card/95 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-4">
@@ -23,7 +22,7 @@ export function Cabecalho({ itens }: { itens: ItemBusca[] }) {
         <div className="sm:hidden">
           <Navegacao />
         </div>
-        <BuscaCabecalho itens={itens} />
+        <BuscaCabecalho />
       </div>
     </header>
   );

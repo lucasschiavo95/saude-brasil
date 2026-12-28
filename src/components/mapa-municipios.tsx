@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { caminhoInterno, Link } from "@/components/link";
 import { Input } from "@/components/ui/input";
 import { decimal, inteiro, quantidade, semAcento } from "@/lib/formato";
 import type { CaminhoMunicipio } from "@/lib/malha-municipios";
@@ -146,7 +146,7 @@ export function MapaMunicipios({
             return (
               <a
                 key={municipio.id}
-                href={`/municipio/${municipio.id}`}
+                href={caminhoInterno(`/municipio/${municipio.id}`)}
                 aria-label={texto(municipio, chave)}
                 onMouseEnter={() => setAtivo(municipio.id)}
                 onMouseLeave={() => setAtivo(null)}

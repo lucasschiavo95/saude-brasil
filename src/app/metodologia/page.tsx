@@ -1,6 +1,13 @@
 import { Fonte } from "@/components/fonte";
 import { painel } from "@/lib/dados";
-import { atualizacaoDengue, atualizacaoVital2025, repositorio } from "@/lib/fontes";
+import { doencas } from "@/lib/doencas";
+import {
+  atualizacaoChikungunya,
+  atualizacaoDengue,
+  atualizacaoVital2025,
+  atualizacaoZika,
+  repositorio,
+} from "@/lib/fontes";
 import { competenciaLeitos, decimal } from "@/lib/formato";
 
 export default function MetodologiaPage() {
@@ -122,36 +129,78 @@ export default function MetodologiaPage() {
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-2xl">Chikungunya e zika</h2>
         <p>
-          Os casos vêm dos arquivos de chikungunya e de zika do Sinan, publicados no portal de dados abertos do SUS e
-          atualizados em {atualizacaoDengue}. A conta usa o município de residência. Caso provável é a notificação que não
-          foi descartada. No arquivo de chikungunya, o descarte é a classificação final 5. No de zika, o descarte é a
-          classificação final 2.
+          Os casos vêm dos microdados do Sinan publicados no Portal de Dados Abertos do SUS. As bases de chikungunya
+          foram atualizadas em {atualizacaoChikungunya}; as de zika, em {atualizacaoZika}. Cada arquivo corresponde ao
+          ano de notificação e usa o município de residência. Caso provável é a notificação que não foi descartada. No
+          arquivo de chikungunya, o descarte é a classificação final 5. No de zika, o descarte é a classificação final 2.
+          A incidência divide esses casos pela população do IBGE em 2025 e multiplica por 100 mil.
         </p>
         <p>
           Caso confirmado de chikungunya é a classificação final 13. Caso confirmado de zika é a classificação final 1. O
-          óbito exige essa confirmação, critério laboratorial ou clínico-epidemiológico e evolução óbito pelo agravo. A
-          incidência divide os casos prováveis pela população do IBGE em 2025 e multiplica por 100 mil.
-        </p>
-        <p>
-          A série histórica do Ministério da Saúde, atualizada em 7 de julho de 2026, registra 264.038 casos prováveis de
-          chikungunya em 2024 e 126.699 em 2025, com 246 e 130 óbitos confirmados. Os arquivos abertos de 26 de dezembro
-          de 2026 repetem esses totais do Brasil. A mesma série deixa 1 caso de 2025 sem unidade da federação, e o arquivo
-          aberto coloca esse caso em Mato Grosso. Esses arquivos podem divergir dos números congelados pela vigilância de
-          arboviroses. No Espírito Santo, o arquivo de chikungunya guarda só os casos do Sinan Online, e o de zika guarda
-          os do Sinan Net. Em cidade pequena, poucos casos mudam muito a taxa. O painel não monta ranking nacional de
-          municípios por chikungunya nem por zika.
+          óbito pelo agravo conta somente entre casos confirmados com evolução óbito pelo agravo. A série do Ministério
+          da Saúde atualizada em 7 de julho de 2026 registra 264.038 casos prováveis de chikungunya em 2024 e 126.699 em
+          2025, com 246 e 130 óbitos. Os arquivos abertos de 26 de dezembro de 2026 repetem esses totais do Brasil. Os
+          arquivos podem divergir dos números divulgados nos boletins de vigilância, que podem usar outra data de
+          congelamento ou incluir fontes adicionais.
         </p>
         <p>
           Caso sem município de residência entra no Brasil. Quando o código aponta só o estado, entra no estado e no
-          Brasil. Em 2025, 1 caso provável de chikungunya ficou sem município e entra em Mato Grosso. No mesmo ano, 3
-          casos prováveis de zika ficaram sem município e sem unidade da federação e entram só no Brasil.
+          Brasil. Em 2024, 1 caso provável de chikungunya ficou sem município e entra em Minas Gerais. Em 2025, 1 caso
+          ficou sem município e entra em Mato Grosso. Nos arquivos de zika, 1 caso de 2024 e 3 de 2025 ficaram sem
+          município e sem unidade da federação e entram só no Brasil.
         </p>
         <p>
-          Nos arquivos abertos de zika, o Brasil tem 5.114 casos prováveis em 2024 e 3.665 em 2025, com 1 óbito
-          confirmado em 2025. Informes publicados durante o ano contaram mais casos prováveis, antes de parte deles ser
-          descartada. A página oficial de situação epidemiológica da zika ainda publica a série só até 2023.
+          Desde 2020, o Espírito Santo também registra arboviroses no e-SUS Vigilância em Saúde. As bases usadas aqui
+          contêm os registros do Sinan: chikungunya no Sinan Online e zika no Sinan Net. Elas não incluem os registros
+          adicionais do e-SUS. Em municípios pequenos, poucos registros mudam muito a incidência; por isso, o painel não
+          monta ranking municipal nacional dessas doenças.
         </p>
         <Fonte itens={["chikungunya", "zika", "populacao"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">Outras notificações do SINAN</h2>
+        <p>
+          A tabela reúne tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida, congênita e em
+          gestantes, e leptospirose. São microdados nacionais do SINAN/DATASUS consultados em {doencas.sinan_extracao}.
+          Os arquivos de 2024 e 2025 são preliminares, exceto leptospirose de 2024, que é final. Os dados preliminares
+          podem ser revisados pelo Ministério da Saúde.
+        </p>
+        <p>
+          O total conta notificações registradas no ano do campo DT_NOTIFIC, depois de remover fichas marcadas como
+          duplicidade para não contar. A notificação não representa necessariamente uma pessoa única. “Confirmados” conta
+          a classificação final 1 somente nos agravos em que esse campo tem esse significado. A taxa mostrada divide as
+          notificações pela população do IBGE em 2025 e multiplica por 100 mil; ela não é incidência de casos confirmados
+          e não deve ser comparada diretamente entre doenças.
+        </p>
+        <p>
+          Os óbitos contam os desfechos específicos registrados na ficha quando há esse campo: tuberculose, hanseníase,
+          meningite, coqueluche, sífilis adquirida e congênita e leptospirose. Malária e sífilis em gestantes não têm
+          contagem de óbitos nesta tabela. Em municípios pequenos, poucos registros alteram bastante a taxa.
+        </p>
+        <Fonte itens={["sinan", "populacao"]} />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-heading text-2xl">HIV e aids</h2>
+        <p>
+          Os casos de HIV são agregados pelas fichas de adultos e crianças, pelo ano de diagnóstico (DT_DIAG) e município
+          de residência. Para captar diagnósticos de 2023 notificados no ano seguinte, a conta inclui fichas de 2023 e 2024;
+          para 2024, usa as fichas disponíveis até 2024. Aids é apurada em AIDA/AIDC somente quando a origem do registro é
+          SINAN (ORIGEM = 1), sem somar registros integrados do SIM e do Siscel/Siclom. Os indicadores de HIV e aids ficam
+          separados porque não são categorias somáveis. Os dois anos são preliminares e podem receber revisões.
+        </p>
+        <p>
+          Os valores refletem somente os registros nos arquivos SINAN disponíveis até 2024; não foi encontrado arquivo DBC nacional de 2025, então a carga de 2024 pode não incluir atualizações posteriores. O boletim nacional mais recente
+          também incorpora casos de HIV no Siscel/Siclom e casos de aids no SIM e no Siscel/Siclom; por isso, seus totais
+          consolidados não são diretamente comparáveis com esta extração. Registros sem código municipal reconhecido podem ficar nos totais Brasil/UF sem detalhe municipal.
+        </p>
+        <p>
+          Febre amarela não entra na série por residência: a base recente da CGARB apresenta apenas casos confirmados pelo
+          local provável de infecção, combina dados do Sinan com outras fontes de vigilância e não inclui município de
+          residência nem suspeitas descartadas. Essa definição não é comparável com as notificações municipais desta página.
+        </p>
+        <Fonte itens={["sinan", "hiv_aids", "febre_amarela"]} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -266,7 +315,7 @@ export default function MetodologiaPage() {
         <h2 className="font-heading text-2xl">Como citar</h2>
         <p>
           Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
-          óbitos, causas de morte e nascimentos; Sinan, para a dengue, a chikungunya e a zika; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
+          óbitos, causas de morte e nascimentos; Sinan, para as doenças de notificação; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
           Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
           origem e as contas estão no{" "}
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">

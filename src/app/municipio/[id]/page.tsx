@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
@@ -29,6 +29,8 @@ import {
 export function generateStaticParams() {
   return municipios.map((municipio) => ({ id: municipio.id }));
 }
+
+export const dynamicParams = false;
 
 export default function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -188,7 +190,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
       </Card>
 
       {doencas && (
-        <QuadroDoencas lugar={doencas} populacao={municipio.populacao} titulo={`Dengue, chikungunya, zika e causas de morte em ${municipio.nome}, 2025`} />
+        <QuadroDoencas lugar={doencas} populacao={municipio.populacao} titulo={`Doenças e causas de morte em ${municipio.nome}, 2025`} />
       )}
 
       {internacoes && (

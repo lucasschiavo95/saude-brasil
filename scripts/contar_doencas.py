@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conta de novo, nos arquivos oficiais, os totais de dengue, chikungunya, zika e de causas de óbito."""
+"""Conta de novo, nos arquivos oficiais, os totais de dengue e de causas de óbito."""
 
 from __future__ import annotations
 
@@ -76,23 +76,12 @@ def main() -> None:
         "dengue_confirmados_2024": 0,
         "dengue_confirmados_2025": 0,
         "dengue_obitos_2025": 0,
-        "chikungunya_provaveis_2024": 0,
-        "chikungunya_provaveis_2025": 0,
-        "chikungunya_confirmados_2025": 0,
-        "chikungunya_obitos_2024": 0,
-        "chikungunya_obitos_2025": 0,
-        "zika_provaveis_2024": 0,
-        "zika_provaveis_2025": 0,
-        "zika_confirmados_2025": 0,
-        "zika_obitos_2025": 0,
     }
     estados = {
         sigla: {
             "obitos_2025": 0,
             "dengue_provaveis_2025": 0,
             "dengue_confirmados_2025": 0,
-            "chikungunya_provaveis_2025": 0,
-            "zika_provaveis_2025": 0,
         }
         for sigla in UF.values()
     }
@@ -129,46 +118,6 @@ def main() -> None:
             evolucao = campo(indice, linha, "EVOLUCAO")
             if ano == 2025 and criterio in {"1", "2"} and evolucao == "2":
                 brasil["dengue_obitos_2025"] += 1
-
-    for ano in (2024, 2025):
-        for indice, linha in linhas(RAW / f"chik{ano}.zip", ","):
-            if campo(indice, linha, "ID_AGRAVO") not in {"A92.0", "A920"}:
-                continue
-            classe = campo(indice, linha, "CLASSI_FIN")
-            if classe == "5":
-                continue
-            brasil[f"chikungunya_provaveis_{ano}"] += 1
-            codigo = campo(indice, linha, "ID_MN_RESI")[:2]
-            uf = UF.get(codigo) or UF.get(campo(indice, linha, "SG_UF"))
-            if ano == 2025 and uf:
-                estados[uf]["chikungunya_provaveis_2025"] += 1
-            if classe != "13":
-                continue
-            if ano == 2025:
-                brasil["chikungunya_confirmados_2025"] += 1
-            criterio = campo(indice, linha, "CRITERIO")
-            evolucao = campo(indice, linha, "EVOLUCAO")
-            if criterio in {"1", "2"} and evolucao == "2":
-                brasil[f"chikungunya_obitos_{ano}"] += 1
-
-    for ano in (2024, 2025):
-        for indice, linha in linhas(RAW / f"zika{ano}.zip", ","):
-            classe = campo(indice, linha, "CLASSI_FIN")
-            if classe == "2":
-                continue
-            brasil[f"zika_provaveis_{ano}"] += 1
-            codigo = campo(indice, linha, "ID_MN_RESI")[:2]
-            uf = UF.get(codigo) or UF.get(campo(indice, linha, "SG_UF"))
-            if ano == 2025 and uf:
-                estados[uf]["zika_provaveis_2025"] += 1
-            if classe != "1":
-                continue
-            if ano == 2025:
-                brasil["zika_confirmados_2025"] += 1
-            criterio = campo(indice, linha, "CRITERIO")
-            evolucao = campo(indice, linha, "EVOLUCAO")
-            if ano == 2025 and criterio in {"1", "2"} and evolucao == "2":
-                brasil["zika_obitos_2025"] += 1
 
     SAIDA.write_text(json.dumps({"brasil": brasil, "estados": estados}, ensure_ascii=False, indent=2) + "\n")
     print(brasil)

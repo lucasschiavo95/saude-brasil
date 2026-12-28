@@ -1,5 +1,7 @@
 export const atualizacaoVital2025 = "18 de dezembro de 2026";
 export const atualizacaoDengue = "26 de dezembro de 2026";
+export const atualizacaoChikungunya = "26 de dezembro de 2026";
+export const atualizacaoZika = "26 de dezembro de 2026";
 
 export const repositorio = "https://github.com/lucasschiavo95/saude-brasil";
 
@@ -47,6 +49,18 @@ export const fontes = {
   zika: {
     nome: "Sinan, zika, Ministério da Saúde",
     url: "https://dadosabertos.saude.gov.br/dataset/arboviroses-zika-virus",
+  },
+  sinan: {
+    nome: "Sinan, Ministério da Saúde, microdados por agravo",
+    url: "https://datasus.saude.gov.br/transferencia-de-arquivos/",
+  },
+  hiv_aids: {
+    nome: "Indicadores HIV e aids, Ministério da Saúde",
+    url: "https://indicadores.aids.gov.br/",
+  },
+  febre_amarela: {
+    nome: "Febre amarela, CGARB/Ministério da Saúde",
+    url: "https://dadosabertos.saude.gov.br/dataset/febre-amarela-em-humanos-e-primatas-nao-humanos",
   },
   sih: {
     nome: "SIH/SUS, Ministério da Saúde",

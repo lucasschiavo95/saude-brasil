@@ -1,5 +1,6 @@
 import { Fonte } from "@/components/fonte";
-import { causasOrdenadas, type LugarDoencas } from "@/lib/doencas";
+import { Link } from "@/components/link";
+import { causasOrdenadas, doencas, type LugarDoencas } from "@/lib/doencas";
 import { decimal, inteiro, porCemMil } from "@/lib/formato";
 
 export function QuadroDoencas({
@@ -18,35 +19,39 @@ export function QuadroDoencas({
   const causas = causasOrdenadas(lugar, 2025);
   const arboviroses = [
     {
-      nome: "Dengue",
-      provaveis: lugar.dengue_provaveis_2025,
-      confirmados: lugar.dengue_confirmados_2025,
-      obitos: lugar.dengue_obitos_2025,
-    },
-    {
       nome: "Chikungunya",
-      provaveis: lugar.chikungunya_provaveis_2025,
-      confirmados: lugar.chikungunya_confirmados_2025,
-      obitos: lugar.chikungunya_obitos_2025,
+      casos_2024: lugar.chikungunya_provaveis_2024,
+      casos_2025: lugar.chikungunya_provaveis_2025,
+      confirmados_2025: lugar.chikungunya_confirmados_2025,
+      obitos_2025: lugar.chikungunya_obitos_2025,
     },
     {
       nome: "Zika",
-      provaveis: lugar.zika_provaveis_2025,
-      confirmados: lugar.zika_confirmados_2025,
-      obitos: lugar.zika_obitos_2025,
+      casos_2024: lugar.zika_provaveis_2024,
+      casos_2025: lugar.zika_provaveis_2025,
+      confirmados_2025: lugar.zika_confirmados_2025,
+      obitos_2025: lugar.zika_obitos_2025,
     },
   ];
+  const outrasDoencas = doencas.sinan_doencas.map((doenca) => {
+    const indicadores = lugar.sinan[doenca.id];
+    return {
+      doenca,
+      indicadores,
+      taxaNotificacoes: indicadores.notificacoes_2025 === null ? null : porCemMil(indicadores.notificacoes_2025, populacao),
+    };
+  });
 
   return (
     <section className="flex flex-col gap-4">
       <div>
         <Titulo className="font-heading text-2xl">{titulo}</Titulo>
         <p className="mt-2 text-sm text-muted-foreground">
-          Dengue, chikungunya e zika pelo município de residência. A incidência usa os casos prováveis. As causas seguem a
-          causa básica do SIM, sem óbito fetal.{" "}
-          <a href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
+          Dengue, chikungunya e zika pelo município de residência. Casos prováveis são notificações não descartadas. As
+          causas seguem a causa básica do SIM, sem óbito fetal.{" "}
+          <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler estas contas
-          </a>
+          </Link>
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -74,70 +79,222 @@ export function QuadroDoencas({
         </div>
       </div>
       <Fonte itens={["dengue", "populacao"]} />
-      <div>
-        <h3 className="font-heading text-xl">Dengue, chikungunya e zika em 2025</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Casos prováveis, confirmados e óbitos pelo município de residência. Em 2024 foram{" "}
-          {inteiro(lugar.chikungunya_provaveis_2024)} casos prováveis de chikungunya e {inteiro(lugar.zika_provaveis_2024)}{" "}
-          de zika.
-        </p>
-      </div>
-      <ul className="flex flex-col gap-3 md:hidden">
-        {arboviroses.map((item) => {
-          const taxa = porCemMil(item.provaveis, populacao);
-          return (
-            <li key={item.nome} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-              <p className="font-medium">{item.nome}</p>
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="font-heading text-xl">Chikungunya e zika</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Casos prováveis em 2024 e 2025; confirmações e óbitos em 2025. A incidência usa a população do IBGE em 2025.
+          </p>
+        </div>
+        <ul className="flex flex-col gap-3 md:hidden">
+          {arboviroses.map((arbovirose) => {
+            const incidenciaDoenca = porCemMil(arbovirose.casos_2025, populacao);
+            return (
+              <li key={arbovirose.nome} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+                <p className="font-medium">{arbovirose.nome}</p>
+                <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <dt className="text-muted-foreground">Prováveis em 2024</dt>
+                    <dd>{inteiro(arbovirose.casos_2024)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Prováveis em 2025</dt>
+                    <dd>{inteiro(arbovirose.casos_2025)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Confirmados em 2025</dt>
+                    <dd>{inteiro(arbovirose.confirmados_2025)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Incidência em 2025</dt>
+                    <dd>{incidenciaDoenca === null ? "—" : `${decimal(incidenciaDoenca, 1)} por 100 mil`}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Óbitos em 2025</dt>
+                    <dd>{inteiro(arbovirose.obitos_2025)}</dd>
+                  </div>
+                </dl>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr className="border-b">
+                <th className="px-4 py-3 font-medium">Doença</th>
+                <th className="px-4 py-3 font-medium">Prováveis em 2024</th>
+                <th className="px-4 py-3 font-medium">Prováveis em 2025</th>
+                <th className="px-4 py-3 font-medium">Confirmados em 2025</th>
+                <th className="px-4 py-3 font-medium">Por 100 mil habitantes</th>
+                <th className="px-4 py-3 font-medium">Óbitos em 2025</th>
+              </tr>
+            </thead>
+            <tbody>
+              {arboviroses.map((arbovirose) => (
+                <tr key={arbovirose.nome} className="border-b last:border-0">
+                  <td className="px-4 py-3 font-medium">{arbovirose.nome}</td>
+                  <td className="px-4 py-3">{inteiro(arbovirose.casos_2024)}</td>
+                  <td className="px-4 py-3">{inteiro(arbovirose.casos_2025)}</td>
+                  <td className="px-4 py-3">{inteiro(arbovirose.confirmados_2025)}</td>
+                  <td className="px-4 py-3">
+                    {decimal(porCemMil(arbovirose.casos_2025, populacao), 1)}
+                  </td>
+                  <td className="px-4 py-3">{inteiro(arbovirose.obitos_2025)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Fonte itens={["chikungunya", "zika", "populacao"]} />
+      </section>
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="font-heading text-xl">Outras doenças notificadas</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Registros do SINAN em 2024 e 2025. A taxa é de notificações por 100 mil habitantes; não representa a incidência
+            de casos confirmados. Os arquivos preliminares podem mudar. A confirmação e o óbito só aparecem quando o arquivo
+            contém campos com esses desfechos.
+          </p>
+        </div>
+        <ul className="flex flex-col gap-3 md:hidden">
+          {outrasDoencas.map(({ doenca, indicadores, taxaNotificacoes }) => (
+            <li key={doenca.id} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              <p className="font-medium">{doenca.nome}</p>
+              <p className="text-xs text-muted-foreground">
+                2024 {doenca.status_2024}; 2025 {doenca.status_2025}
+              </p>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <dt className="text-muted-foreground">Casos prováveis</dt>
-                  <dd>{inteiro(item.provaveis)}</dd>
+                  <dt className="text-muted-foreground">Notificações em 2024</dt>
+                  <dd>{inteiro(indicadores.notificacoes_2024)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Por 100 mil habitantes</dt>
-                  <dd>{taxa === null ? "—" : decimal(taxa, 1)}</dd>
+                  <dt className="text-muted-foreground">Notificações em 2025</dt>
+                  <dd>{inteiro(indicadores.notificacoes_2025)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Confirmados</dt>
-                  <dd>{inteiro(item.confirmados)}</dd>
+                  <dt className="text-muted-foreground">Confirmados em 2025</dt>
+                  <dd>{inteiro(indicadores.confirmados_2025)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Óbitos</dt>
-                  <dd>{inteiro(item.obitos)}</dd>
+                  <dt className="text-muted-foreground">Notificações por 100 mil</dt>
+                  <dd>{decimal(taxaNotificacoes, 1)}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Óbitos registrados em 2025</dt>
+                  <dd>{inteiro(indicadores.obitos_2025)}</dd>
                 </div>
               </dl>
             </li>
-          );
-        })}
-      </ul>
-      <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
-        <table className="w-full text-sm">
-          <thead className="text-left text-muted-foreground">
-            <tr className="border-b">
-              <th className="px-4 py-3 font-medium">Doença em 2025</th>
-              <th className="px-4 py-3 font-medium">Casos prováveis</th>
-              <th className="px-4 py-3 font-medium">Por 100 mil habitantes</th>
-              <th className="px-4 py-3 font-medium">Confirmados</th>
-              <th className="px-4 py-3 font-medium">Óbitos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {arboviroses.map((item) => {
-              const taxa = porCemMil(item.provaveis, populacao);
-              return (
-                <tr key={item.nome} className="border-b last:border-0">
-                  <td className="px-4 py-3">{item.nome}</td>
-                  <td className="px-4 py-3">{inteiro(item.provaveis)}</td>
-                  <td className="px-4 py-3">{taxa === null ? "—" : decimal(taxa, 1)}</td>
-                  <td className="px-4 py-3">{inteiro(item.confirmados)}</td>
-                  <td className="px-4 py-3">{inteiro(item.obitos)}</td>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr className="border-b">
+                <th className="px-4 py-3 font-medium">Doença</th>
+                <th className="px-4 py-3 font-medium">Notificações em 2024</th>
+                <th className="px-4 py-3 font-medium">Notificações em 2025</th>
+                <th className="px-4 py-3 font-medium">Confirmados em 2024</th>
+                <th className="px-4 py-3 font-medium">Confirmados em 2025</th>
+                <th className="px-4 py-3 font-medium">Notificações por 100 mil</th>
+                <th className="px-4 py-3 font-medium">Óbitos em 2024</th>
+                <th className="px-4 py-3 font-medium">Óbitos em 2025</th>
+              </tr>
+            </thead>
+            <tbody>
+              {outrasDoencas.map(({ doenca, indicadores, taxaNotificacoes }) => (
+                <tr key={doenca.id} className="border-b last:border-0">
+                  <td className="px-4 py-3">
+                    <span className="font-medium">{doenca.nome}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      2024 {doenca.status_2024}; 2025 {doenca.status_2025}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{inteiro(indicadores.notificacoes_2024)}</td>
+                  <td className="px-4 py-3">{inteiro(indicadores.notificacoes_2025)}</td>
+                  <td className="px-4 py-3">{inteiro(indicadores.confirmados_2024)}</td>
+                  <td className="px-4 py-3">{inteiro(indicadores.confirmados_2025)}</td>
+                  <td className="px-4 py-3">{decimal(taxaNotificacoes, 1)}</td>
+                  <td className="px-4 py-3">{inteiro(indicadores.obitos_2024)}</td>
+                  <td className="px-4 py-3">{inteiro(indicadores.obitos_2025)}</td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <Fonte itens={["dengue", "chikungunya", "zika", "populacao"]} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Bases coletadas em {doencas.sinan_extracao}. As fichas notificadas não equivalem necessariamente a pessoas únicas.
+        </p>
+        <Fonte itens={["sinan", "populacao"]} />
+      </section>
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="font-heading text-xl">HIV e aids</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Casos por ano de diagnóstico e município de residência. HIV soma as fichas de adultos e crianças. A série de aids
+            conta apenas registros cuja origem é o SINAN. As duas séries são apresentadas separadas e não devem ser somadas,
+            pois descrevem etapas diferentes da epidemia. Os arquivos SINAN disponíveis chegam até 2024 e os dados são preliminares.
+            Não há arquivo DBC nacional de 2025 nesta coleta; a carga de 2024 pode não incluir atualizações posteriores. O boletim nacional mais recente também combina HIV com Siscel/Siclom e aids com SIM, Siscel/Siclom; seus totais podem diferir.
+          </p>
+        </div>
+        <ul className="flex flex-col gap-3 md:hidden">
+          {[
+            { nome: "HIV", ano2023: lugar.sinan_hiv_aids.hiv_2023, ano2024: lugar.sinan_hiv_aids.hiv_2024 },
+            { nome: "Aids (origem SINAN)", ano2023: lugar.sinan_hiv_aids.aids_2023, ano2024: lugar.sinan_hiv_aids.aids_2024 },
+          ].map((serie) => (
+            <li key={serie.nome} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              <p className="font-medium">{serie.nome}</p>
+              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <dt className="text-muted-foreground">Diagnóstico em 2023</dt>
+                  <dd>{inteiro(serie.ano2023)}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Diagnóstico em 2024</dt>
+                  <dd>{inteiro(serie.ano2024)}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr className="border-b">
+                <th className="px-4 py-3 font-medium">Série</th>
+                <th className="px-4 py-3 font-medium">Diagnóstico em 2023</th>
+                <th className="px-4 py-3 font-medium">Diagnóstico em 2024</th>
+                <th className="px-4 py-3 font-medium">Situação dos dados</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b">
+                <td className="px-4 py-3 font-medium">HIV</td>
+                <td className="px-4 py-3">{inteiro(lugar.sinan_hiv_aids.hiv_2023)}</td>
+                <td className="px-4 py-3">{inteiro(lugar.sinan_hiv_aids.hiv_2024)}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  2023 {doencas.sinan_hiv_aids_metadados.status_2023}; 2024 {doencas.sinan_hiv_aids_metadados.status_2024}
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Aids, origem SINAN</td>
+                <td className="px-4 py-3">{inteiro(lugar.sinan_hiv_aids.aids_2023)}</td>
+                <td className="px-4 py-3">{inteiro(lugar.sinan_hiv_aids.aids_2024)}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  2023 {doencas.sinan_hiv_aids_metadados.status_2023}; 2024 {doencas.sinan_hiv_aids_metadados.status_2024}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Extração em {doencas.sinan_hiv_aids_metadados.extracao}. A base nacional de aids também integra registros do SIM e
+          Siscel/Siclom; esses registros foram excluídos desta série. Registros sem código municipal reconhecido podem ficar nos totais Brasil/UF sem detalhe municipal.
+        </p>
+        <Fonte itens={["sinan", "hiv_aids"]} />
+      </section>
       <ul className="flex flex-col gap-3 md:hidden">
         {causas.map(({ grupo, obitos }) => {
           const taxa = porCemMil(obitos, populacao);

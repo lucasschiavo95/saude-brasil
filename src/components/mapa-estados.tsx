@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { caminhoInterno, Link } from "@/components/link";
 import { decimal } from "@/lib/formato";
 import { tamanhoMapa, type CaminhoEstado } from "@/lib/malha";
 
@@ -85,7 +85,7 @@ export function MapaEstados({
               return (
                 <a
                   key={estado.sigla}
-                  href={`/uf/${estado.sigla.toLowerCase()}`}
+                  href={caminhoInterno(`/uf/${estado.sigla.toLowerCase()}`)}
                   aria-label={`${estado.nome}: ${decimal(valor, indicador.casas)} ${indicador.unidade}`}
                   onMouseEnter={() => setAtivo(estado.sigla)}
                   onMouseLeave={() => setAtivo(null)}

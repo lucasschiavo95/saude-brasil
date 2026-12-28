@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
 import { Indicador } from "@/components/indicador";
@@ -30,6 +30,8 @@ import {
 export function generateStaticParams() {
   return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
 }
+
+export const dynamicParams = false;
 
 export default function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
   return (
@@ -233,7 +235,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         )}
       </section>
 
-      {doencas && <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Dengue, chikungunya, zika e causas de morte em ${estado.nome}, 2025`} />}
+      {doencas && <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Doenças e causas de morte em ${estado.nome}, 2025`} />}
 
       {internacoes && (
         <QuadroInternacoes lugar={internacoes} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
