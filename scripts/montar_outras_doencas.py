@@ -23,7 +23,7 @@ UF_POR_CODIGO = {
 
 DOENCAS = [
     {"id": "tuberculose", "nome": "Tuberculose", "arquivo": "TUBE", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "SITUA_ENCE", "valor_obito": "3"},
-    {"id": "hanseniase", "nome": "Hanseníase", "arquivo": "HANS", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "TPALTA_N", "valor_obito": "2"},
+    {"id": "hanseniase", "nome": "Hanseníase", "arquivo": "HANS", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "TPALTA_N", "valor_obito": "6"},
     {"id": "malaria", "nome": "Malária", "arquivo": "MALA", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1"},
     {"id": "meningite", "nome": "Meningite", "arquivo": "MENI", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
     {"id": "coqueluche", "nome": "Coqueluche", "arquivo": "COQU", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},

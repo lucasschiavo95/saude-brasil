@@ -164,6 +164,61 @@ for campo, esperado in hiv_aids_esperados.items():
 conferir(doencas["sinan_hiv_aids_metadados"]["status_2023"] == "preliminar", "HIV/aids 2023 precisa estar marcado como preliminar")
 conferir(doencas["sinan_hiv_aids_metadados"]["status_2024"] == "preliminar", "HIV/aids 2024 precisa estar marcado como preliminar")
 
+arboviroses_esperadas = {
+    "chikungunya_provaveis_2024": 264038,
+    "chikungunya_confirmados_2024": 232047,
+    "chikungunya_obitos_2024": 246,
+    "chikungunya_provaveis_2025": 126699,
+    "chikungunya_confirmados_2025": 110477,
+    "chikungunya_obitos_2025": 130,
+    "zika_provaveis_2024": 5114,
+    "zika_confirmados_2024": 2068,
+    "zika_obitos_2024": 0,
+    "zika_provaveis_2025": 3665,
+    "zika_confirmados_2025": 1875,
+    "zika_obitos_2025": 1,
+}
+for campo, esperado in arboviroses_esperadas.items():
+    total_brasil = doencas["brasil"][campo]
+    soma_ufs = sum(lugar[campo] for lugar in doencas["estados"].values())
+    soma_municipios = sum(lugar[campo] for lugar in doencas["municipios"].values())
+    conferir(total_brasil == esperado, f"{campo}: Brasil {total_brasil}, esperado {esperado}")
+    conferir(soma_ufs <= total_brasil, f"{campo}: UFs {soma_ufs} acima do Brasil {total_brasil}")
+    conferir(soma_municipios <= total_brasil, f"{campo}: municípios {soma_municipios} acima do Brasil {total_brasil}")
+
+sinan_esperados = {
+    "tuberculose": {"notificacoes_2024": 113118, "notificacoes_2025": 114657, "obitos_2024": 5128, "obitos_2025": 4891},
+    "hanseniase": {"notificacoes_2024": 29619, "notificacoes_2025": 31311, "obitos_2024": 460, "obitos_2025": 424},
+    "malaria": {"notificacoes_2024": 2263, "notificacoes_2025": 2082, "confirmados_2024": 573, "confirmados_2025": 491},
+    "meningite": {"notificacoes_2024": 25471, "notificacoes_2025": 26964, "confirmados_2024": 14132, "confirmados_2025": 13727, "obitos_2024": 1769, "obitos_2025": 1681},
+    "coqueluche": {"notificacoes_2024": 25970, "notificacoes_2025": 14997, "confirmados_2024": 7217, "confirmados_2025": 3235, "obitos_2024": 27, "obitos_2025": 15},
+    "sifilis_adquirida": {"notificacoes_2024": 259565, "notificacoes_2025": 133759, "confirmados_2024": 222328, "confirmados_2025": 116895, "obitos_2024": 158, "obitos_2025": 83},
+    "sifilis_congenita": {"notificacoes_2024": 24631, "notificacoes_2025": 12630, "obitos_2024": 310, "obitos_2025": 160},
+    "sifilis_gestacional": {"notificacoes_2024": 89934, "notificacoes_2025": 48929},
+    "leptospirose": {"notificacoes_2024": 27505, "notificacoes_2025": 18279, "confirmados_2024": 4185, "confirmados_2025": 3067, "obitos_2024": 367, "obitos_2025": 289},
+}
+config_sinan = {item["id"]: item for item in doencas["sinan_doencas"]}
+conferir(set(config_sinan) == set(sinan_esperados), "a lista de indicadores SINAN não corresponde às doenças testadas")
+conferir(config_sinan["hanseniase"]["campo_obito"] == "TPALTA_N", "campo de óbito da hanseníase incorreto")
+conferir(config_sinan["hanseniase"]["valor_obito"] == "6", "óbito da hanseníase precisa usar o código 6 do SINAN")
+for doenca, indicadores in sinan_esperados.items():
+    total_nacional = doencas["brasil"]["sinan"][doenca]
+    for campo, esperado in indicadores.items():
+        total_brasil = total_nacional[campo]
+        soma_ufs = sum(lugar["sinan"][doenca][campo] or 0 for lugar in doencas["estados"].values())
+        soma_municipios = sum(lugar["sinan"][doenca][campo] or 0 for lugar in doencas["municipios"].values())
+        conferir(total_brasil == esperado, f"SINAN {doenca} {campo}: Brasil {total_brasil}, esperado {esperado}")
+        conferir(soma_ufs <= total_brasil, f"SINAN {doenca} {campo}: UFs acima do Brasil")
+        conferir(soma_municipios <= total_brasil, f"SINAN {doenca} {campo}: municípios acima do Brasil")
+    for ano in (2024, 2025):
+        notificacoes = total_nacional[f"notificacoes_{ano}"]
+        confirmados = total_nacional[f"confirmados_{ano}"]
+        obitos = total_nacional[f"obitos_{ano}"]
+        if confirmados is not None:
+            conferir(confirmados <= notificacoes, f"SINAN {doenca} {ano}: confirmados acima das notificações")
+        if obitos is not None:
+            conferir(obitos <= notificacoes, f"SINAN {doenca} {ano}: óbitos acima das notificações")
+
 internacoes = json.loads((RAIZ / "src" / "data" / "internacoes.json").read_text(encoding="utf-8"))
 totais_internacoes = json.loads((RAIZ / "src" / "data" / "totais-internacoes.json").read_text(encoding="utf-8"))
 conferir(len(internacoes["estados"]) == 27, "a base de internações não tem os 27 estados")
