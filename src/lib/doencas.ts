@@ -13,6 +13,8 @@ export type IndicadoresSinan = {
   confirmados_2025: number | null;
   obitos_2024: number | null;
   obitos_2025: number | null;
+  /** 2024 contado só até o último mês completo do arquivo de 2025. */
+  notificacoes_2024_periodo?: number | null;
 };
 
 export type IndicadoresHivAids = {
@@ -20,6 +22,10 @@ export type IndicadoresHivAids = {
   hiv_2024: number;
   aids_2023: number;
   aids_2024: number;
+  hiv_2023_periodo: number;
+  hiv_2024_periodo: number;
+  aids_2023_periodo: number;
+  aids_2024_periodo: number;
 };
 
 export type DoencaSinan = {
@@ -32,6 +38,12 @@ export type DoencaSinan = {
   valor_confirmacao?: string;
   campo_obito?: string;
   valor_obito?: string;
+  /** Último mês completo do arquivo de 2025, quando ele não cobre o ano todo. */
+  mes_final_2025?: number;
+  /** O campo registra óbito durante o tratamento, por qualquer causa. */
+  obito_qualquer_causa?: boolean;
+  /** Na região amazônica a doença é notificada em outro sistema. */
+  sem_amazonia?: boolean;
 };
 
 export type LugarDoencas = {
@@ -63,6 +75,8 @@ export type LugarDoencas = {
   sinan_hiv_aids: IndicadoresHivAids;
 };
 
+export type CatalogoSinan = Pick<BaseDoencas, "sinan_doencas" | "sinan_extracao" | "sinan_hiv_aids_metadados">;
+
 type BaseDoencas = {
   atualizacao_dengue: string;
   atualizacao_chikungunya: string;
@@ -73,6 +87,7 @@ type BaseDoencas = {
     extracao: string;
     status_2023: "final" | "preliminar";
     status_2024: "final" | "preliminar";
+    mes_final_2024: number;
     descricao: string;
   };
   descartados_2024: number;
@@ -84,6 +99,12 @@ type BaseDoencas = {
 };
 
 export const doencas = doencasJson as BaseDoencas;
+
+export const catalogoSinan: CatalogoSinan = {
+  sinan_doencas: doencas.sinan_doencas,
+  sinan_extracao: doencas.sinan_extracao,
+  sinan_hiv_aids_metadados: doencas.sinan_hiv_aids_metadados,
+};
 
 export function doencasDoEstado(sigla: string): LugarDoencas | undefined {
   return doencas.estados[sigla.toUpperCase()];

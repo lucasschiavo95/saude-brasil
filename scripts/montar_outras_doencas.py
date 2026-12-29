@@ -21,15 +21,21 @@ UF_POR_CODIGO = {
     "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF",
 }
 
+# Nestes estados a malária é notificada no Sivep-Malária, e não no Sinan. O pouco que
+# aparece no Sinan não descreve a doença ali, então o painel mostra "sem dado".
+AMAZONIA_SIVEP = {"AC", "AM", "AP", "MA", "MT", "PA", "RO", "RR", "TO"}
+
+# mes_final_2025: último mês completo do arquivo de 2025. Só entram as fichas até esse
+# mês, e 2024 ganha a contagem do mesmo período para a comparação.
 DOENCAS = [
     {"id": "tuberculose", "nome": "Tuberculose", "arquivo": "TUBE", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "SITUA_ENCE", "valor_obito": "3"},
-    {"id": "hanseniase", "nome": "Hanseníase", "arquivo": "HANS", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "TPALTA_N", "valor_obito": "6"},
-    {"id": "malaria", "nome": "Malária", "arquivo": "MALA", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1"},
+    {"id": "hanseniase", "nome": "Hanseníase", "arquivo": "HANS", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "TPALTA_N", "valor_obito": "6", "obito_qualquer_causa": True},
+    {"id": "malaria", "nome": "Malária", "arquivo": "MALA", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "sem_amazonia": True},
     {"id": "meningite", "nome": "Meningite", "arquivo": "MENI", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
     {"id": "coqueluche", "nome": "Coqueluche", "arquivo": "COQU", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
-    {"id": "sifilis_adquirida", "nome": "Sífilis adquirida", "arquivo": "SIFA", "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
-    {"id": "sifilis_congenita", "nome": "Sífilis congênita", "arquivo": "SIFC", "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
-    {"id": "sifilis_gestacional", "nome": "Sífilis em gestantes", "arquivo": "SIFG", "status_2024": "preliminar", "status_2025": "preliminar"},
+    {"id": "sifilis_adquirida", "nome": "Sífilis adquirida", "arquivo": "SIFA", "mes_final_2025": 6, "status_2024": "preliminar", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
+    {"id": "sifilis_congenita", "nome": "Sífilis congênita", "arquivo": "SIFC", "mes_final_2025": 6, "status_2024": "preliminar", "status_2025": "preliminar", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
+    {"id": "sifilis_gestacional", "nome": "Sífilis em gestantes", "arquivo": "SIFG", "mes_final_2025": 6, "status_2024": "preliminar", "status_2025": "preliminar"},
     {"id": "leptospirose", "nome": "Leptospirose", "arquivo": "LEPT", "status_2024": "final", "status_2025": "preliminar", "campo_confirmacao": "CLASSI_FIN", "valor_confirmacao": "1", "campo_obito": "EVOLUCAO", "valor_obito": "2"},
 ]
 MESES = (
@@ -51,16 +57,25 @@ def texto(valor: object) -> str:
     return str(valor).strip()
 
 
-def inicializar(lugar: dict) -> None:
+def sem_dado(doenca: dict, uf: str | None) -> bool:
+    return bool(doenca.get("sem_amazonia")) and uf in AMAZONIA_SIVEP
+
+
+def vazio(doenca: dict) -> dict:
+    return {
+        "notificacoes_2024": 0,
+        "notificacoes_2025": 0,
+        "confirmados_2024": 0 if doenca.get("campo_confirmacao") else None,
+        "confirmados_2025": 0 if doenca.get("campo_confirmacao") else None,
+        "obitos_2024": 0 if doenca.get("campo_obito") else None,
+        "obitos_2025": 0 if doenca.get("campo_obito") else None,
+        **({"notificacoes_2024_periodo": 0} if doenca.get("mes_final_2025") else {}),
+    }
+
+
+def inicializar(lugar: dict, uf: str | None) -> None:
     lugar["sinan"] = {
-        doenca["id"]: {
-            "notificacoes_2024": 0,
-            "notificacoes_2025": 0,
-            "confirmados_2024": 0 if doenca.get("campo_confirmacao") else None,
-            "confirmados_2025": 0 if doenca.get("campo_confirmacao") else None,
-            "obitos_2024": 0 if doenca.get("campo_obito") else None,
-            "obitos_2025": 0 if doenca.get("campo_obito") else None,
-        }
+        doenca["id"]: {campo: None for campo in vazio(doenca)} if sem_dado(doenca, uf) else vazio(doenca)
         for doenca in DOENCAS
     }
 
@@ -68,6 +83,9 @@ def inicializar(lugar: dict) -> None:
 def somar(lugar: dict, doenca: dict, ano: int, registro: dict) -> None:
     indicadores = lugar["sinan"][doenca["id"]]
     indicadores[f"notificacoes_{ano}"] += 1
+    mes_final = doenca.get("mes_final_2025")
+    if ano == 2024 and mes_final and texto(registro.get("DT_NOTIFIC"))[:6] <= f"2024{mes_final:02d}":
+        indicadores["notificacoes_2024_periodo"] += 1
     campo_confirmacao = doenca.get("campo_confirmacao")
     if campo_confirmacao and texto(registro.get(campo_confirmacao)) == doenca["valor_confirmacao"]:
         indicadores[f"confirmados_{ano}"] += 1
@@ -88,6 +106,14 @@ def agregar_arquivo(caminho: Path, doenca: dict, ano: int, brasil: dict, estados
         for registro in DBF(str(dbf), encoding="latin-1", raw=True):
             if texto(registro.get("NDUPLIC_N")) == "2":
                 continue
+            mes_final = doenca.get("mes_final_2025")
+            if ano == 2025 and mes_final and texto(registro.get("DT_NOTIFIC"))[:6] > f"2025{mes_final:02d}":
+                continue
+            codigo = texto(registro.get("ID_MN_RESI"))
+            codigo_uf = texto(registro.get("SG_UF"))
+            uf = UF_POR_CODIGO.get(codigo[:2]) or UF_POR_CODIGO.get(codigo_uf[:2])
+            if sem_dado(doenca, uf):
+                continue
             totais["notificacoes"] += 1
             campo_confirmacao = doenca.get("campo_confirmacao")
             if campo_confirmacao and texto(registro.get(campo_confirmacao)) == doenca["valor_confirmacao"]:
@@ -96,9 +122,6 @@ def agregar_arquivo(caminho: Path, doenca: dict, ano: int, brasil: dict, estados
             if campo_obito and texto(registro.get(campo_obito)) == doenca["valor_obito"]:
                 totais["obitos"] += 1
 
-            codigo = texto(registro.get("ID_MN_RESI"))
-            codigo_uf = texto(registro.get("SG_UF"))
-            uf = UF_POR_CODIGO.get(codigo[:2]) or UF_POR_CODIGO.get(codigo_uf[:2])
             municipio = por_seis.get(codigo[:6])
             somar(brasil, doenca, ano, registro)
             if uf:
@@ -118,9 +141,11 @@ def main() -> None:
     dados = json.loads(SAIDA.read_text(encoding="utf-8"))
     municipios_ibge = json.loads((RAIZ / "src" / "data" / "municipios.json").read_text(encoding="utf-8"))
     por_seis = {item["id"][:6]: item["id"] for item in municipios_ibge}
-    lugares = [dados["brasil"], *dados["estados"].values(), *dados["municipios"].values()]
-    for lugar in lugares:
-        inicializar(lugar)
+    inicializar(dados["brasil"], None)
+    for sigla, lugar in dados["estados"].items():
+        inicializar(lugar, sigla)
+    for codigo, lugar in dados["municipios"].items():
+        inicializar(lugar, UF_POR_CODIGO[codigo[:2]])
 
     resultados = {}
     for doenca in DOENCAS:

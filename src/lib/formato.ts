@@ -73,8 +73,14 @@ export function textoCoberturaAps(competencia: string): string {
   return `Cobertura potencial em ${competencia}: quantas pessoas as equipes cadastradas podem atender, em relação à população. Não é a porcentagem de quem foi atendido. Pode passar de 100%.`;
 }
 
+const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/** "janeiro a junho", para o ano que o arquivo ainda não cobre inteiro. */
+export function periodoAte(mes: number): string {
+  return `janeiro a ${meses[mes - 1]}`;
+}
+
 export function competenciaLeitos(codigo: string): string {
-  const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   if (!/^\d{6}$/.test(codigo)) return codigo;
   const mes = Number(codigo.slice(4, 6));
   return `${meses[mes - 1]} de ${codigo.slice(0, 4)}`;

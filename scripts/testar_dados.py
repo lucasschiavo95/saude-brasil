@@ -153,6 +153,10 @@ hiv_aids_esperados = {
     "hiv_2024": 19928,
     "aids_2023": 18212,
     "aids_2024": 7161,
+    "hiv_2023_periodo": 20691,
+    "hiv_2024_periodo": 19928,
+    "aids_2023_periodo": 7584,
+    "aids_2024_periodo": 7161,
 }
 for campo, esperado in hiv_aids_esperados.items():
     total_brasil = doencas["brasil"]["sinan_hiv_aids"][campo]
@@ -199,18 +203,25 @@ conferir(
 sinan_esperados = {
     "tuberculose": {"notificacoes_2024": 113118, "notificacoes_2025": 114657, "obitos_2024": 5128, "obitos_2025": 4891},
     "hanseniase": {"notificacoes_2024": 29619, "notificacoes_2025": 31311, "obitos_2024": 460, "obitos_2025": 424},
-    "malaria": {"notificacoes_2024": 2263, "notificacoes_2025": 2082, "confirmados_2024": 573, "confirmados_2025": 491},
+    "malaria": {"notificacoes_2024": 2114, "notificacoes_2025": 1970, "confirmados_2024": 512, "confirmados_2025": 439},
     "meningite": {"notificacoes_2024": 25471, "notificacoes_2025": 26964, "confirmados_2024": 14132, "confirmados_2025": 13727, "obitos_2024": 1769, "obitos_2025": 1681},
     "coqueluche": {"notificacoes_2024": 25970, "notificacoes_2025": 14997, "confirmados_2024": 7217, "confirmados_2025": 3235, "obitos_2024": 27, "obitos_2025": 15},
-    "sifilis_adquirida": {"notificacoes_2024": 259565, "notificacoes_2025": 133759, "confirmados_2024": 222328, "confirmados_2025": 116895, "obitos_2024": 158, "obitos_2025": 83},
-    "sifilis_congenita": {"notificacoes_2024": 24631, "notificacoes_2025": 12630, "obitos_2024": 310, "obitos_2025": 160},
-    "sifilis_gestacional": {"notificacoes_2024": 89934, "notificacoes_2025": 48929},
+    "sifilis_adquirida": {"notificacoes_2024": 259565, "notificacoes_2024_periodo": 126179, "notificacoes_2025": 129403, "confirmados_2024": 222328, "confirmados_2025": 113058, "obitos_2024": 158, "obitos_2025": 78},
+    "sifilis_congenita": {"notificacoes_2024": 24631, "notificacoes_2024_periodo": 12650, "notificacoes_2025": 12302, "obitos_2024": 310, "obitos_2025": 156},
+    "sifilis_gestacional": {"notificacoes_2024": 89934, "notificacoes_2024_periodo": 42918, "notificacoes_2025": 47262},
     "leptospirose": {"notificacoes_2024": 27505, "notificacoes_2025": 18279, "confirmados_2024": 4185, "confirmados_2025": 3067, "obitos_2024": 367, "obitos_2025": 289},
 }
 config_sinan = {item["id"]: item for item in doencas["sinan_doencas"]}
 conferir(set(config_sinan) == set(sinan_esperados), "a lista de indicadores SINAN não corresponde às doenças testadas")
 conferir(config_sinan["hanseniase"]["campo_obito"] == "TPALTA_N", "campo de óbito da hanseníase incorreto")
 conferir(config_sinan["hanseniase"]["valor_obito"] == "6", "óbito da hanseníase precisa usar o código 6 do SINAN")
+conferir(config_sinan["hanseniase"].get("obito_qualquer_causa") is True, "óbito da hanseníase precisa avisar que é por qualquer causa")
+for doenca in ("sifilis_adquirida", "sifilis_congenita", "sifilis_gestacional"):
+    conferir(config_sinan[doenca].get("mes_final_2025") == 6, f"{doenca}: 2025 precisa parar em junho")
+for sigla, lugar in doencas["estados"].items():
+    amazonia = sigla in {"AC", "AM", "AP", "MA", "MT", "PA", "RO", "RR", "TO"}
+    malaria = lugar["sinan"]["malaria"]["notificacoes_2025"]
+    conferir((malaria is None) == amazonia, f"malária de {sigla}: o Sinan só vale fora da região amazônica")
 for doenca, indicadores in sinan_esperados.items():
     total_nacional = doencas["brasil"]["sinan"][doenca]
     for campo, esperado in indicadores.items():

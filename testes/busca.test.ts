@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buscarMunicipios } from "../src/lib/busca";
+import { buscarMunicipios, expandirIndice } from "../src/lib/busca";
 import { fraseVariacao, margemDaTaxa, pesoInformado, quantidade } from "../src/lib/formato";
 
 const itens = [
@@ -51,4 +51,15 @@ test("margem da taxa e peso informado", () => {
   );
   assert.equal(margemDaTaxa(1, 0), null);
   assert.equal(pesoInformado(230, 230), "Peso informado em 100,0% dos nascimentos: 230 de 230.");
+});
+
+test("índice enxuto vira a lista da busca, com o nome do estado e o endereço", () => {
+  const lista = expandirIndice({
+    estados: [["SP", "São Paulo", 46081801]],
+    municipios: [["3509502", "Campinas", "SP", 1200000]],
+  });
+  assert.equal(lista[0]?.href, "/uf/sp");
+  const [campinas] = buscarMunicipios(lista, "campinas sp");
+  assert.equal(campinas?.uf_nome, "São Paulo");
+  assert.equal(campinas?.href, "/municipio/3509502");
 });

@@ -11,6 +11,7 @@ function campo(valor: string | number | null): string {
 }
 
 export function GET() {
+  const mesHiv = doencas.sinan_hiv_aids_metadados.mes_final_2024;
   const cabecalho = [
     "id",
     "nome",
@@ -45,18 +46,25 @@ export function GET() {
     "zika_provaveis_2025",
     "zika_confirmados_2025",
     "zika_obitos_2025",
-    ...doencas.sinan_doencas.flatMap((doenca) => [
-      `${doenca.id}_notificacoes_2024`,
-      `${doenca.id}_notificacoes_2025`,
-      `${doenca.id}_confirmados_2024`,
-      `${doenca.id}_confirmados_2025`,
-      `${doenca.id}_obitos_2024`,
-      `${doenca.id}_obitos_2025`,
-    ]),
+    ...doencas.sinan_doencas.flatMap((doenca) => {
+      const ano2025 = doenca.mes_final_2025 ? `2025_mes_1_a_${doenca.mes_final_2025}` : "2025";
+      const obitos = doenca.obito_qualquer_causa ? "obitos_qualquer_causa" : "obitos";
+      return [
+        `${doenca.id}_notificacoes_2024`,
+        ...(doenca.mes_final_2025 ? [`${doenca.id}_notificacoes_2024_mes_1_a_${doenca.mes_final_2025}`] : []),
+        `${doenca.id}_notificacoes_${ano2025}`,
+        `${doenca.id}_confirmados_2024`,
+        `${doenca.id}_confirmados_${ano2025}`,
+        `${doenca.id}_${obitos}_2024`,
+        `${doenca.id}_${obitos}_${ano2025}`,
+      ];
+    }),
     "hiv_casos_diagnosticados_2023",
-    "hiv_casos_diagnosticados_2024",
+    `hiv_casos_diagnosticados_2023_mes_1_a_${mesHiv}`,
+    `hiv_casos_diagnosticados_2024_mes_1_a_${mesHiv}`,
     "aids_casos_diagnosticados_sinan_2023",
-    "aids_casos_diagnosticados_sinan_2024",
+    `aids_casos_diagnosticados_sinan_2023_mes_1_a_${mesHiv}`,
+    `aids_casos_diagnosticados_sinan_2024_mes_1_a_${mesHiv}`,
     "leitos_sus",
     "leitos_sus_por_mil_habitantes",
     "cobertura_aps",
@@ -103,6 +111,7 @@ export function GET() {
         const indicadores = arboviroses.sinan[doenca.id];
         return [
           indicadores.notificacoes_2024,
+          ...(doenca.mes_final_2025 ? [indicadores.notificacoes_2024_periodo ?? null] : []),
           indicadores.notificacoes_2025,
           indicadores.confirmados_2024,
           indicadores.confirmados_2025,
@@ -111,9 +120,11 @@ export function GET() {
         ];
       }),
       arboviroses.sinan_hiv_aids.hiv_2023,
-      arboviroses.sinan_hiv_aids.hiv_2024,
+      arboviroses.sinan_hiv_aids.hiv_2023_periodo,
+      arboviroses.sinan_hiv_aids.hiv_2024_periodo,
       arboviroses.sinan_hiv_aids.aids_2023,
-      arboviroses.sinan_hiv_aids.aids_2024,
+      arboviroses.sinan_hiv_aids.aids_2023_periodo,
+      arboviroses.sinan_hiv_aids.aids_2024_periodo,
       municipio.leitos_sus,
       municipio.leitos_sus_por_mil,
       municipio.aps_cobertura,

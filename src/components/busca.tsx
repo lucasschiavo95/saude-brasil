@@ -3,15 +3,30 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { caminhoInterno } from "@/components/link";
 import { Input } from "@/components/ui/input";
-import { buscarMunicipios, type ItemBusca } from "@/lib/busca";
+import { buscarMunicipios, expandirIndice, type IndiceCompacto, type ItemBusca } from "@/lib/busca";
 import { inteiro } from "@/lib/formato";
 
+let indice: Promise<ItemBusca[]> | null = null;
+
+function carregarIndice(): Promise<ItemBusca[]> {
+  indice ??= fetch(caminhoInterno("/dados/busca.json"))
+    .then((resposta) => {
+      if (!resposta.ok) throw new Error(`busca.json: ${resposta.status}`);
+      return resposta.json() as Promise<IndiceCompacto>;
+    })
+    .then(expandirIndice)
+    .catch((erro) => {
+      // Sem guardar a falha: a próxima tentativa baixa de novo.
+      indice = null;
+      throw erro;
+    });
+  return indice;
+}
+
 export function Busca({
-  itens,
   id,
   placeholder = "Buscar município ou estado",
 }: {
-  itens: ItemBusca[];
   id?: string;
   placeholder?: string;
 }) {
@@ -20,10 +35,18 @@ export function Busca({
   const [termo, setTermo] = useState("");
   const [aberto, setAberto] = useState(false);
   const [ativo, setAtivo] = useState(0);
+  const [itens, setItens] = useState<ItemBusca[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
 
-  const resultados = useMemo(() => buscarMunicipios(itens, termo), [itens, termo]);
+  const resultados = useMemo(() => (itens ? buscarMunicipios(itens, termo) : []), [itens, termo]);
   const mostrar = aberto && termo.trim().length >= 2;
+
+  function carregar() {
+    if (itens) return;
+    setFalhou(false);
+    carregarIndice().then(setItens, () => setFalhou(true));
+  }
 
   function abrir(item: ItemBusca) {
     setTermo("");
@@ -52,10 +75,14 @@ export function Busca({
         className="h-12 bg-card text-base"
         onChange={(evento) => {
           setTermo(evento.target.value);
+          carregar();
           setAberto(true);
           setAtivo(0);
         }}
-        onFocus={() => setAberto(true)}
+        onFocus={() => {
+          setAberto(true);
+          carregar();
+        }}
         onBlur={() => {
           window.setTimeout(() => setAberto(false), 120);
         }}
@@ -82,7 +109,13 @@ export function Busca({
           className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10"
         >
           {resultados.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-muted-foreground">Nenhum município com esse nome.</li>
+            <li className="px-4 py-3 text-sm text-muted-foreground">
+              {falhou
+                ? "Não foi possível carregar a lista. Tente de novo."
+                : itens
+                  ? "Nenhum município com esse nome."
+                  : "Carregando a lista de municípios."}
+            </li>
           ) : (
             resultados.map((item, indice) => (
               <li key={item.id} id={`${listaId}-${item.id}`} role="option" aria-selected={indice === ativo}>

@@ -10,6 +10,36 @@ export type ItemBusca = {
   tipo?: "municipio" | "estado";
 };
 
+/** Lista enxuta que o navegador baixa só quando alguém usa a busca. */
+export type IndiceCompacto = {
+  estados: [sigla: string, nome: string, populacao: number | null][];
+  municipios: [id: string, nome: string, uf: string, populacao: number | null][];
+};
+
+export function expandirIndice(indice: IndiceCompacto): ItemBusca[] {
+  const nomes = new Map(indice.estados.map(([sigla, nome]) => [sigla, nome]));
+  return [
+    ...indice.estados.map(([sigla, nome, populacao]) => ({
+      id: `uf-${sigla}`,
+      nome,
+      uf: sigla,
+      uf_nome: "Estado",
+      populacao,
+      href: `/uf/${sigla.toLowerCase()}`,
+      tipo: "estado" as const,
+    })),
+    ...indice.municipios.map(([id, nome, uf, populacao]) => ({
+      id,
+      nome,
+      uf,
+      uf_nome: nomes.get(uf) ?? uf,
+      populacao,
+      href: `/municipio/${id}`,
+      tipo: "municipio" as const,
+    })),
+  ];
+}
+
 function pontos(nome: string, busca: string): number {
   if (nome === busca) return 0;
   if (nome.startsWith(busca)) return 1;

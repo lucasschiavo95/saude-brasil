@@ -8,7 +8,7 @@ import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { indiceBusca, municipios, painel } from "@/lib/dados";
+import { municipios, painel } from "@/lib/dados";
 import { doencas } from "@/lib/doencas";
 import { internacoes } from "@/lib/internacoes";
 import { atualizacaoVital2025 } from "@/lib/fontes";
@@ -66,7 +66,7 @@ export default function Home() {
             </Link>
           </p>
         </div>
-        <Busca itens={indiceBusca} />
+        <Busca />
       </section>
 
       <nav aria-label="Nesta página" className="flex flex-wrap gap-2 text-sm">

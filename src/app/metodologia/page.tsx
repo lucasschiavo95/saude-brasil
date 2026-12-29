@@ -7,6 +7,7 @@ import {
   atualizacaoVital2025,
   atualizacaoZika,
   repositorio,
+  situacaoMalaria,
 } from "@/lib/fontes";
 import { competenciaLeitos, decimal } from "@/lib/formato";
 
@@ -174,9 +175,23 @@ export default function MetodologiaPage() {
           e não deve ser comparada diretamente entre doenças.
         </p>
         <p>
+          Os arquivos de sífilis de 2025 só estão completos até junho. Por isso, a tabela conta 2025 de janeiro a junho,
+          mostra o mesmo período de 2024 ao lado e não calcula a taxa.
+        </p>
+        <p>
+          A malária no Sinan cobre só os estados de fora da região amazônica. No Acre, Amazonas, Amapá, Maranhão, Mato
+          Grosso, Pará, Rondônia, Roraima e Tocantins, ela é notificada no Sivep-Malária, que não tem arquivo aberto
+          usado aqui. Nesses estados o painel não mostra número, e o total do Brasil deixa de fora quem mora neles. O{" "}
+          <a href={situacaoMalaria} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
+            Ministério da Saúde
+          </a>{" "}
+          registrou 138.617 casos autóctones no país em 2024.
+        </p>
+        <p>
           Os óbitos contam os desfechos específicos registrados na ficha quando há esse campo: tuberculose, hanseníase,
           meningite, coqueluche, sífilis adquirida e congênita e leptospirose. Malária e sífilis em gestantes não têm
-          contagem de óbitos nesta tabela. Em municípios pequenos, poucos registros alteram bastante a taxa.
+          contagem de óbitos nesta tabela. Na hanseníase, o campo registra a saída por óbito durante o tratamento, por
+          qualquer causa; não é a contagem de mortes pela doença. Em municípios pequenos, poucos registros alteram bastante a taxa.
         </p>
         <Fonte itens={["sinan", "populacao"]} />
       </section>
@@ -186,7 +201,8 @@ export default function MetodologiaPage() {
         <p>
           Os casos de HIV são agregados pelas fichas de adultos e crianças, pelo ano de diagnóstico (DT_DIAG) e município
           de residência. Para captar diagnósticos de 2023 notificados no ano seguinte, a conta inclui fichas de 2023 e 2024;
-          para 2024, usa as fichas disponíveis até 2024. Aids é apurada em AIDA/AIDC somente quando a origem do registro é
+          para 2024, usa o arquivo de 2024, que só vai até junho. Para comparar os dois anos, a tabela conta também só os
+          casos diagnosticados e notificados de janeiro a junho de cada um. Aids é apurada em AIDA/AIDC somente quando a origem do registro é
           SINAN (ORIGEM = 1), sem somar registros integrados do SIM e do Siscel/Siclom. Os indicadores de HIV e aids ficam
           separados porque não são categorias somáveis. Os dois anos são preliminares e podem receber revisões.
         </p>

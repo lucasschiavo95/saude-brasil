@@ -14,7 +14,9 @@ const links = [
   { href: "/metodologia", rotulo: "Como ler" },
 ];
 
-function atual(caminho: string, href: string): boolean {
+function atual(endereco: string, href: string): boolean {
+  // O site exportado usa barra no fim ("/doencas/"); a comparação é feita sem ela.
+  const caminho = endereco.replace(/\/+$/, "") || "/";
   if (href === "/") return caminho === "/";
   if (href === "/estados") return caminho === "/estados" || caminho.startsWith("/uf/");
   if (href === "/mapa") return caminho === "/mapa";

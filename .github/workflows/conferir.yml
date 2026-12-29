@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Uma execução por vez em cada branch, na ordem dos envios: a mais nova publica por último.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   conferir:
     runs-on: ubuntu-latest

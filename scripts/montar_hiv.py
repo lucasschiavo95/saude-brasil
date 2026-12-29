@@ -15,6 +15,9 @@ from pyreaddbc import dbc2dbf
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "src" / "data" / "doencas.json"
 ANOS = (2023, 2024)
+# Último mês completo do arquivo de 2024. "_periodo" conta, nos dois anos, só o que foi
+# diagnosticado e notificado entre janeiro e esse mês, para a comparação valer.
+MES_FINAL_2024 = 6
 UF_POR_CODIGO = {
     "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",
     "21": "MA", "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL",
@@ -44,8 +47,12 @@ def inicializar(lugar: dict) -> None:
     lugar["sinan_hiv_aids"] = {
         "hiv_2023": 0,
         "hiv_2024": 0,
+        "hiv_2023_periodo": 0,
+        "hiv_2024_periodo": 0,
         "aids_2023": 0,
         "aids_2024": 0,
+        "aids_2023_periodo": 0,
+        "aids_2024_periodo": 0,
     }
 
 
@@ -64,13 +71,17 @@ def agregar_arquivo(caminho: Path, tipo: str, ano_diagnostico: int, lugares: dic
 
             codigo = texto(registro.get("ID_MN_RESI"))
             uf = UF_POR_CODIGO.get(codigo[:2])
-            chave = f"{tipo}_{ano_diagnostico}"
-            lugares["brasil"]["sinan_hiv_aids"][chave] += 1
-            if uf:
-                lugares["estados"][uf]["sinan_hiv_aids"][chave] += 1
+            chaves = [f"{tipo}_{ano_diagnostico}"]
+            limite = f"{ano_diagnostico}{MES_FINAL_2024:02d}"
+            if texto(registro.get("DT_DIAG"))[:6] <= limite and texto(registro.get("DT_NOTIFIC"))[:6] <= limite:
+                chaves.append(f"{tipo}_{ano_diagnostico}_periodo")
             municipio = por_seis.get(codigo[:6])
-            if municipio:
-                lugares["municipios"][municipio]["sinan_hiv_aids"][chave] += 1
+            for chave in chaves:
+                lugares["brasil"]["sinan_hiv_aids"][chave] += 1
+                if uf:
+                    lugares["estados"][uf]["sinan_hiv_aids"][chave] += 1
+                if municipio:
+                    lugares["municipios"][municipio]["sinan_hiv_aids"][chave] += 1
             total += 1
     return total
 
@@ -114,6 +125,7 @@ def main() -> None:
         "extracao": args.extracao or data_em_portugues(),
         "status_2023": "preliminar",
         "status_2024": "preliminar",
+        "mes_final_2024": MES_FINAL_2024,
         "descricao": (
             "Casos por ano de diagnóstico e município de residência. HIV soma as fichas adultas e infantis; "
             "aids considera apenas ORIGEM 1 (SINAN), excluindo registros provenientes do SIM e Siscel/Siclom."

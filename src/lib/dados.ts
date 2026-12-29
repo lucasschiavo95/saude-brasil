@@ -1,5 +1,6 @@
 import municipiosJson from "@/data/municipios.json";
 import painelJson from "@/data/painel.json";
+import type { IndiceCompacto } from "@/lib/busca";
 import type { Estado, Municipio, Painel } from "@/lib/tipos";
 
 export const painel = painelJson as Painel;
@@ -17,23 +18,7 @@ export function municipiosDaUf(sigla: string): Municipio[] {
   return municipios.filter((municipio) => municipio.uf === sigla.toUpperCase());
 }
 
-export const indiceBusca = [
-  ...painel.estados.map((estado) => ({
-    id: `uf-${estado.sigla}`,
-    nome: estado.nome,
-    uf: estado.sigla,
-    uf_nome: "Estado",
-    populacao: estado.populacao,
-    href: `/uf/${estado.sigla.toLowerCase()}`,
-    tipo: "estado" as const,
-  })),
-  ...municipios.map((municipio) => ({
-    id: municipio.id,
-    nome: municipio.nome,
-    uf: municipio.uf,
-    uf_nome: municipio.uf_nome,
-    populacao: municipio.populacao,
-    href: `/municipio/${municipio.id}`,
-    tipo: "municipio" as const,
-  })),
-];
+export const indiceBusca: IndiceCompacto = {
+  estados: painel.estados.map((estado) => [estado.sigla, estado.nome, estado.populacao]),
+  municipios: municipios.map((municipio) => [municipio.id, municipio.nome, municipio.uf, municipio.populacao]),
+};
