@@ -47,7 +47,7 @@ export default function Home() {
           Como está a saúde onde você mora
         </h1>
         <div className="max-w-2xl">
-          <Busca grande placeholder="Digite sua cidade ou seu estado" />
+          <Busca grande placeholder="Sua cidade ou estado" />
           <p className="mt-2 flex flex-wrap items-center gap-x-4 text-muted-foreground">
             Experimente:
             {EXEMPLOS.map(({ nome, href }) => (

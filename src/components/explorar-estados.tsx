@@ -148,7 +148,7 @@ export function ExplorarEstados({
             <li key={estado.sigla}>
               <Link
                 href={`/uf/${estado.sigla.toLowerCase()}`}
-                className="group grid min-h-9 grid-cols-[6.5rem_1fr_4.5rem] items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[10rem_1fr_5rem]"
+                className="group grid min-h-9 grid-cols-[minmax(0,6.5rem)_1fr_4.5rem] items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[10rem_1fr_5rem]"
               >
                 <span className="leading-tight group-hover:underline">
                   {estado.nome}

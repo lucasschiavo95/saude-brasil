@@ -103,7 +103,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
 
   return (
     <div id="lista" className="flex scroll-mt-36 flex-col gap-4">
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <label className="flex flex-col gap-1 text-sm">
           Nome
           <Input

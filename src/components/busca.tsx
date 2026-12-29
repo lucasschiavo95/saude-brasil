@@ -135,7 +135,10 @@ export function Busca({
         {mostrar && buscando ? `${aviso} ${resultados.length ? quantidade(resultados.length, "opção", "opções") : ""}` : ""}
       </p>
       {mostrar && (
-        <div className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
+        // No cabeçalho, que não rola com a página, a lista precisa caber no que sobra da tela com o celular deitado.
+        <div
+          className={`absolute z-20 mt-2 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10 ${grande ? "max-h-80" : "max-h-[min(20rem,calc(100dvh-8rem))]"}`}
+        >
           {buscando ? null : (
             <div className="flex items-center justify-between gap-3 border-b pl-4 text-sm text-muted-foreground">
               <span>Pesquisas recentes</span>

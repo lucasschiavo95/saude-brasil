@@ -1,22 +1,21 @@
 // Abre o site já gerado em out/ e confere o cabeçalho em várias larguras e tamanhos de letra.
 import assert from "node:assert/strict";
-import { createReadStream, existsSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
-import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { test } from "node:test";
+import { comNavegador, servirSite } from "./apoio.mjs";
 
-const RAIZ = fileURLToPath(new URL("../../out/", import.meta.url));
-const BASE = (process.env.PAGES_BASE_PATH || "/saude-brasil").replace(/\/$/, "");
-const TIPOS = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".json": "application/json",
-  ".woff2": "font/woff2",
-};
-const LARGURAS = [360, 390, 768, 900, 1024, 1280, 1440];
+const LARGURAS = [320, 360, 390, 768, 900, 1024, 1280, 1440];
+const PAGINAS = [
+  "",
+  "estados/",
+  "mapa/",
+  "municipios/",
+  "comparar/?a=SP&b=RJ",
+  "doencas/",
+  "internacoes/",
+  "metodologia/",
+  "uf/mg/",
+  "municipio/3509502/",
+];
 // A letra maior pode vir das preferências do navegador, que também mudam o ponto em que entra o menu do computador,
 // ou só da página, que mantém esse ponto e deixa menos espaço para a busca.
 const LETRAS = [
@@ -27,38 +26,7 @@ const LETRAS = [
   { letra: 24, origem: "página" },
 ];
 
-const servidor = createServer((pedido, resposta) => {
-  const { pathname } = new URL(pedido.url, "http://localhost");
-  let arquivo = pathname.startsWith(`${BASE}/`) ? normalize(join(RAIZ, decodeURIComponent(pathname.slice(BASE.length)))) : "";
-  if (arquivo.startsWith(RAIZ) && existsSync(arquivo) && statSync(arquivo).isDirectory()) arquivo = join(arquivo, "index.html");
-  if (!arquivo.startsWith(RAIZ) || !existsSync(arquivo)) {
-    resposta.writeHead(404).end();
-    return;
-  }
-  resposta.writeHead(200, { "content-type": TIPOS[extname(arquivo)] ?? "application/octet-stream" });
-  createReadStream(arquivo).pipe(resposta);
-});
-
-let endereco = "";
-before(async () => {
-  assert.ok(existsSync(join(RAIZ, "index.html")), "gere o site antes: PAGES_BASE_PATH=/saude-brasil npm run build");
-  await new Promise((pronto) => servidor.listen(0, "127.0.0.1", pronto));
-  endereco = `http://127.0.0.1:${servidor.address().port}${BASE}/`;
-});
-after(() => {
-  servidor.close();
-  servidor.closeAllConnections();
-});
-
-/** Abre o navegador com a letra padrão escolhida, como nas preferências de quem precisa de letra maior. */
-async function comNavegador(letra, usar) {
-  const navegador = await chromium.launch({ args: [`--blink-settings=defaultFontSize=${letra}`] });
-  try {
-    await usar(navegador);
-  } finally {
-    await navegador.close();
-  }
-}
+const endereco = servirSite();
 
 /** Mede as quatro partes do cabeçalho: marca, navegação ou menu, tema e busca. */
 function medir() {
@@ -95,7 +63,7 @@ for (const { letra, origem } of LETRAS) {
     comNavegador(origem === "navegador" ? letra : 16, async (navegador) => {
       const pagina = await navegador.newPage();
       for (const caminho of ["", "estados/"]) {
-        await pagina.goto(endereco + caminho);
+        await pagina.goto(endereco(caminho));
         if (origem === "página") await pagina.addStyleTag({ content: `html { font-size: ${letra}px !important; }` });
         await pagina.evaluate(() => document.fonts.ready);
         // 48 vezes a letra é onde o menu do celular dá lugar ao do computador, com menos folga para a busca.
@@ -136,10 +104,24 @@ for (const { letra, origem } of LETRAS) {
     }));
 }
 
+test("nenhuma página rola para o lado no celular mais estreito", async () => {
+  for (const letra of [16, 24]) {
+    await comNavegador(letra, async (navegador) => {
+      const pagina = await navegador.newPage({ viewport: { width: 320, height: 640 } });
+      for (const caminho of PAGINAS) {
+        await pagina.goto(endereco(caminho));
+        await pagina.evaluate(() => document.fonts.ready);
+        const sobra = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        assert.ok(sobra <= 0, `${caminho || "início"}, letra ${letra}: rola ${sobra} px para o lado`);
+      }
+    });
+  }
+});
+
 test("menus abrem dentro da tela e fecham com Esc", () =>
   comNavegador(16, async (navegador) => {
     const pagina = await navegador.newPage();
-    await pagina.goto(`${endereco}estados/`);
+    await pagina.goto(endereco("estados/"));
     for (const largura of LARGURAS) {
       await pagina.setViewportSize({ width: largura, height: 800 });
       const resumos = pagina.locator("header summary:visible");
@@ -160,7 +142,7 @@ test("cabeçalho não cobre o item escolhido pelo teclado", () =>
   comNavegador(16, async (navegador) => {
     for (const largura of [390, 1280]) {
       const pagina = await navegador.newPage({ viewport: { width: largura, height: 760 } });
-      await pagina.goto(`${endereco}estados/#tabela`);
+      await pagina.goto(endereco("estados/#tabela"));
       await pagina.locator("#tabela tbody a").nth(20).focus();
       for (let passo = 0; passo < 35; passo++) {
         await pagina.keyboard.press("Shift+Tab");
