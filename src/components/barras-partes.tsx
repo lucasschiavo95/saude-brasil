@@ -51,7 +51,7 @@ export function BarrasPartes({
         ))}
       </ol>
       <Expandir titulo="Ver todos os grupos em números">
-        <div className="-mx-4 -my-4 overflow-x-auto">
+        <div className="-mx-4 -my-4 overflow-x-auto focus-visible:-outline-offset-2" tabIndex={0} role="region" aria-label={`Tabela: ${titulo}`}>
           <table className="w-full text-sm">
             <thead className="text-muted-foreground">
               <tr className="border-b">

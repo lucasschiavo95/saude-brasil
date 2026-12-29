@@ -211,7 +211,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+          <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block" tabIndex={0} role="region" aria-label="Tabela dos municípios">
             <table className="w-full min-w-[920px] text-sm">
               <thead className="text-left text-muted-foreground">
                 <tr className="border-b">

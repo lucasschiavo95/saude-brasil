@@ -137,7 +137,7 @@ export function Busca({
       {mostrar && (
         // No cabeçalho, que não rola com a página, a lista precisa caber no que sobra da tela com o celular deitado.
         <div
-          className={`absolute z-20 mt-2 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10 ${grande ? "max-h-80" : "max-h-[min(20rem,calc(100dvh-8rem))]"}`}
+          className={`absolute z-20 mt-2 flex w-full flex-col overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-foreground/10 ${grande ? "max-h-80" : "max-h-[min(20rem,calc(100dvh-8rem))]"}`}
         >
           {buscando ? null : (
             <div className="flex items-center justify-between gap-3 border-b pl-4 text-sm text-muted-foreground">
@@ -170,7 +170,8 @@ export function Busca({
               ) : null}
             </div>
           ) : null}
-          <ul id={listaId} role="listbox" aria-label={buscando ? "Lugares encontrados" : "Pesquisas recentes"}>
+          {/* Quem rola é a própria lista, ligada ao campo: as setas do teclado levam a todos os resultados. */}
+          <ul id={listaId} role="listbox" aria-label={buscando ? "Lugares encontrados" : "Pesquisas recentes"} className="min-h-0 overflow-y-auto">
             {resultados.map((item, indice) => (
               <li
                 key={item.id}

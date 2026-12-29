@@ -78,13 +78,13 @@ export function EscolherLugar({
         }}
       />
       {mostrar && (
-        <div className="absolute top-full z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
+        <div className="absolute top-full z-20 mt-1 flex max-h-72 w-full flex-col overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
           {lugares.length === 0 || parecidos ? (
             <p role="status" className="px-3 py-3 text-muted-foreground">
               {repetido ? "Esse lugar já está no outro campo." : lugares.length === 0 ? "Nenhum município ou estado encontrado." : "Não achamos esse nome. Você quis dizer:"}
             </p>
           ) : null}
-          <ul id={`${id}-lista`} role="listbox" aria-label={rotulo}>
+          <ul id={`${id}-lista`} role="listbox" aria-label={rotulo} className="min-h-0 overflow-y-auto">
             {lugares.map((lugar, indice) => (
               <li
                 key={lugar.id}

@@ -201,7 +201,7 @@ export function TabelasDoencas({
             );
           })}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block" tabIndex={0} role="region" aria-label="Tabela de dengue, chikungunya e zika">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
@@ -280,7 +280,7 @@ export function TabelasDoencas({
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block" tabIndex={0} role="region" aria-label="Tabela das doenças de notificação">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
@@ -359,7 +359,7 @@ export function TabelasDoencas({
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
+        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block" tabIndex={0} role="region" aria-label="Tabela de HIV e aids">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
