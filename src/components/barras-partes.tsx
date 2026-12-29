@@ -1,3 +1,4 @@
+import { Baixar } from "@/components/acoes";
 import { Expandir } from "@/components/expandir";
 import { decimal, inteiro } from "@/lib/formato";
 
@@ -5,12 +6,17 @@ export type Parte = { id: string; nome: string; cid: string; quantidade: number 
 
 /** Maiores partes de um total em barras, com a tabela completa logo abaixo. */
 export function BarrasPartes({
+  titulo,
+  rodape,
   partes,
   total,
   populacao,
   base,
   textos,
 }: {
+  /** Título e rodapé da imagem baixada. */
+  titulo: string;
+  rodape: string[];
   partes: Parte[];
   total: number;
   populacao: number | null;
@@ -70,6 +76,32 @@ export function BarrasPartes({
           </table>
         </div>
       </Expandir>
+      <div className="flex flex-wrap gap-2">
+        <Baixar
+          imagem={() => ({
+            tipo: "barras",
+            titulo,
+            subtitulo: `${textos.parte}, em %. Total: ${inteiro(total)}`,
+            barras: principais.map((parte) => ({
+              nome: parte.nome,
+              valor: parte.quantidade,
+              texto: `${decimal((parte.quantidade / total) * 100, 1)}%`,
+            })),
+            rodape: [...rodape, "Dados de 2025 ainda podem ser revistos pela fonte."],
+          })}
+          tabela={() => [
+            titulo,
+            ["grupo", "cid", "quantidade", "parte_do_total_pct", `taxa_por_${base}_habitantes`],
+            partes.map((parte) => [
+              parte.nome,
+              parte.cid,
+              parte.quantidade,
+              Math.round((parte.quantidade / total) * 1000) / 10,
+              populacao ? Math.round((parte.quantidade / populacao) * base * 10) / 10 : null,
+            ]),
+          ]}
+        />
+      </div>
     </div>
   );
 }

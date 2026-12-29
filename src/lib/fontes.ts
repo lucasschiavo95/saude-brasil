@@ -6,6 +6,8 @@ export const atualizacaoZika = "26 de dezembro de 2026";
 export const situacaoMalaria =
   "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/m/malaria/situacao-epidemiologica-da-malaria";
 
+export const site = "https://lucasschiavo95.github.io/saude-brasil";
+
 export const repositorio = "https://github.com/lucasschiavo95/saude-brasil";
 
 export const fontes = {

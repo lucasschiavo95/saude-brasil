@@ -24,6 +24,7 @@ export function TabelasInternacoes({
   grupos,
   populacao,
   titulo,
+  nome,
   subtitulo = false,
 }: {
   lugar: ResumoInternacoes;
@@ -32,6 +33,8 @@ export function TabelasInternacoes({
   grupos: { grupo: GrupoInternacao; internacoes: number }[];
   populacao: number | null;
   titulo: string;
+  /** Nome do lugar na imagem e na tabela baixadas. */
+  nome: string;
   subtitulo?: boolean;
 }) {
   const Titulo = subtitulo ? "h3" : "h2";
@@ -81,6 +84,8 @@ export function TabelasInternacoes({
       <div id="diagnosticos" className="flex scroll-mt-36 flex-col gap-3">
         <h3 className="font-heading text-xl">Principais motivos de internação em 2025</h3>
         <BarrasPartes
+          titulo={`Principais motivos de internação no SUS em 2025, ${nome}`}
+          rodape={["Conta internações, e não pessoas. Não inclui internação fora do SUS.", "Fonte: SIH/SUS, Ministério da Saúde."]}
           partes={grupos.map(({ grupo, internacoes }) => ({ ...grupo, quantidade: internacoes }))}
           total={lugar.internacoes_2025}
           populacao={populacao}

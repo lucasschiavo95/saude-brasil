@@ -11,6 +11,8 @@ from pathlib import Path
 from dbfread import DBF
 from pyreaddbc import dbc2dbf
 
+from territorio import municipio_de
+
 RAW = Path("/tmp/saude-raw/sih")
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "src" / "data" / "internacoes.json"
@@ -164,7 +166,7 @@ def contar_arquivo(caminho: str) -> dict:
 
             residencia = str(linha["MUNIC_RES"]).strip()
             sigla = UF_POR_CODIGO.get(residencia[:2])
-            municipio = por_seis.get(residencia[:6])
+            municipio = municipio_de(residencia, sigla, por_seis)
             if municipio:
                 cidades.setdefault(municipio, vazio())
                 estados.setdefault(sigla, vazio())

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { Baixar, Compartilhar } from "@/components/acoes";
 import { Link } from "@/components/link";
 import {
   estadosNaOrdem,
@@ -59,6 +60,9 @@ export function ExplorarEstados({
   // A escala é a do país inteiro, para a barra não mudar de tamanho ao filtrar a região.
   const maximo = Math.max(media ?? 0, ...estados.map((estado) => estado.valores[indicador.id]?.[ano] ?? 0)) || 1;
   const quando = indicador.anos[ano] ?? referencias[indicador.id];
+  const titulo = `${indicador.nome}${regiao ? `, ${regiao}` : ""}, ${quando}`;
+  const unidade = indicador.unidade.replace(/^./, (letra) => letra.toUpperCase());
+  const parcial = (sigla: string) => indicador.parciais?.includes(sigla) ?? false;
 
   return (
     <div className="flex flex-col gap-4">
@@ -128,10 +132,9 @@ export function ExplorarEstados({
       <div className="rounded-xl bg-card px-2 py-4 ring-1 ring-foreground/10 sm:px-4">
         <div className="px-2" aria-live="polite">
           <h3 className="font-heading text-xl">
-            {indicador.nome}
-            {regiao ? `, ${regiao}` : ""}, {quando}
+            {titulo}
           </h3>
-          <p className="text-sm text-muted-foreground">{indicador.unidade.replace(/^./, (letra) => letra.toUpperCase())}</p>
+          <p className="text-sm text-muted-foreground">{unidade}</p>
         </div>
         {media === null ? null : (
           <p className="mt-2 flex items-center gap-2 px-2 text-sm">
@@ -146,7 +149,10 @@ export function ExplorarEstados({
                 href={`/uf/${estado.sigla.toLowerCase()}`}
                 className="group grid min-h-9 grid-cols-[6.5rem_1fr_4.5rem] items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:grid-cols-[10rem_1fr_5rem]"
               >
-                <span className="leading-tight group-hover:underline">{estado.nome}</span>
+                <span className="leading-tight group-hover:underline">
+                  {estado.nome}
+                  {parcial(estado.sigla) ? "*" : ""}
+                </span>
                 <span aria-hidden className="relative flex h-9 items-center">
                   {estado.valor === null ? null : (
                     <span
@@ -178,6 +184,45 @@ export function ExplorarEstados({
             {todos ? `Mostrar só ${limite}` : `Mostrar os ${linhas.length} estados`}
           </button>
         ) : null}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Compartilhar rotulo="Compartilhar esta escolha" />
+        <Baixar
+          imagem={() => ({
+            tipo: "barras",
+            titulo,
+            subtitulo: unidade,
+            barras: visiveis.map((estado) => ({
+              nome: `${estado.nome}${parcial(estado.sigla) ? "*" : ""}`,
+              valor: estado.valor,
+              texto: formatar(estado.valor, indicador.formato),
+            })),
+            referencia:
+              media === null ? undefined : { valor: media, texto: `Brasil: ${formatar(media, indicador.formato)}` },
+            rodape: [
+              ...(visiveis.length < linhas.length
+                ? [`${visiveis.length} dos ${linhas.length} estados, ${{ maior: "do maior para o menor", menor: "do menor para o maior", nome: "em ordem alfabética" }[ordem]}.`]
+                : []),
+              ...(indicador.nota ? [indicador.nota] : []),
+              ...(quando === 2025 ? ["Dados de 2025 ainda podem ser revistos pela fonte."] : []),
+              `Fonte: ${indicador.fonte}.`,
+            ],
+          })}
+          tabela={() => [
+            titulo,
+            ["estado", "sigla", "regiao", "indicador", "unidade", "periodo", "valor", "numero_parcial"],
+            linhas.map((estado) => [
+              estado.nome,
+              estado.sigla,
+              estado.regiao,
+              indicador.nome,
+              indicador.unidade,
+              quando,
+              estado.valor,
+              parcial(estado.sigla) ? "sim" : "não",
+            ]),
+          ]}
+        />
       </div>
       <p className="text-sm text-muted-foreground">
         {indicador.nota ? `${indicador.nota} ` : ""}

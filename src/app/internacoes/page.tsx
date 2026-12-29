@@ -5,6 +5,9 @@ import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaOrdenavel } from "@/components/tabela-ordenavel";
 import { painel } from "@/lib/dados";
 import { internacoes, internacoesDoEstado } from "@/lib/internacoes";
+import { metadados } from "@/lib/metadados";
+
+export const metadata = metadados("Internações do SUS", "Quantas internações o SUS fez, por quais motivos e com qual taxa em cada estado.");
 
 export default function InternacoesPage() {
   return (
@@ -27,7 +30,7 @@ export default function InternacoesPage() {
         </p>
       </div>
 
-      <QuadroInternacoes lugar={internacoes.brasil} populacao={painel.brasil.populacao} titulo="Brasil" />
+      <QuadroInternacoes lugar={internacoes.brasil} populacao={painel.brasil.populacao} titulo="Brasil" nome="Brasil" />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-2xl">Estados pela taxa de internação em 2025</h2>

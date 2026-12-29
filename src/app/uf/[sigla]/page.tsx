@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
+import { Compartilhar } from "@/components/acoes";
 import { MapaMunicipios } from "@/components/mapa-municipios";
 import { NestaPagina } from "@/components/nesta-pagina";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
@@ -16,12 +17,18 @@ import { doencasDoEstado } from "@/lib/doencas";
 import { internacoesDoEstado } from "@/lib/internacoes";
 import { caminhosDoEstado } from "@/lib/malha-municipios";
 import { decimal, inteiro, quantidade, reais } from "@/lib/formato";
+import { metadadosDoLugar } from "@/lib/metadados";
 
 export function generateStaticParams() {
   return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
 }
 
 export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ sigla: string }> }) {
+  const estado = estadoPorSigla((await params).sigla);
+  return estado ? metadadosDoLugar(estado.nome) : {};
+}
 
 export default function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
   return (
@@ -69,6 +76,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
           >
             Comparar com outro lugar
           </Link>
+          <Compartilhar />
           <SeloPreliminar />
         </div>
       </div>
@@ -210,7 +218,11 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Serie pontos={estado.ripsa_infantil} rotulo="Menores de 1 ano por mil nascidos vivos" />
+            <Serie
+              pontos={estado.ripsa_infantil}
+              titulo={`Mortalidade infantil estimada, ${estado.nome}`}
+              rotulo="Óbitos de menores de 1 ano por mil nascidos vivos"
+            />
             <div className="mt-3">
               <Fonte itens={["ripsa"]} />
             </div>
@@ -220,13 +232,13 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
 
       {doencas && (
         <div id="doencas" className="scroll-mt-36">
-          <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Doenças e causas de morte em ${estado.nome}, 2025`} />
+          <QuadroDoencas lugar={doencas} nome={estado.nome} uf={estado.sigla} populacao={estado.populacao} titulo={`Doenças e causas de morte em ${estado.nome}, 2025`} />
         </div>
       )}
 
       {internacoes && (
         <div id="internacoes" className="scroll-mt-36">
-          <QuadroInternacoes lugar={internacoes} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
+          <QuadroInternacoes lugar={internacoes} nome={estado.nome} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
         </div>
       )}
     </div>

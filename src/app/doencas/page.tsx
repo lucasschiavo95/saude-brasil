@@ -5,7 +5,11 @@ import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaOrdenavel } from "@/components/tabela-ordenavel";
 import { painel } from "@/lib/dados";
 import { doencas, doencasDoEstado } from "@/lib/doencas";
+import { UF_COM_ESUS } from "@/lib/avisos";
 import { porCemMil } from "@/lib/formato";
+import { metadados } from "@/lib/metadados";
+
+export const metadata = metadados("Doenças e causas de morte", "Dengue, chikungunya, zika, tuberculose, sífilis, HIV e outras doenças notificadas, e as principais causas de morte no Brasil e nos estados.");
 
 export default function DoencasPage() {
   return (
@@ -30,12 +34,13 @@ export default function DoencasPage() {
         </p>
       </div>
 
-      <QuadroDoencas lugar={doencas.brasil} populacao={painel.brasil.populacao} titulo="Brasil, 2025" aberto />
+      <QuadroDoencas lugar={doencas.brasil} nome="Brasil" populacao={painel.brasil.populacao} titulo="Brasil, 2025" aberto />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-2xl">Estados: arboviroses em 2025</h2>
         <p className="text-sm text-muted-foreground">
-          Casos prováveis em 2025. Toque no título de uma coluna para ordenar. A tabela descreve os registros do ano e não
+          Casos prováveis em 2025. Toque no título de uma coluna para ordenar. * O número do Espírito Santo é parcial, porque
+          o estado também registra casos no e-SUS. A tabela descreve os registros do ano e não
           prova, sozinha, falha do serviço.
         </p>
         <TabelaOrdenavel
@@ -54,7 +59,7 @@ export default function DoencasPage() {
             const lugar = doencasDoEstado(estado.sigla);
             return {
               chave: estado.sigla,
-              nome: estado.nome,
+              nome: `${estado.nome}${estado.sigla === UF_COM_ESUS ? "*" : ""}`,
               href: `/uf/${estado.sigla.toLowerCase()}`,
               valores: [
                 lugar?.dengue_provaveis_2025,

@@ -128,7 +128,11 @@ export default function Home() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Serie pontos={brasil.ripsa_infantil} rotulo="Brasil, óbitos de menores de 1 ano por mil nascidos vivos" />
+            <Serie
+              pontos={brasil.ripsa_infantil}
+              titulo="Mortalidade infantil estimada no Brasil"
+              rotulo="Óbitos de menores de 1 ano por mil nascidos vivos"
+            />
             <div className="mt-3">
               <Fonte itens={["ripsa"]} />
             </div>

@@ -12,6 +12,8 @@ from pathlib import Path
 from dbfread import DBF
 from pyreaddbc import dbc2dbf
 
+from territorio import municipio_de
+
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "src" / "data" / "doencas.json"
 UF_POR_CODIGO = {
@@ -122,7 +124,7 @@ def agregar_arquivo(caminho: Path, doenca: dict, ano: int, brasil: dict, estados
             if campo_obito and texto(registro.get(campo_obito)) == doenca["valor_obito"]:
                 totais["obitos"] += 1
 
-            municipio = por_seis.get(codigo[:6])
+            municipio = municipio_de(codigo, uf, por_seis)
             somar(brasil, doenca, ano, registro)
             if uf:
                 somar(estados[uf], doenca, ano, registro)

@@ -8,6 +8,8 @@ import json
 import zipfile
 from pathlib import Path
 
+from territorio import municipio_de
+
 RAW = Path("/tmp/saude-raw")
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "src" / "data" / "doencas.json"
@@ -147,7 +149,7 @@ def main() -> None:
             uf = UF_POR_CODIGO.get(codigo[:2])
             if uf:
                 somar_causa(estados[uf], ano, grupo)
-            municipio = por_seis.get(codigo[:6])
+            municipio = municipio_de(codigo, uf, por_seis)
             if municipio:
                 somar_causa(cidades[municipio], ano, grupo)
 
@@ -179,7 +181,7 @@ def main() -> None:
             uf = UF_POR_CODIGO.get(codigo[:2]) or UF_POR_CODIGO.get(campo(indice, linha, "SG_UF"))
             if uf:
                 somar(estados[uf])
-            municipio = por_seis.get(codigo[:6])
+            municipio = municipio_de(codigo, uf, por_seis)
             if municipio:
                 somar(cidades[municipio])
 

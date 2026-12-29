@@ -13,6 +13,7 @@ export function QuadroInternacoes({
   lugar: LugarInternacoes;
   populacao: number | null;
   titulo: string;
+  nome: string;
   subtitulo?: boolean;
 }) {
   return (

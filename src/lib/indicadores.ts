@@ -1,3 +1,4 @@
+import { UF_COM_ESUS } from "@/lib/avisos";
 import { decimal, inteiro, reais } from "@/lib/formato";
 
 // Sem importar as bases: este arquivo vai para o navegador.
@@ -23,6 +24,10 @@ export type IndicadorEstado = {
   /** Anos disponíveis, do mais novo ao mais antigo. */
   anos: number[];
   nota?: string;
+  /** Fonte citada na imagem baixada. */
+  fonte: string;
+  /** Estados com número parcial, marcados com asterisco. */
+  parciais?: string[];
 };
 
 export type EstadoExplorar = {
@@ -34,28 +39,28 @@ export type EstadoExplorar = {
 };
 
 const NOTA_ARBOVIROSE =
-  "A taxa usa a população de 2025. O Espírito Santo também registra casos no e-SUS, que ficam fora desta conta.";
+  "A taxa usa a população de 2025. * O número do Espírito Santo é parcial: o estado também registra casos no e-SUS, que ficam fora desta conta.";
 
 export const INDICADORES: IndicadorEstado[] = [
-  { id: "infantil", nome: "Mortalidade infantil", unidade: "óbitos de menores de 1 ano por mil nascidos vivos", formato: "decimal1", anos: [2025, 2024] },
-  { id: "neonatal", nome: "Mortalidade neonatal", unidade: "óbitos nos primeiros 28 dias por mil nascidos vivos", formato: "decimal1", anos: [2025] },
-  { id: "menores5", nome: "Mortalidade de menores de 5 anos", unidade: "óbitos por mil nascidos vivos", formato: "decimal1", anos: [2025] },
+  { id: "infantil", nome: "Mortalidade infantil", fonte: "SIM e Sinasc, Ministério da Saúde", unidade: "óbitos de menores de 1 ano por mil nascidos vivos", formato: "decimal1", anos: [2025, 2024] },
+  { id: "neonatal", nome: "Mortalidade neonatal", fonte: "SIM e Sinasc, Ministério da Saúde", unidade: "óbitos nos primeiros 28 dias por mil nascidos vivos", formato: "decimal1", anos: [2025] },
+  { id: "menores5", nome: "Mortalidade de menores de 5 anos", fonte: "SIM e Sinasc, Ministério da Saúde", unidade: "óbitos por mil nascidos vivos", formato: "decimal1", anos: [2025] },
   {
-    id: "leitos", nome: "Leitos do SUS", unidade: "leitos por mil habitantes", formato: "decimal2", anos: [],
+    id: "leitos", nome: "Leitos do SUS", fonte: "CNES, Ministério da Saúde, e IBGE", unidade: "leitos por mil habitantes", formato: "decimal2", anos: [],
     nota: "O leito conta no lugar do hospital, que também atende quem mora fora.",
   },
   {
-    id: "aps", nome: "Atenção primária", unidade: "de cobertura potencial", formato: "percentual", anos: [],
+    id: "aps", nome: "Atenção primária", fonte: "Relatórios Públicos da APS, Ministério da Saúde", unidade: "de cobertura potencial", formato: "percentual", anos: [],
     nota: "É quantas pessoas as equipes podem atender, e não quantas foram atendidas. Pode passar de 100%.",
   },
-  { id: "dengue", nome: "Dengue", unidade: "casos prováveis por 100 mil habitantes", formato: "decimal1", anos: [2025, 2024], nota: NOTA_ARBOVIROSE },
-  { id: "chikungunya", nome: "Chikungunya", unidade: "casos prováveis por 100 mil habitantes", formato: "decimal1", anos: [2025, 2024], nota: NOTA_ARBOVIROSE },
+  { id: "dengue", nome: "Dengue", fonte: "Sinan, Ministério da Saúde, e IBGE", parciais: [UF_COM_ESUS], unidade: "casos prováveis por 100 mil habitantes", formato: "decimal1", anos: [2025, 2024], nota: NOTA_ARBOVIROSE },
+  { id: "chikungunya", nome: "Chikungunya", fonte: "Sinan, Ministério da Saúde, e IBGE", parciais: [UF_COM_ESUS], unidade: "casos prováveis por 100 mil habitantes", formato: "decimal1", anos: [2025, 2024], nota: NOTA_ARBOVIROSE },
   {
-    id: "internacoes", nome: "Internações do SUS", unidade: "internações por 10 mil habitantes", formato: "decimal1", anos: [2025, 2024],
+    id: "internacoes", nome: "Internações do SUS", fonte: "SIH/SUS, Ministério da Saúde, e IBGE", unidade: "internações por 10 mil habitantes", formato: "decimal1", anos: [2025, 2024],
     nota: "A taxa usa a população de 2025. Internação particular, sem AIH, não entra.",
   },
   {
-    id: "gasto", nome: "Gasto do governo do estado", unidade: "por habitante", formato: "reais", anos: [2025],
+    id: "gasto", nome: "Gasto do governo do estado", fonte: "Siconfi, Tesouro Nacional, e IBGE", unidade: "por habitante", formato: "reais", anos: [2025],
     nota: "Não inclui o gasto das prefeituras nem o da União. No Distrito Federal, o governo também faz o papel de prefeitura.",
   },
 ];

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Baixar } from "@/components/acoes";
 import type { PontoRipsa } from "@/lib/tipos";
 import { decimal } from "@/lib/formato";
 
-export function Serie({ pontos, rotulo }: { pontos: PontoRipsa[]; rotulo: string }) {
+export function Serie({ pontos, rotulo, titulo }: { pontos: PontoRipsa[]; rotulo: string; titulo: string }) {
   const comTaxa = pontos.filter((ponto): ponto is PontoRipsa & { taxa: number } => ponto.taxa !== null);
   const ultimo = comTaxa.length - 1;
   const [escolhido, setEscolhido] = useState<number | null>(null);
@@ -101,6 +102,22 @@ export function Serie({ pontos, rotulo }: { pontos: PontoRipsa[]; rotulo: string
           ))}
         </ul>
       </details>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Baixar
+          imagem={() => ({
+            tipo: "linha",
+            titulo,
+            subtitulo: rotulo,
+            pontos: comTaxa.map((item) => ({ ano: item.ano, valor: item.taxa })),
+            formatar: (valor) => decimal(valor, 1),
+            rodape: [
+              "Estimativa que corrige as mortes não registradas. Não deve ser emendada com a taxa registrada.",
+              "Fonte: Ripsa, Ministério da Saúde.",
+            ],
+          })}
+          tabela={() => [titulo, ["ano", "taxa_estimada_por_mil"], pontos.map((item) => [item.ano, item.taxa])]}
+        />
+      </div>
     </div>
   );
 }

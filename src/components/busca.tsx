@@ -6,6 +6,7 @@ import { caminhoInterno } from "@/components/link";
 import { Input } from "@/components/ui/input";
 import { buscarMunicipios, expandirIndice, type IndiceCompacto, type ItemBusca } from "@/lib/busca";
 import { inteiro } from "@/lib/formato";
+import { apagarRecentes, guardarRecente, recentes } from "@/lib/recentes";
 
 let indice: Promise<ItemBusca[]> | null = null;
 
@@ -40,10 +41,14 @@ export function Busca({
   const [ativo, setAtivo] = useState(0);
   const [itens, setItens] = useState<ItemBusca[] | null>(null);
   const [falhou, setFalhou] = useState(false);
+  const [guardados, setGuardados] = useState<ItemBusca[]>([]);
   const campo = useRef<HTMLInputElement>(null);
 
-  const resultados = useMemo(() => (itens ? buscarMunicipios(itens, termo) : []), [itens, termo]);
-  const mostrar = aberto && termo.trim().length >= 2;
+  const buscando = termo.trim().length >= 2;
+  const achados = useMemo(() => (itens ? buscarMunicipios(itens, termo) : []), [itens, termo]);
+  // Antes de digitar, a lista mostra os últimos lugares abertos por aqui.
+  const resultados = buscando ? achados : termo.trim() ? [] : guardados;
+  const mostrar = aberto && (buscando || resultados.length > 0);
 
   function carregar() {
     if (itens) return;
@@ -52,6 +57,7 @@ export function Busca({
   }
 
   function abrir(item: ItemBusca) {
+    guardarRecente(item);
     setTermo("");
     setAberto(false);
     setAtivo(0);
@@ -87,6 +93,8 @@ export function Busca({
           setAtivo(0);
         }}
         onFocus={() => {
+          setGuardados(recentes());
+          setAtivo(0);
           setAberto(true);
           carregar();
         }}
@@ -110,42 +118,56 @@ export function Busca({
         }}
       />
       {mostrar && (
-        <ul
-          id={listaId}
-          role="listbox"
-          className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10"
-        >
-          {resultados.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-muted-foreground">
-              {falhou
-                ? "Não foi possível carregar a lista. Tente de novo."
-                : itens
-                  ? "Nenhum município com esse nome."
-                  : "Carregando a lista de municípios."}
-            </li>
-          ) : (
-            resultados.map((item, indice) => (
-              <li key={item.id} id={`${listaId}-${item.id}`} role="option" aria-selected={indice === ativo}>
-                <button
-                  type="button"
-                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-muted ${indice === ativo ? "bg-muted" : ""}`}
-                  onMouseDown={(evento) => evento.preventDefault()}
-                  onMouseEnter={() => setAtivo(indice)}
-                  onClick={() => abrir(item)}
-                >
-                  <span>
-                    <span className="block font-medium">{item.nome}</span>
-                    <span className="text-muted-foreground">
-                      {item.tipo === "estado" ? "Estado" : item.uf_nome}
-                      {item.populacao ? ` · ${inteiro(item.populacao)} habitantes` : ""}
-                    </span>
-                  </span>
-                  <span className="text-muted-foreground">{item.uf}</span>
-                </button>
-              </li>
-            ))
+        <div className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
+          {buscando ? null : (
+            <div className="flex items-center justify-between gap-3 border-b pl-4 text-sm text-muted-foreground">
+              <span>Pesquisas recentes</span>
+              <button
+                type="button"
+                className="min-h-11 px-4 font-medium text-primary hover:underline"
+                onMouseDown={(evento) => evento.preventDefault()}
+                onClick={() => {
+                  apagarRecentes();
+                  setGuardados([]);
+                }}
+              >
+                Apagar
+              </button>
+            </div>
           )}
-        </ul>
+          <ul id={listaId} role="listbox" aria-label={buscando ? "Lugares encontrados" : "Pesquisas recentes"}>
+            {resultados.length === 0 ? (
+              <li className="px-4 py-3 text-sm text-muted-foreground">
+                {falhou
+                  ? "Não foi possível carregar a lista. Tente de novo."
+                  : itens
+                    ? "Nenhum município com esse nome."
+                    : "Carregando a lista de municípios."}
+              </li>
+            ) : (
+              resultados.map((item, indice) => (
+                <li key={item.id} id={`${listaId}-${item.id}`} role="option" aria-selected={indice === ativo}>
+                  <button
+                    type="button"
+                    className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-muted ${indice === ativo ? "bg-muted" : ""}`}
+                    onMouseDown={(evento) => evento.preventDefault()}
+                    onMouseEnter={() => setAtivo(indice)}
+                    onClick={() => abrir(item)}
+                  >
+                    <span>
+                      <span className="block font-medium">{item.nome}</span>
+                      <span className="text-muted-foreground">
+                        {item.tipo === "estado" ? "Estado" : item.uf_nome}
+                        {item.populacao ? ` · ${inteiro(item.populacao)} habitantes` : ""}
+                      </span>
+                    </span>
+                    <span className="text-muted-foreground">{item.uf}</span>
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
       )}
     </div>
   );

@@ -12,6 +12,8 @@ from pathlib import Path
 from dbfread import DBF
 from pyreaddbc import dbc2dbf
 
+from territorio import municipio_de
+
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "src" / "data" / "doencas.json"
 ANOS = (2023, 2024)
@@ -75,7 +77,7 @@ def agregar_arquivo(caminho: Path, tipo: str, ano_diagnostico: int, lugares: dic
             limite = f"{ano_diagnostico}{MES_FINAL_2024:02d}"
             if texto(registro.get("DT_DIAG"))[:6] <= limite and texto(registro.get("DT_NOTIFIC"))[:6] <= limite:
                 chaves.append(f"{tipo}_{ano_diagnostico}_periodo")
-            municipio = por_seis.get(codigo[:6])
+            municipio = municipio_de(codigo, uf, por_seis)
             for chave in chaves:
                 lugares["brasil"]["sinan_hiv_aids"][chave] += 1
                 if uf:

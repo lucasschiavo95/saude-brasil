@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
+import { Compartilhar } from "@/components/acoes";
 import { Fonte } from "@/components/fonte";
 import { NestaPagina } from "@/components/nesta-pagina";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
@@ -15,12 +16,18 @@ import { estadoPorSigla, municipioPorId, municipios } from "@/lib/dados";
 import { doencasDoMunicipio } from "@/lib/doencas";
 import { internacoesDoMunicipio } from "@/lib/internacoes";
 import { decimal, inteiro, reais } from "@/lib/formato";
+import { metadadosDoLugar } from "@/lib/metadados";
 
 export function generateStaticParams() {
   return municipios.map((municipio) => ({ id: municipio.id }));
 }
 
 export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const municipio = municipioPorId((await params).id);
+  return municipio ? metadadosDoLugar(`${municipio.nome} (${municipio.uf})`) : {};
+}
 
 export default function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -60,6 +67,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           >
             Comparar com outro lugar
           </Link>
+          <Compartilhar />
           <SeloPreliminar />
         </div>
       </div>
@@ -131,7 +139,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
 
       {doencas && (
         <div id="doencas" className="scroll-mt-36">
-          <QuadroDoencas lugar={doencas} populacao={municipio.populacao} titulo={`Doenças e causas de morte em ${municipio.nome}, 2025`} />
+          <QuadroDoencas lugar={doencas} nome={`${municipio.nome} (${municipio.uf})`} uf={municipio.uf} populacao={municipio.populacao} titulo={`Doenças e causas de morte em ${municipio.nome}, 2025`} />
         </div>
       )}
 
@@ -140,6 +148,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           <QuadroInternacoes
             lugar={internacoes}
             populacao={municipio.populacao}
+            nome={`${municipio.nome} (${municipio.uf})`}
             titulo={`Internações do SUS em ${municipio.nome}, 2025`}
           />
         </div>

@@ -1,6 +1,8 @@
 "use client";
 
 // Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
+import type { ReactNode } from "react";
+import { Baixar } from "@/components/acoes";
 import { Link } from "@/components/link";
 import type { LinhaComparacao } from "@/lib/comparacao";
 import { quantidade } from "@/lib/formato";
@@ -30,65 +32,89 @@ function poucosNascimentos(linha: LinhaComparacao): boolean {
   return linha.chave.length === 7 && linha.nascidos_2025 < 300;
 }
 
+export function taxaComparavel(linha: LinhaComparacao): boolean {
+  return Boolean(linha.nascidos_2025) && !poucosNascimentos(linha) && linha.tmi_2025 !== null;
+}
+
+function tabelaParaBaixar(linhas: LinhaComparacao[]): [string, string[], (string | number | null)[][]] {
+  const nomes = { tmi_2025: "mortalidade_infantil_2025", tmn_2025: "mortalidade_neonatal_2025", tm5_2025: "mortalidade_menores5_2025", aps_cobertura: "cobertura_aps", gasto_municipal_por_habitante: "gasto_prefeituras_por_habitante" };
+  return [
+    `Saúde em 2025, ${linhas.map((linha) => linha.nome).join(" e ")}`,
+    ["lugar", "nascidos_2025", "obitos_infantis_2025", ...MEDIDAS.map(({ campo }) => (campo in nomes ? nomes[campo as keyof typeof nomes] : campo))],
+    linhas.map((linha) => [
+      linha.nome,
+      linha.nascidos_2025,
+      linha.obitos_infantis_2025,
+      ...MEDIDAS.map((medida) => (medida.porNascidos && !taxaComparavel(linha) ? null : linha[medida.campo])),
+    ]),
+  ];
+}
+
 /** Um indicador por linha e um lugar por coluna; cada linha de barras tem a sua própria escala. */
-export function TabelaComparacao({ linhas }: { linhas: LinhaComparacao[] }) {
+export function TabelaComparacao({ linhas, acoes }: { linhas: LinhaComparacao[]; acoes?: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-      <table className="w-full table-fixed text-sm">
-        <thead>
-          <tr className="border-b align-bottom">
-            <th scope="col" className="w-[34%] px-3 py-3 text-left font-medium text-muted-foreground sm:px-4">
-              Indicador
-            </th>
-            {linhas.map((linha) => (
-              <th key={linha.chave} scope="col" className="px-2 py-3 text-left font-medium break-words sm:px-4 sm:text-base">
-                <Link href={linha.href} className="hover:underline">
-                  {linha.nome}
-                </Link>
+    <div className="flex flex-col gap-3">
+      <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+        <table className="w-full table-fixed text-sm">
+          <thead>
+            <tr className="border-b align-bottom">
+              <th scope="col" className="w-[34%] px-3 py-3 text-left font-medium text-muted-foreground sm:px-4">
+                Indicador
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {MEDIDAS.map((medida) => {
-            const valores = linhas.map((linha) =>
-              medida.porNascidos && (poucosNascimentos(linha) || !linha.nascidos_2025) ? null : linha[medida.campo],
-            );
-            const maximo = Math.max(...valores.map((valor) => valor ?? 0)) || 1;
-            return (
-              <tr key={medida.campo} className="border-b align-top">
-                <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
-                  {medida.nome}
-                  {medida.unidade ? <span className="block text-xs text-muted-foreground">{medida.unidade}</span> : null}
+              {linhas.map((linha) => (
+                <th key={linha.chave} scope="col" className="px-2 py-3 text-left font-medium break-words sm:px-4 sm:text-base">
+                  <Link href={linha.href} className="hover:underline">
+                    {linha.nome}
+                  </Link>
                 </th>
-                {valores.map((valor, indice) => (
-                  <td key={linhas[indice].chave} className="px-2 py-3 sm:px-4">
-                    {valor === null && medida.porNascidos && poucosNascimentos(linhas[indice]) ? (
-                      <span className="text-xs text-muted-foreground">poucos nascimentos</span>
-                    ) : (
-                      <span className="font-medium tabular-nums sm:text-base">{formatar(valor, medida.formato)}</span>
-                    )}
-                    {valor === null ? null : (
-                      <span aria-hidden className="mt-1.5 block h-2 rounded-r bg-primary" style={{ width: `${(valor / maximo) * 100}%` }} />
-                    )}
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
-          <tr className="align-top">
-            <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
-              Registros em 2025
-            </th>
-            {linhas.map((linha) => (
-              <td key={linha.chave} className="px-2 py-3 text-xs text-muted-foreground sm:px-4 sm:text-sm">
-                {quantidade(linha.obitos_infantis_2025, "óbito infantil", "óbitos infantis")} e{" "}
-                {quantidade(linha.nascidos_2025, "nascido vivo", "nascidos vivos")}
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {MEDIDAS.map((medida) => {
+              const valores = linhas.map((linha) =>
+                medida.porNascidos && (poucosNascimentos(linha) || !linha.nascidos_2025) ? null : linha[medida.campo],
+              );
+              const maximo = Math.max(...valores.map((valor) => valor ?? 0)) || 1;
+              return (
+                <tr key={medida.campo} className="border-b align-top">
+                  <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+                    {medida.nome}
+                    {medida.unidade ? <span className="block text-xs text-muted-foreground">{medida.unidade}</span> : null}
+                  </th>
+                  {valores.map((valor, indice) => (
+                    <td key={linhas[indice].chave} className="px-2 py-3 sm:px-4">
+                      {valor === null && medida.porNascidos && poucosNascimentos(linhas[indice]) ? (
+                        <span className="text-xs text-muted-foreground">poucos nascimentos</span>
+                      ) : (
+                        <span className="font-medium tabular-nums sm:text-base">{formatar(valor, medida.formato)}</span>
+                      )}
+                      {valor === null ? null : (
+                        <span aria-hidden className="mt-1.5 block h-2 rounded-r bg-primary" style={{ width: `${(valor / maximo) * 100}%` }} />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+            <tr className="align-top">
+              <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+                Registros em 2025
+              </th>
+              {linhas.map((linha) => (
+                <td key={linha.chave} className="px-2 py-3 text-xs text-muted-foreground sm:px-4 sm:text-sm">
+                  {quantidade(linha.obitos_infantis_2025, "óbito infantil", "óbitos infantis")} e{" "}
+                  {quantidade(linha.nascidos_2025, "nascido vivo", "nascidos vivos")}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {acoes}
+        <Baixar tabela={() => tabelaParaBaixar(linhas)} />
+      </div>
     </div>
   );
 }

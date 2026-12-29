@@ -4,6 +4,9 @@ import { TabelaOrdenavel } from "@/components/tabela-ordenavel";
 import { painel } from "@/lib/dados";
 import { dadosParaExplorar } from "@/lib/explorar";
 import { resumoRegioes } from "@/lib/regioes";
+import { metadados } from "@/lib/metadados";
+
+export const metadata = metadados("Os 27 estados em gráfico e tabela", "Compare os estados por mortalidade infantil, dengue, internações, leitos do SUS, atenção primária e gasto, por ano e região.");
 
 export default function EstadosPage() {
   return (

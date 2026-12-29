@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Cabecalho } from "@/components/cabecalho";
 import { Rodape } from "@/components/rodape";
+import { metadados } from "@/lib/metadados";
 import "./globals.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const sans = Source_Sans_3({
   variable: "--font-sans",
@@ -16,11 +14,10 @@ const heading = Fraunces({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Saúde no Brasil",
-  description:
-    "Painel independente com mortalidade infantil e neonatal, nascimentos, doenças de notificação, causas de morte, internações do SUS, leitos, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
-};
+export const metadata = metadados(
+  "Saúde no Brasil",
+  "Painel independente com mortalidade infantil e neonatal, nascimentos, doenças de notificação, causas de morte, internações do SUS, leitos, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
+);
 
 const temaInicial = `(function(){try{var salvo=localStorage.getItem("tema");var escuro=salvo==="escuro"||(salvo!=="claro"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(escuro)document.documentElement.classList.add("dark");}catch(e){}})();`;
 
@@ -29,12 +26,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
-        <meta property="og:title" content="Saúde no Brasil" />
-        <meta property="og:image" content={`${basePath}/og.jpg`} />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a

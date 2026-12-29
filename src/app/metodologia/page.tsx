@@ -11,6 +11,9 @@ import {
   situacaoMalaria,
 } from "@/lib/fontes";
 import { competenciaLeitos, decimal } from "@/lib/formato";
+import { metadados } from "@/lib/metadados";
+
+export const metadata = metadados("Como ler os números", "De onde vem cada número, como a conta é feita e o que ela não diz.");
 
 export default function MetodologiaPage() {
   const { brasil } = painel;
@@ -362,7 +365,8 @@ export default function MetodologiaPage() {
         <h2 id="guarda" className="font-heading scroll-mt-36 text-2xl">O que o painel guarda</h2>
         <p>
           Este painel não pede cadastro, nome nem e-mail. No navegador, ele guarda só a escolha entre o modo claro e o
-          modo noturno.
+          modo noturno e os cinco últimos lugares abertos pela busca. Essa lista fica no seu aparelho, não é enviada para
+          ninguém e pode ser apagada no próprio campo de busca.
         </p>
       </section>
 
@@ -373,7 +377,8 @@ export default function MetodologiaPage() {
           população mudam a leitura. Em 2025, {brasil.obitos_sem_municipio_2025} óbitos de bebês ou de menores de 5 anos
           e {brasil.nascidos_sem_municipio_2025} nascimentos ficaram sem município de residência. Esses registros entram
           no total do Brasil. Quando o código aponta só o estado, o registro entra no total do estado e do Brasil e fica
-          fora da página de qualquer município.
+          fora da página de qualquer município. A exceção é o Distrito Federal, que só tem Brasília: os dois mostram o mesmo
+          número.
         </p>
       </section>
     </article>

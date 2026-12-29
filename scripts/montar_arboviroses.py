@@ -9,6 +9,8 @@ import json
 import zipfile
 from pathlib import Path
 
+from territorio import municipio_de
+
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "src" / "data" / "doencas.json"
 UF_POR_CODIGO = {
@@ -140,7 +142,7 @@ def main() -> None:
                 uf = UF_POR_CODIGO.get(codigo[:2]) or UF_POR_CODIGO.get(str(registro.get("SG_UF", "")).strip()[:2])
                 if uf:
                     somar(dados["estados"][uf], doenca, ano, confirmada, evolucao)
-                municipio = por_seis.get(codigo[:6])
+                municipio = municipio_de(codigo, uf, por_seis)
                 if municipio:
                     somar(dados["municipios"][municipio], doenca, ano, confirmada, evolucao)
 

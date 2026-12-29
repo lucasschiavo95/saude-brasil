@@ -2,6 +2,9 @@ import { Fonte } from "@/components/fonte";
 import { MapaEstados } from "@/components/mapa-estados";
 import { painel } from "@/lib/dados";
 import { caminhosDosEstados } from "@/lib/malha";
+import { metadados } from "@/lib/metadados";
+
+export const metadata = metadados("Mapa dos estados", "Os 27 estados no mapa, pela mortalidade infantil de 2025 e outros indicadores.");
 
 export default function MapaPage() {
   return (

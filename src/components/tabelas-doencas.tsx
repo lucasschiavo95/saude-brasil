@@ -1,11 +1,13 @@
 "use client";
 
 // Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
+import { Aviso } from "@/components/aviso";
 import { BarrasPartes } from "@/components/barras-partes";
 import { Expandir } from "@/components/expandir";
 import { Fonte } from "@/components/fonte";
 import { Link } from "@/components/link";
 import type { CatalogoSinan, DoencaSinan, GrupoCausa, IndicadoresSinan, LugarDoencas } from "@/lib/doencas";
+import { avisoArboviroses } from "@/lib/avisos";
 import { decimal, inteiro, periodoAte, porCemMil } from "@/lib/formato";
 
 function avisosDaDoenca(doenca: DoencaSinan, indicadores: IndicadoresSinan): string[] {
@@ -33,6 +35,9 @@ export function TabelasDoencas({
   catalogo,
   populacao,
   titulo,
+  nome,
+  uf,
+  avisoCausas,
   subtitulo = false,
   aberto = false,
 }: {
@@ -41,11 +46,16 @@ export function TabelasDoencas({
   catalogo: CatalogoSinan;
   populacao: number | null;
   titulo: string;
+  /** Nome do lugar na imagem e na tabela baixadas. */
+  nome: string;
+  uf?: string;
+  avisoCausas: string | null;
   subtitulo?: boolean;
   /** Mostra as outras doenças notificadas já abertas. */
   aberto?: boolean;
 }) {
   const Titulo = subtitulo ? "h3" : "h2";
+  const avisoUf = avisoArboviroses(uf);
   const incidencia = porCemMil(lugar.dengue_provaveis_2025, populacao);
   const arboviroses = [
     {
@@ -96,6 +106,7 @@ export function TabelasDoencas({
           </Link>
         </p>
       </div>
+      {avisoUf ? <Aviso texto={avisoUf} ancora="arboviroses" /> : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
           <p className="text-sm text-muted-foreground">Casos prováveis de dengue em 2025</p>
@@ -129,7 +140,10 @@ export function TabelasDoencas({
             pequena, poucos óbitos mudam muito a conta.
           </p>
         </div>
+        {avisoCausas ? <Aviso texto={avisoCausas} ancora="causas" /> : null}
         <BarrasPartes
+          titulo={`Principais causas de morte em 2025, ${nome}`}
+          rodape={[...(avisoCausas ? [avisoCausas] : []), "Fonte: SIM, Ministério da Saúde."]}
           partes={causas.map(({ grupo, obitos }) => ({ ...grupo, quantidade: obitos }))}
           total={lugar.obitos_2025}
           populacao={populacao}
@@ -146,9 +160,10 @@ export function TabelasDoencas({
       </div>
       <Expandir
         titulo="Chikungunya e zika"
-        resumo="Casos prováveis, confirmações e óbitos"
+        resumo={`Casos prováveis, confirmações e óbitos${avisoUf ? ". Número parcial neste estado" : ""}`}
       >
         <div>
+          {avisoUf ? <Aviso texto={avisoUf} ancora="arboviroses" /> : null}
           <p className="mt-1 text-sm text-muted-foreground">
             Casos prováveis em 2024 e 2025; confirmações e óbitos em 2025. A incidência usa a população do IBGE em 2025.
           </p>
@@ -217,7 +232,7 @@ export function TabelasDoencas({
       </Expandir>
       <Expandir
         titulo="Outras doenças notificadas"
-        resumo="Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis e leptospirose"
+        resumo="Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis e leptospirose. Malária e sífilis com dado parcial"
         aberto={aberto}
       >
         <div>
@@ -311,7 +326,7 @@ export function TabelasDoencas({
       </Expandir>
       <Expandir
         titulo="HIV e aids"
-        resumo="Casos por ano de diagnóstico"
+        resumo="Casos por ano de diagnóstico. O arquivo de 2024 só vai até junho"
       >
         <div>
           <p className="mt-1 text-sm text-muted-foreground">
