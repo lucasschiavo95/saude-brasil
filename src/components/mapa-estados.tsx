@@ -17,10 +17,10 @@ export type EstadoNoMapa = {
 };
 
 const INDICADORES = [
-  { chave: "tmi_2025", rotulo: "Mortalidade infantil", unidade: " por mil nascidos vivos", casas: 1, mes: null },
-  { chave: "tmn_2025", rotulo: "Mortalidade neonatal", unidade: " por mil nascidos vivos", casas: 1, mes: null },
-  { chave: "leitos_sus_por_mil", rotulo: "Leitos do SUS", unidade: " por mil habitantes", casas: 2, mes: "leitos" },
-  { chave: "aps_cobertura", rotulo: "Atenção primária", unidade: "% de cobertura potencial", casas: 1, mes: "aps" },
+  { chave: "tmi_2025", rotulo: "Mortalidade infantil", unidade: " por mil nascidos vivos", casas: 1, mes: null, explica: "" },
+  { chave: "tmn_2025", rotulo: "Mortalidade neonatal", unidade: " por mil nascidos vivos", casas: 1, mes: null, explica: "São as mortes nos primeiros 28 dias de vida. " },
+  { chave: "leitos_sus_por_mil", rotulo: "Leitos do SUS", unidade: " por mil habitantes", casas: 2, mes: "leitos", explica: "" },
+  { chave: "aps_cobertura", rotulo: "Atenção primária", unidade: "% de cobertura potencial", casas: 1, mes: "aps", explica: "É quantas pessoas as equipes podem atender, e não quem foi atendido. Pode passar de 100%. " },
 ] as const;
 
 type Chave = (typeof INDICADORES)[number]["chave"];
@@ -71,7 +71,7 @@ export function MapaEstados({
         <strong className="font-medium text-foreground">
           {indicador.rotulo} em {indicador.mes ? referencias[indicador.mes] : "2025"}.
         </strong>{" "}
-        A cor mais escura marca o número maior. Isso não diz, sozinho, se o resultado é melhor ou pior.
+        {indicador.explica}A cor mais escura marca o número maior. Isso não diz, sozinho, se o resultado é melhor ou pior.
         {destacado
           ? ` ${destacado.nome}: ${decimal(destacado[chave], indicador.casas)}${indicador.unidade}.`
           : " Passe o mouse, use o teclado ou toque em um estado."}

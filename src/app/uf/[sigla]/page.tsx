@@ -163,7 +163,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         <Card>
           <CardHeader>
             <CardTitle>Gasto com saúde</CardTitle>
-            <CardDescription>Despesa liquidada em 2025. Estado e prefeituras ficam separados.</CardDescription>
+            <CardDescription>Gasto com serviços e produtos já entregues (despesa liquidada) em 2025. Estado e prefeituras ficam separados.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div>

@@ -136,11 +136,12 @@ export function MapaMunicipios({
         <strong className="font-medium text-foreground">
           {INDICADORES.find((item) => item.chave === chave)?.rotulo} em {chave === "leitos" || chave === "aps" ? referencias[chave] : "2025"}.
         </strong>{" "}
+        {chave === "neonatal" ? "São as mortes nos primeiros 28 dias de vida. " : ""}
         {chave === "infantil" || chave === "neonatal"
           ? "A cor mais escura marca a taxa maior. A cidade com menos de 300 nascidos vivos fica em cinza."
           : chave === "leitos"
             ? "A cor mais escura marca mais leitos do SUS por mil habitantes. O leito conta no município do hospital."
-            : "A cor mais escura marca a maior cobertura potencial da atenção primária. Pode passar de 100%."}
+            : "A cor mais escura marca onde as equipes podem atender a maior parte da população. É a capacidade, e não quem foi atendido. Pode passar de 100%."}
         {destacado ? ` ${texto(destacado, chave)}` : " Toque em um município, use o teclado ou busque pelo nome."}
       </p>
       {/* Um estado pode ter centenas de cidades no mapa, e cada uma é uma parada da tecla Tab. */}

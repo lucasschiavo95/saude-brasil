@@ -156,7 +156,7 @@ export default function Home() {
           <CardHeader>
             <CardTitle>Gasto com saúde em 2025</CardTitle>
             <CardDescription>
-              Despesa liquidada na função Saúde. O gasto do estado e o da prefeitura são contas diferentes e não devem ser somados com o da União.
+              Gasto com serviços e produtos já entregues (despesa liquidada). O gasto do estado e o da prefeitura são contas diferentes e não devem ser somados com o da União.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">

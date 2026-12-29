@@ -34,7 +34,7 @@ export default function DoencasPage() {
               coletados em {doencas.sinan_extracao}.
             </p>
             <p>
-              No Espírito Santo, desde 2020, as arboviroses também são registradas no e-SUS Vigilância em Saúde. Os arquivos do
+              No Espírito Santo, desde 2020, dengue, chikungunya e zika também são registradas no e-SUS Vigilância em Saúde. Os arquivos do
               Sinan usados aqui não incluem esses registros.
             </p>
             <Fonte itens={["dengue", "chikungunya", "zika", "sinan", "sim", "populacao"]} />
@@ -45,7 +45,7 @@ export default function DoencasPage() {
       <QuadroDoencas lugar={doencas.brasil} nome="Brasil" populacao={painel.brasil.populacao} titulo="Brasil, 2025" aberto />
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-2xl">Estados: arboviroses em 2025</h2>
+        <h2 className="font-heading text-2xl">Estados: dengue, chikungunya e zika em 2025</h2>
         <p className="text-sm text-muted-foreground">
           Casos prováveis em 2025. Toque no título de uma coluna para ordenar. * O número do Espírito Santo é parcial, porque
           o estado também registra casos no e-SUS. A tabela descreve os registros do ano e não

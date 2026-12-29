@@ -46,9 +46,9 @@ UF_POR_CODIGO = {
 
 GRUPOS = [
     ("circulatorio", "Doenças do aparelho circulatório", "I00–I99"),
-    ("neoplasias", "Neoplasias", "C00–D48"),
+    ("neoplasias", "Câncer e outros tumores", "C00–D48"),
     ("respiratorio", "Doenças do aparelho respiratório", "J00–J99"),
-    ("externas", "Causas externas", "V01–Y98"),
+    ("externas", "Causas externas (acidentes e violência)", "V01–Y98"),
     ("endocrinas", "Doenças endócrinas, nutricionais e metabólicas", "E00–E90"),
     ("infecciosas", "Doenças infecciosas e parasitárias", "A00–B99"),
     ("digestivo", "Doenças do aparelho digestivo", "K00–K93"),

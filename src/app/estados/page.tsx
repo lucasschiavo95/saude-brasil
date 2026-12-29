@@ -32,9 +32,9 @@ export default function EstadosPage() {
         <div>
           <h2 className="font-heading text-2xl">Todos os números em tabela</h2>
           <p className="text-sm text-muted-foreground">
-            Toque no título de uma coluna para ordenar. As taxas de mortalidade são por mil nascidos vivos. Baixo peso usa os
+            Toque no título de uma coluna para ordenar. As taxas de mortalidade são por mil nascidos vivos; a neonatal conta os primeiros 28 dias de vida. Baixo peso é menos de 2,5 kg e usa os
             nascimentos com peso informado. Leitos de {dadosParaExplorar.referencias.leitos} e atenção primária de{" "}
-            {dadosParaExplorar.referencias.aps}; as outras colunas são de 2025.
+            {dadosParaExplorar.referencias.aps}, que mostra quantas pessoas as equipes podem atender; as outras colunas são de 2025.
           </p>
         </div>
         <TabelaOrdenavel

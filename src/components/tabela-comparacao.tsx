@@ -25,12 +25,12 @@ type Medida = {
 
 const MEDIDAS: Medida[] = [
   { campo: "tmi_2025", nome: "Mortalidade infantil", unidade: "por mil nascidos vivos", formato: "decimal1", porNascidos: true },
-  { campo: "tmn_2025", nome: "Mortalidade neonatal", unidade: "por mil nascidos vivos", formato: "decimal1", porNascidos: true },
+  { campo: "tmn_2025", nome: "Mortalidade neonatal", unidade: "nos primeiros 28 dias, por mil nascidos vivos", formato: "decimal1", porNascidos: true },
   { campo: "tm5_2025", nome: "Menores de 5 anos", unidade: "por mil nascidos vivos", formato: "decimal1", porNascidos: true },
   { campo: "baixo_peso_pct_2025", nome: "Baixo peso ao nascer", unidade: "dos nascimentos", formato: "percentual", porNascidos: true },
   { campo: "cesareas_pct_2025", nome: "Cesáreas", unidade: "dos nascimentos", formato: "percentual", porNascidos: true },
   { campo: "leitos_sus_por_mil", nome: "Leitos do SUS", unidade: "por mil habitantes", formato: "decimal2", mes: "leitos" },
-  { campo: "aps_cobertura", nome: "Atenção primária", unidade: "de cobertura potencial", formato: "percentual", mes: "aps" },
+  { campo: "aps_cobertura", nome: "Atenção primária", unidade: "da população, pela capacidade das equipes", formato: "percentual", mes: "aps" },
   { campo: "gasto_municipal_por_habitante", nome: "Gasto das prefeituras", unidade: "por habitante", formato: "reais" },
 ];
 
