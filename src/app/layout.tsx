@@ -2,6 +2,7 @@ import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Cabecalho } from "@/components/cabecalho";
 import { Rodape } from "@/components/rodape";
 import { metadados } from "@/lib/metadados";
+import { scriptDoTema } from "@/lib/tema";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -19,13 +20,11 @@ export const metadata = metadados(
   "Painel independente com mortalidade infantil e neonatal, nascimentos, doenças de notificação, causas de morte, internações do SUS, leitos, atenção primária e gasto com saúde no Brasil, nos estados e nos municípios.",
 );
 
-const temaInicial = `(function(){try{var salvo=localStorage.getItem("tema");var escuro=salvo==="escuro"||(salvo!=="claro"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(escuro)document.documentElement.classList.add("dark");}catch(e){}})();`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
+        <script dangerouslySetInnerHTML={{ __html: scriptDoTema }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a

@@ -54,7 +54,7 @@ test("outra aba aberta acompanha a troca", () =>
     await conferir(outra, "noturno", "na outra aba");
   }));
 
-test("a página já abre no modo guardado, com o nome certo no botão, antes de o JavaScript do site carregar", () =>
+test("a página abre no modo guardado e o botão funciona antes de o JavaScript do site carregar", () =>
   comNavegador(16, async (navegador) => {
     const contexto = await navegador.newContext({ colorScheme: "light" });
     const pagina = await contexto.newPage();
@@ -63,6 +63,8 @@ test("a página já abre no modo guardado, com o nome certo no botão, antes de 
     await pagina.route("**/*.js", (rota) => rota.abort());
     await pagina.reload();
     await conferir(pagina, "noturno", "sem o JavaScript do site");
+    await trocar(pagina);
+    await conferir(pagina, "claro", "ao trocar sem o JavaScript do site");
   }));
 
 test("sem acesso à memória do navegador, a troca funciona e não dá erro", () =>
