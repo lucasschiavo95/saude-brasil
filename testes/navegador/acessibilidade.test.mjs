@@ -69,3 +69,24 @@ for (const { nome, viewport, colorScheme } of TELAS) {
       assert.deepEqual(achados, []);
     }));
 }
+
+test("o conteúdo já vem na página, sem esperar o JavaScript", () =>
+  comNavegador(16, async (navegador) => {
+    const contexto = await navegador.newContext({ javaScriptEnabled: false });
+    const pagina = await contexto.newPage();
+    for (const [caminho, titulo, trecho] of [
+      ["", "Como está a saúde onde você mora", "Ou comece por uma pergunta"],
+      ["uf/ba/", "Bahia", "Mortalidade infantil em 2025"],
+      ["municipio/3509502/", "Campinas", "Mortalidade infantil em 2025"],
+      ["doencas/", null, "dengue"],
+      ["internacoes/", null, "Ver todos os grupos em números"],
+    ]) {
+      await pagina.goto(endereco(caminho));
+      const h1 = pagina.locator("h1");
+      assert.ok(await h1.isVisible(), `${caminho}: o título não aparece`);
+      if (titulo) assert.equal((await h1.innerText()).replace(/\s+/g, " "), titulo);
+      const texto = await pagina.locator("main").innerText();
+      assert.ok(texto.includes(trecho), `${caminho}: falta "${trecho}"`);
+      assert.doesNotMatch(texto, /Carregando/, `${caminho}: mostra "Carregando" no lugar do conteúdo`);
+    }
+  }));

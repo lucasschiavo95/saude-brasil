@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
@@ -31,15 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ sigla: st
   return estado ? metadadosDoLugar(estado.nome) : {};
 }
 
-export default function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
-  return (
-    <Suspense fallback={<p className="text-muted-foreground">Carregando o estado.</p>}>
-      <ConteudoEstado params={params} />
-    </Suspense>
-  );
-}
-
-async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }) {
+export default async function EstadoPage({ params }: { params: Promise<{ sigla: string }> }) {
   const { sigla } = await params;
   const estado = estadoPorSigla(sigla);
   if (!estado) notFound();

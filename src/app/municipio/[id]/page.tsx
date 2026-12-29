@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Compartilhar } from "@/components/acoes";
@@ -30,15 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return municipio ? metadadosDoLugar(`${municipio.nome} (${municipio.uf})`) : {};
 }
 
-export default function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
-  return (
-    <Suspense fallback={<p className="text-muted-foreground">Carregando o município.</p>}>
-      <ConteudoMunicipio params={params} />
-    </Suspense>
-  );
-}
-
-async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }) {
+export default async function MunicipioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const municipio = municipioPorId(id);
   if (!municipio) notFound();
