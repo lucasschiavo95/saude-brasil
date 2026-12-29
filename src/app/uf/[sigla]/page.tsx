@@ -17,6 +17,7 @@ import { doencasDoEstado } from "@/lib/doencas";
 import { internacoesDoEstado } from "@/lib/internacoes";
 import { caminhosDoEstado } from "@/lib/malha-municipios";
 import { decimal, inteiro, quantidade, reais } from "@/lib/formato";
+import { despesaLiquidada } from "@/lib/gasto";
 import { metadadosDoLugar } from "@/lib/metadados";
 
 export function generateStaticParams() {
@@ -163,7 +164,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         <Card>
           <CardHeader>
             <CardTitle>Gasto com saúde</CardTitle>
-            <CardDescription>É a despesa liquidada de 2025: o que cada governo conferiu e reconheceu que deve pagar, mesmo que o pagamento venha depois. Estado e prefeituras ficam separados.</CardDescription>
+            <CardDescription>{despesaLiquidada("cada governo", 2025)} Estado e prefeituras ficam separados.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div>

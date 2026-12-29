@@ -15,6 +15,7 @@ import { atualizacaoVital2025 } from "@/lib/fontes";
 import { bilhoes, decimal, inteiro } from "@/lib/formato";
 import { estadosNaOrdem, formatar, lerSelecao } from "@/lib/indicadores";
 import { gruposDeInternacao, internacoes } from "@/lib/internacoes";
+import { despesaLiquidada } from "@/lib/gasto";
 
 const EXEMPLOS = [
   { nome: "Recife", href: "/municipio/2611606" },
@@ -156,7 +157,7 @@ export default function Home() {
           <CardHeader>
             <CardTitle>Gasto com saúde em 2025</CardTitle>
             <CardDescription>
-              É a despesa liquidada: o que cada governo conferiu e reconheceu que deve pagar, mesmo que o pagamento venha depois. O gasto do estado e o da prefeitura são contas diferentes e não devem ser somados com o da União.
+              {despesaLiquidada("cada governo")} O gasto do estado e o da prefeitura são contas diferentes e não devem ser somados com o da União.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">

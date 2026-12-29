@@ -11,6 +11,7 @@ import {
   situacaoMalaria,
 } from "@/lib/fontes";
 import { mesPorExtenso, decimal } from "@/lib/formato";
+import { despesaLiquidada } from "@/lib/gasto";
 import { metadados } from "@/lib/metadados";
 
 export const metadata = metadados("Como ler os números", "De onde vem cada número, como a conta é feita e o que ela não diz.");
@@ -327,8 +328,8 @@ export default function MetodologiaPage() {
       <section className="flex flex-col gap-2">
         <h2 id="gasto" className="font-heading scroll-mt-36 text-2xl">Gasto</h2>
         <p>
-          O gasto é a despesa já liquidada com saúde na declaração anual de contas, no Siconfi do Tesouro Nacional. A
-          despesa é liquidada quando o governo confere os documentos e reconhece que deve pagar; o pagamento pode vir depois. Para o
+          O gasto com saúde vem da declaração anual de contas, no Siconfi do Tesouro Nacional.{" "}
+          {despesaLiquidada("cada governo")} Para o
           município, vale a prefeitura. Para o estado, vale o governo estadual. O gasto por habitante divide esse valor
           pela população do IBGE em 2025, que pode diferir da população informada na própria declaração.
         </p>

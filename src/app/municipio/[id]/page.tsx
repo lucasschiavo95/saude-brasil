@@ -16,6 +16,7 @@ import { estadoPorSigla, municipioPorId, municipios } from "@/lib/dados";
 import { doencasDoMunicipio } from "@/lib/doencas";
 import { internacoesDoMunicipio } from "@/lib/internacoes";
 import { decimal, inteiro, reais } from "@/lib/formato";
+import { despesaLiquidada } from "@/lib/gasto";
 import { metadadosDoLugar } from "@/lib/metadados";
 
 export function generateStaticParams() {
@@ -110,7 +111,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
         <CardHeader>
           <CardTitle>Gasto da prefeitura com saúde</CardTitle>
           <CardDescription>
-            É a despesa liquidada: o que a prefeitura conferiu e reconheceu que deve pagar, mesmo que o pagamento venha depois. Vem da declaração anual. Não inclui o gasto do governo do estado nem o da União no município.
+            {despesaLiquidada("a prefeitura")} Vem da declaração anual. Não inclui o gasto do governo do estado nem o da União no município.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">

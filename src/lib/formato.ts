@@ -60,13 +60,13 @@ export function margemDaTaxa(obitos: number, nascidos: number): string | null {
 }
 
 /**
- * A taxa de 2025 em palavras do dia a dia. Fala em óbitos registrados no ano, e não em bebês que morreram depois de
- * nascer nele: quem morreu em 2025 pode ter nascido antes.
+ * A taxa de um ano em palavras do dia a dia. Fala em óbitos registrados no ano, e não em bebês que morreram depois de
+ * nascer nele: quem morreu no ano pode ter nascido no anterior.
  */
-export function taxaEmPalavras(taxa: number | null, idade: string): string | null {
+export function taxaEmPalavras(taxa: number | null, idade: string, ano: number): string | null {
   const mortes = Math.round(taxa ?? 0);
   if (mortes < 1) return null;
-  return `Em 2025, ${mortes === 1 ? "foi registrado" : "foram registrados"} cerca de ${quantidade(mortes, "óbito", "óbitos")} de menores de ${idade} para cada mil nascidos vivos.`;
+  return `Em ${ano}, cerca de ${quantidade(mortes, "óbito", "óbitos")} de menores de ${idade} ${mortes === 1 ? "foi registrado" : "foram registrados"} para cada mil nascidos vivos.`;
 }
 
 export function pesoInformado(informados: number, nascidos: number): string | null {

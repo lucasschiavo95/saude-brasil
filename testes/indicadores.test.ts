@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mesPorExtenso, taxaEmPalavras } from "../src/lib/formato";
+import { despesaLiquidada } from "../src/lib/gasto";
 import { estadosNaOrdem, formatar, lerSelecao, type EstadoExplorar } from "../src/lib/indicadores";
 
 const estado = (sigla: string, nome: string, regiao: EstadoExplorar["regiao"], infantil: (number | null)[]): EstadoExplorar => ({
@@ -47,9 +48,14 @@ test("o mês dos leitos e o da atenção primária saem por extenso", () => {
   assert.equal(mesPorExtenso("sem data"), "sem data");
 });
 
-test("a taxa vira uma frase do dia a dia", () => {
-  assert.equal(taxaEmPalavras(11.5, "1 ano"), "Em 2025, foram registrados cerca de 12 óbitos de menores de 1 ano para cada mil nascidos vivos.");
-  assert.equal(taxaEmPalavras(1.2, "5 anos"), "Em 2025, foi registrado cerca de 1 óbito de menores de 5 anos para cada mil nascidos vivos.");
-  assert.equal(taxaEmPalavras(0.3, "1 ano"), null);
-  assert.equal(taxaEmPalavras(null, "1 ano"), null);
+test("a taxa vira uma frase do dia a dia, com o ano do número", () => {
+  assert.equal(taxaEmPalavras(11.5, "1 ano", 2025), "Em 2025, cerca de 12 óbitos de menores de 1 ano foram registrados para cada mil nascidos vivos.");
+  assert.equal(taxaEmPalavras(1.2, "5 anos", 2026), "Em 2026, cerca de 1 óbito de menores de 5 anos foi registrado para cada mil nascidos vivos.");
+  assert.equal(taxaEmPalavras(0.3, "1 ano", 2025), null);
+  assert.equal(taxaEmPalavras(null, "1 ano", 2025), null);
+});
+
+test("a despesa liquidada tem a mesma explicação em todas as páginas", () => {
+  assert.equal(despesaLiquidada("a prefeitura"), "É a despesa liquidada: o que a prefeitura conferiu e reconheceu que deve pagar, mesmo que o pagamento venha depois.");
+  assert.equal(despesaLiquidada("cada governo", 2025), "É a despesa liquidada de 2025: o que cada governo conferiu e reconheceu que deve pagar, mesmo que o pagamento venha depois.");
 });
