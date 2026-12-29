@@ -110,7 +110,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
         <CardHeader>
           <CardTitle>Gasto da prefeitura com saúde</CardTitle>
           <CardDescription>
-            Gasto com serviços e produtos já entregues (despesa liquidada), na declaração anual da prefeitura. Não inclui o gasto do governo do estado nem o da União no município.
+            É a despesa liquidada: o que a prefeitura conferiu e reconheceu que deve pagar, mesmo que o pagamento venha depois. Vem da declaração anual. Não inclui o gasto do governo do estado nem o da União no município.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">

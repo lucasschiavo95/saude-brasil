@@ -48,8 +48,8 @@ test("o mês dos leitos e o da atenção primária saem por extenso", () => {
 });
 
 test("a taxa vira uma frase do dia a dia", () => {
-  assert.equal(taxaEmPalavras(11.5, "1 ano"), "Para cada mil bebês nascidos, cerca de 12 morreram antes de completar 1 ano.");
-  assert.equal(taxaEmPalavras(1.2, "5 anos"), "Para cada mil bebês nascidos, cerca de 1 morreu antes de completar 5 anos.");
+  assert.equal(taxaEmPalavras(11.5, "1 ano"), "Em 2025, foram registrados cerca de 12 óbitos de menores de 1 ano para cada mil nascidos vivos.");
+  assert.equal(taxaEmPalavras(1.2, "5 anos"), "Em 2025, foi registrado cerca de 1 óbito de menores de 5 anos para cada mil nascidos vivos.");
   assert.equal(taxaEmPalavras(0.3, "1 ano"), null);
   assert.equal(taxaEmPalavras(null, "1 ano"), null);
 });

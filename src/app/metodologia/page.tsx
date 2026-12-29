@@ -67,7 +67,8 @@ export default function MetodologiaPage() {
         <p>
           Para 2024 e 2025, a taxa é o número de mortes de bebês com menos de 1 ano dividido pelos nascidos vivos, vezes
           mil. As mortes vêm do Sistema de Informação sobre Mortalidade. Os nascimentos vêm do Sinasc. Os dois usam o
-          município onde a mãe mora.
+          município onde a mãe mora. A conta junta as mortes e os nascimentos registrados no mesmo ano. Ela não acompanha
+          os mesmos bebês: uma criança que morreu em 2025 pode ter nascido em 2024.
         </p>
         <Fonte itens={["sim", "sinasc"]} />
         <p>
@@ -326,7 +327,8 @@ export default function MetodologiaPage() {
       <section className="flex flex-col gap-2">
         <h2 id="gasto" className="font-heading scroll-mt-36 text-2xl">Gasto</h2>
         <p>
-          O gasto é a despesa já liquidada com saúde na declaração anual de contas, no Siconfi do Tesouro Nacional. Para o
+          O gasto é a despesa já liquidada com saúde na declaração anual de contas, no Siconfi do Tesouro Nacional. A
+          despesa é liquidada quando o governo confere os documentos e reconhece que deve pagar; o pagamento pode vir depois. Para o
           município, vale a prefeitura. Para o estado, vale o governo estadual. O gasto por habitante divide esse valor
           pela população do IBGE em 2025, que pode diferir da população informada na própria declaração.
         </p>
