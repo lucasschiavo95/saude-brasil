@@ -37,7 +37,7 @@ function escolher(mudancas: Record<string, string | null>) {
 }
 
 const classeSelect =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none";
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground pointer-coarse:text-base focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none";
 
 export function ExplorarEstados({
   estados,

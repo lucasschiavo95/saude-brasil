@@ -119,7 +119,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
         <label className="flex flex-col gap-1 text-sm">
           Estado
           <select
-            className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
+            className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground pointer-coarse:text-base"
             value={uf}
             onChange={(evento) => {
               setUf(evento.target.value);
@@ -137,7 +137,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
         <label className="flex flex-col gap-1 text-sm">
           Ordenar por
           <select
-            className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
+            className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground pointer-coarse:text-base"
             value={ordem}
             onChange={(evento) => {
               setOrdem(evento.target.value);

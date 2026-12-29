@@ -98,7 +98,7 @@ export function Busca({
         value={termo}
         placeholder={placeholder}
         autoComplete="off"
-        className={grande ? "h-16 rounded-xl border-primary/40 bg-card pl-13 text-lg shadow-sm md:text-lg" : "h-11 bg-card pl-10 text-base md:text-sm"}
+        className={grande ? "h-16 rounded-xl border-primary/40 bg-card pl-13 text-lg shadow-sm md:text-lg" : "h-11 bg-card pl-10 text-base pointer-fine:md:text-sm"}
         onChange={(evento) => {
           setTermo(evento.target.value);
           carregar();

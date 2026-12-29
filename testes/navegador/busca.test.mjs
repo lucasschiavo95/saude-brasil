@@ -91,3 +91,23 @@ test("se a lista de cidades não carregar, dá para tentar de novo", () =>
     await repetir.tap();
     await opcoes.filter({ hasText: "Pernambuco" }).first().waitFor();
   }));
+
+test("no toque, nenhum campo ou lista tem letra menor que 16 px, que faz o iPhone dar zoom", () =>
+  comNavegador(16, async (navegador) => {
+    for (const [largura, altura] of [
+      [390, 844],
+      [844, 390],
+      [1024, 768],
+    ]) {
+      const { pagina } = await noCelular(navegador, largura, altura, "");
+      for (const caminho of ["", "estados/", "municipios/", "comparar/", "uf/pe/", "municipio/3509502/"]) {
+        await pagina.goto(endereco(caminho));
+        const campos = pagina.locator("input:visible, select:visible");
+        await campos.first().waitFor();
+        const pequenos = await campos.evaluateAll((todos) =>
+          todos.filter((campo) => parseFloat(getComputedStyle(campo).fontSize) < 16).map((campo) => campo.labels?.[0]?.innerText.split("\n")[0]),
+        );
+        assert.deepEqual(pequenos, [], `${largura} px, /${caminho}`);
+      }
+    }
+  }));
