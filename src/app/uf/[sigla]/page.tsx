@@ -93,6 +93,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         ]}
       />
 
+      <h2 className="sr-only">Principais números</h2>
       <QuadroIndicadores
         lugar={estado}
         referencia={{ onde: "No Brasil", tmi: painel.brasil.tmi_2025, tmn: painel.brasil.tmn_2025 }}

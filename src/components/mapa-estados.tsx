@@ -57,7 +57,7 @@ export function MapaEstados({
             key={item.chave}
             type="button"
             aria-pressed={item.chave === chave}
-            className={`rounded-lg px-3 py-2 text-sm ${item.chave === chave ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/10"}`}
+            className={`min-h-11 rounded-lg px-3 py-2 text-sm ${item.chave === chave ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/10"}`}
             onClick={() => setChave(item.chave)}
           >
             {item.rotulo}
@@ -74,7 +74,7 @@ export function MapaEstados({
         <div className="rounded-xl bg-card p-3 ring-1 ring-foreground/10">
           <svg
             viewBox={`0 0 ${tamanhoMapa.largura} ${tamanhoMapa.altura}`}
-            role="img"
+            role="group"
             aria-label={`Mapa dos estados por ${indicador.rotulo.toLowerCase()}`}
             className="h-auto w-full"
           >

@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Compartilhar } from "@/components/acoes";
-import { EscolherLugar, type OpcaoLugar } from "@/components/escolher-lugar";
+import { EscolherLugar } from "@/components/escolher-lugar";
 import { Link } from "@/components/link";
 import { TabelaComparacao, taxaComparavel } from "@/components/tabela-comparacao";
+import type { ItemBusca } from "@/lib/busca";
 import type { LinhaComparacao } from "@/lib/comparacao";
 import { decimal } from "@/lib/formato";
 
@@ -15,6 +16,16 @@ const EXEMPLOS = [
   { a: "AM", b: "RS", rotulo: "Amazonas e Rio Grande do Sul" },
   { a: "MG", b: "BR", rotulo: "Minas Gerais e o Brasil" },
 ];
+
+/** A lista dos campos sai das próprias linhas, para a página não levar os nomes duas vezes. */
+function opcoesDe(linhas: Record<string, LinhaComparacao>): ItemBusca[] {
+  return Object.values(linhas).map(({ chave, nome, populacao }) => {
+    const cidade = /^(.*) \((..)\)$/.exec(nome);
+    return cidade
+      ? { id: chave, nome: cidade[1], uf: cidade[2], uf_nome: linhas[cidade[2]].nome, populacao, tipo: "municipio" }
+      : { id: chave, nome, uf: chave, uf_nome: chave === "BR" ? "País" : "Estado", populacao, tipo: "estado" };
+  });
+}
 
 function fraseDiferenca(a: LinhaComparacao, b: LinhaComparacao): string | null {
   if (!taxaComparavel(a) || !taxaComparavel(b) || a.tmi_2025 === null || b.tmi_2025 === null) return null;
@@ -27,15 +38,19 @@ function fraseDiferenca(a: LinhaComparacao, b: LinhaComparacao): string | null {
 }
 
 export function CompararLugares({
-  opcoes,
   linhas,
 }: {
-  opcoes: OpcaoLugar[];
   linhas: Record<string, LinhaComparacao>;
 }) {
   const parametros = useSearchParams();
-  const [a, setA] = useState(parametros.get("a") ?? "");
-  const [b, setB] = useState(parametros.get("b") ?? "");
+  // Link digitado à mão: aceita a sigla minúscula e ignora lugar que não existe ou repetido.
+  const doLink = (campo: string) => {
+    const chave = parametros.get(campo)?.toUpperCase() ?? "";
+    return linhas[chave] ? chave : "";
+  };
+  const [a, setA] = useState(doLink("a"));
+  const [b, setB] = useState(doLink("b") === doLink("a") ? "" : doLink("b"));
+  const opcoes = useMemo(() => opcoesDe(linhas), [linhas]);
 
   const escolhidas = useMemo(() => [linhas[a], linhas[b]].filter(Boolean), [a, b, linhas]);
   const diferenca = escolhidas.length === 2 ? fraseDiferenca(escolhidas[0], escolhidas[1]) : null;
@@ -55,8 +70,8 @@ export function CompararLugares({
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-3 md:grid-cols-2">
-        <EscolherLugar rotulo="Primeiro lugar" opcoes={opcoes} valor={a} onEscolher={(chave) => atualizar(chave, b)} />
-        <EscolherLugar rotulo="Segundo lugar" opcoes={opcoes} valor={b} onEscolher={(chave) => atualizar(a, chave)} />
+        <EscolherLugar rotulo="Primeiro lugar" opcoes={opcoes} valor={a} exceto={b} onEscolher={(chave) => atualizar(chave, b)} />
+        <EscolherLugar rotulo="Segundo lugar" opcoes={opcoes} valor={b} exceto={a} onEscolher={(chave) => atualizar(a, chave)} />
       </div>
       {escolhidas.length < 2 ? (
         <div className="rounded-xl bg-card px-4 py-6 ring-1 ring-foreground/10">

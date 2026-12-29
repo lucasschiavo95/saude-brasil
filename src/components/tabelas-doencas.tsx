@@ -143,7 +143,8 @@ export function TabelasDoencas({
         {avisoCausas ? <Aviso texto={avisoCausas} ancora="causas" /> : null}
         <BarrasPartes
           titulo={`Principais causas de morte em 2025, ${nome}`}
-          rodape={[...(avisoCausas ? [avisoCausas] : []), "Fonte: SIM, Ministério da Saúde."]}
+          fonte="SIM, Ministério da Saúde"
+          ressalva={avisoCausas}
           partes={causas.map(({ grupo, obitos }) => ({ ...grupo, quantidade: obitos }))}
           total={lugar.obitos_2025}
           populacao={populacao}

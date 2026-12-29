@@ -13,7 +13,7 @@ export default function MapaPage() {
         <h1 className="font-heading text-4xl tracking-tight">Mapa dos estados</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Cada estado aparece com a mortalidade infantil, a mortalidade neonatal, os leitos do SUS ou a atenção primária.
-          O clique abre a página do estado, onde está o mapa dos municípios. O Distrito Federal é pequeno no mapa; a lista ao lado mostra o número dele.
+          O clique abre a página do estado, onde está o mapa dos municípios. O Distrito Federal é pequeno no mapa; a lista mostra o número dele.
         </p>
         <div className="mt-2">
           <Fonte itens={["sim", "sinasc", "leitos", "aps", "malha"]} />

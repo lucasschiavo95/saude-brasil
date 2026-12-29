@@ -85,7 +85,8 @@ export function TabelasInternacoes({
         <h3 className="font-heading text-xl">Principais motivos de internação em 2025</h3>
         <BarrasPartes
           titulo={`Principais motivos de internação no SUS em 2025, ${nome}`}
-          rodape={["Conta internações, e não pessoas. Não inclui internação fora do SUS.", "Fonte: SIH/SUS, Ministério da Saúde."]}
+          fonte="SIH/SUS, Ministério da Saúde"
+          ressalva="Conta internações, e não pessoas. Não inclui internação fora do SUS."
           partes={grupos.map(({ grupo, internacoes }) => ({ ...grupo, quantidade: internacoes }))}
           total={lugar.internacoes_2025}
           populacao={populacao}

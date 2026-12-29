@@ -11,16 +11,6 @@ export default function CompararPage() {
   const linhas = Object.fromEntries(
     [linhaBrasil(), ...painel.estados.map(linhaEstado), ...municipios.map(linhaMunicipio)].map((linha) => [linha.chave, linha]),
   );
-  const opcoes = [
-    { chave: "BR", nome: "Brasil", detalhe: "País" },
-    ...painel.estados.map((estado) => ({ chave: estado.sigla, nome: estado.nome, detalhe: "Estado" })),
-    ...municipios.map((municipio) => ({
-      chave: municipio.id,
-      nome: `${municipio.nome} (${municipio.uf})`,
-      detalhe: municipio.uf_nome,
-    })),
-  ];
-
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -33,7 +23,7 @@ export default function CompararPage() {
         </div>
       </div>
       <Suspense fallback={<p className="text-muted-foreground">Carregando a comparação.</p>}>
-        <CompararLugares opcoes={opcoes} linhas={linhas} />
+        <CompararLugares linhas={linhas} />
       </Suspense>
     </div>
   );

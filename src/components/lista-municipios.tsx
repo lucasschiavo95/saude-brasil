@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { decimal, inteiro, reais, semAcento } from "@/lib/formato";
+import { normalizar } from "@/lib/busca";
+import { decimal, inteiro, reais } from "@/lib/formato";
+import { formatar } from "@/lib/indicadores";
 
 type Linha = {
   id: string;
@@ -52,6 +54,11 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
     setLimite(PAGINA);
   }, [parametros]);
 
+  // A lista só existe depois que a página carrega, tarde demais para o navegador descer até ela sozinho.
+  useEffect(() => {
+    if (window.location.hash === "#lista") document.getElementById("lista")?.scrollIntoView();
+  }, []);
+
   useEffect(() => {
     const proximos = new URLSearchParams();
     if (uf !== "todos") proximos.set("uf", uf);
@@ -65,10 +72,10 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
   }, [ordem, termo, uf]);
 
   const linhas = useMemo(() => {
-    const busca = semAcento(termo.trim());
+    const busca = normalizar(termo);
     const filtradas = municipios.filter((municipio) => {
       if (uf !== "todos" && municipio.uf !== uf) return false;
-      if (busca && !semAcento(municipio.nome).includes(busca)) return false;
+      if (busca && !normalizar(municipio.nome).includes(busca)) return false;
       return true;
     });
     return filtradas.sort((a, b) => {
@@ -105,12 +112,13 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
               setLimite(PAGINA);
             }}
             placeholder="Filtrar pelo nome"
+            className="h-11 bg-card"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Estado
           <select
-            className="h-8 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
+            className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
             value={uf}
             onChange={(evento) => {
               setUf(evento.target.value);
@@ -128,7 +136,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
         <label className="flex flex-col gap-1 text-sm">
           Ordenar por
           <select
-            className="h-8 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
+            className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
             value={ordem}
             onChange={(evento) => {
               setOrdem(evento.target.value);
@@ -185,7 +193,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Atenção primária</dt>
-                    <dd>{decimal(municipio.aps_cobertura, 1)}%</dd>
+                    <dd>{formatar(municipio.aps_cobertura, "percentual")}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">População</dt>
@@ -229,7 +237,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
                     <td className="px-4 py-3">{inteiro(municipio.nascidos_2025)}</td>
                     <td className="px-4 py-3">{taxaVisivel(municipio, neonatal)}</td>
                     <td className="px-4 py-3">{decimal(municipio.leitos_sus_por_mil, 2)}</td>
-                    <td className="px-4 py-3">{decimal(municipio.aps_cobertura, 1)}%</td>
+                    <td className="px-4 py-3">{formatar(municipio.aps_cobertura, "percentual")}</td>
                     <td className="px-4 py-3">{reais(municipio.gasto_por_habitante_2025)}</td>
                   </tr>
                 ))}
@@ -239,7 +247,7 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
           {linhas.length > visiveis.length && (
             <button
               type="button"
-              className="self-start rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              className="min-h-11 self-start rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
               onClick={() => setLimite((atual) => atual + PAGINA)}
             >
               Mostrar mais municípios

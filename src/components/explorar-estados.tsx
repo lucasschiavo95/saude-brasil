@@ -9,6 +9,7 @@ import {
   INDICADORES,
   lerSelecao,
   REGIOES,
+  REVISAVEL,
   type EstadoExplorar,
   type Ordem,
 } from "@/lib/indicadores";
@@ -204,14 +205,14 @@ export function ExplorarEstados({
                 ? [`${visiveis.length} dos ${linhas.length} estados, ${{ maior: "do maior para o menor", menor: "do menor para o maior", nome: "em ordem alfabética" }[ordem]}.`]
                 : []),
               ...(indicador.nota ? [indicador.nota] : []),
-              ...(quando === 2025 ? ["Dados de 2025 ainda podem ser revistos pela fonte."] : []),
+              ...(quando === 2025 ? [REVISAVEL] : []),
               `Fonte: ${indicador.fonte}.`,
             ],
           })}
-          tabela={() => [
+          tabela={() => ({
             titulo,
-            ["estado", "sigla", "regiao", "indicador", "unidade", "periodo", "valor", "numero_parcial"],
-            linhas.map((estado) => [
+            cabecalho: ["estado", "sigla", "regiao", "indicador", "unidade", "periodo", "valor", "numero_parcial"],
+            linhas: linhas.map((estado) => [
               estado.nome,
               estado.sigla,
               estado.regiao,
@@ -221,7 +222,9 @@ export function ExplorarEstados({
               estado.valor,
               parcial(estado.sigla) ? "sim" : "não",
             ]),
-          ]}
+            fonte: indicador.fonte,
+            observacao: [indicador.nota, quando === 2025 ? REVISAVEL : ""].filter(Boolean).join(" "),
+          })}
         />
       </div>
       <p className="text-sm text-muted-foreground">

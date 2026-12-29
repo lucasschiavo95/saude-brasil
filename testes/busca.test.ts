@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buscarMunicipios, expandirIndice } from "../src/lib/busca";
+import { buscarMunicipios, expandirIndice, procurar } from "../src/lib/busca";
 import { fraseVariacao, margemDaTaxa, pesoInformado, quantidade } from "../src/lib/formato";
 
 const itens = [
@@ -62,4 +62,29 @@ test("índice enxuto vira a lista da busca, com o nome do estado e o endereço",
   const [campinas] = buscarMunicipios(lista, "campinas sp");
   assert.equal(campinas?.uf_nome, "São Paulo");
   assert.equal(campinas?.href, "/municipio/3509502");
+});
+
+test("busca aceita pontuação, apóstrofo e o jeito comum de escrever a cidade", () => {
+  const lugares = [
+    ...itens,
+    { id: "2110203", nome: "Olho d'Água das Cunhãs", uf: "MA", uf_nome: "Maranhão", populacao: 19000 },
+    { id: "3530706", nome: "Mogi Guaçu", uf: "SP", uf_nome: "São Paulo", populacao: 153000 },
+    { id: "4318002", nome: "São Borja", uf: "RS", uf_nome: "Rio Grande do Sul", populacao: 60000 },
+  ];
+  for (const termo of ["Campinas - SP", "campinas/sp", "Campinas (SP)", "campinas, são paulo"]) {
+    assert.deepEqual(buscarMunicipios(lugares, termo).map((item) => item.id), ["3509502"], termo);
+  }
+  for (const termo of ["olho dagua", "olho d agua", "olho d’água"]) {
+    assert.equal(buscarMunicipios(lugares, termo)[0]?.id, "2110203", termo);
+  }
+  assert.equal(buscarMunicipios(lugares, "mogi sp")[0]?.id, "3530706");
+  assert.equal(buscarMunicipios(lugares, "mogi-guaçu")[0]?.id, "3530706");
+  assert.equal(buscarMunicipios(lugares, "rj")[0]?.nome, "Niterói");
+});
+
+test("erro de digitação sugere nomes parecidos, e texto sem sentido não", () => {
+  assert.deepEqual(procurar(itens, "niteori"), { lugares: [itens[3]], parecidos: true });
+  assert.deepEqual(procurar(itens, "canpinas").lugares, [itens[2]]);
+  assert.equal(procurar(itens, "niteroi").parecidos, false);
+  assert.deepEqual(procurar(itens, "xyzabc").lugares, []);
 });

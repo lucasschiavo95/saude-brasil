@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Download, Image as ImagemIcone, Share2 } from "lucide-react";
-import type { Imagem } from "@/lib/exportar";
+import type { Imagem, Tabela } from "@/lib/exportar";
 
 const classeBotao =
   "flex min-h-11 items-center gap-2 rounded-lg bg-card px-4 text-sm font-medium text-foreground ring-1 ring-foreground/10 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
@@ -44,7 +44,7 @@ export function Compartilhar({ rotulo = "Compartilhar" }: { rotulo?: string }) {
 }
 
 /** O conteúdo só é montado no clique. */
-export function Baixar({ imagem, tabela }: { imagem?: () => Imagem; tabela: () => [titulo: string, cabecalho: string[], linhas: (string | number | null)[][]] }) {
+export function Baixar({ imagem, tabela }: { imagem?: () => Imagem; tabela: () => Tabela }) {
   const [falhou, setFalhou] = useState(false);
 
   async function executar(acao: (exportar: typeof import("@/lib/exportar")) => unknown) {
@@ -64,7 +64,7 @@ export function Baixar({ imagem, tabela }: { imagem?: () => Imagem; tabela: () =
           Baixar imagem
         </button>
       ) : null}
-      <button type="button" className={classeBotao} onClick={() => executar((exportar) => exportar.baixarCsv(...tabela()))}>
+      <button type="button" className={classeBotao} onClick={() => executar((exportar) => exportar.baixarCsv(tabela()))}>
         <Download aria-hidden className="size-4" />
         Baixar tabela
       </button>

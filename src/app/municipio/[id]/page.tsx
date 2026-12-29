@@ -90,6 +90,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
         ]}
       />
 
+      <h2 className="sr-only">Principais números</h2>
       <QuadroIndicadores
         lugar={municipio}
         poucos={poucos}
@@ -159,7 +160,12 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
         <p className="text-sm text-muted-foreground">
           Os dois anos usam o registro do SIM e do Sinasc. A série estimada da Ripsa não entra nesta conta e não existe para cada município.
         </p>
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
+        <div
+          role="region"
+          aria-label="Tabela de 2024 e 2025"
+          tabIndex={0}
+          className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10"
+        >
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">

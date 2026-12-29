@@ -5,6 +5,9 @@ import { Baixar } from "@/components/acoes";
 import type { PontoRipsa } from "@/lib/tipos";
 import { decimal } from "@/lib/formato";
 
+const FONTE = "Ripsa, Ministério da Saúde";
+const RESSALVA = "Estimativa que corrige as mortes não registradas. Não deve ser emendada com a taxa registrada.";
+
 export function Serie({ pontos, rotulo, titulo }: { pontos: PontoRipsa[]; rotulo: string; titulo: string }) {
   const comTaxa = pontos.filter((ponto): ponto is PontoRipsa & { taxa: number } => ponto.taxa !== null);
   const ultimo = comTaxa.length - 1;
@@ -110,12 +113,15 @@ export function Serie({ pontos, rotulo, titulo }: { pontos: PontoRipsa[]; rotulo
             subtitulo: rotulo,
             pontos: comTaxa.map((item) => ({ ano: item.ano, valor: item.taxa })),
             formatar: (valor) => decimal(valor, 1),
-            rodape: [
-              "Estimativa que corrige as mortes não registradas. Não deve ser emendada com a taxa registrada.",
-              "Fonte: Ripsa, Ministério da Saúde.",
-            ],
+            rodape: [RESSALVA, `Fonte: ${FONTE}.`],
           })}
-          tabela={() => [titulo, ["ano", "taxa_estimada_por_mil"], pontos.map((item) => [item.ano, item.taxa])]}
+          tabela={() => ({
+            titulo,
+            cabecalho: ["ano", "taxa_estimada_por_mil"],
+            linhas: pontos.map((item) => [item.ano, item.taxa]),
+            fonte: FONTE,
+            observacao: RESSALVA,
+          })}
         />
       </div>
     </div>

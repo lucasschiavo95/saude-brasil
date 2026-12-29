@@ -4,8 +4,8 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { caminhoInterno } from "@/components/link";
 import { Input } from "@/components/ui/input";
-import { buscarMunicipios, expandirIndice, type IndiceCompacto, type ItemBusca } from "@/lib/busca";
-import { inteiro } from "@/lib/formato";
+import { expandirIndice, procurar, type IndiceCompacto, type ItemBusca } from "@/lib/busca";
+import { inteiro, quantidade } from "@/lib/formato";
 import { apagarRecentes, guardarRecente, recentes } from "@/lib/recentes";
 
 let indice: Promise<ItemBusca[]> | null = null;
@@ -27,7 +27,7 @@ function carregarIndice(): Promise<ItemBusca[]> {
 
 export function Busca({
   id,
-  placeholder = "Buscar município ou estado",
+  placeholder = "Buscar cidade ou estado",
   grande = false,
 }: {
   id?: string;
@@ -45,15 +45,28 @@ export function Busca({
   const campo = useRef<HTMLInputElement>(null);
 
   const buscando = termo.trim().length >= 2;
-  const achados = useMemo(() => (itens ? buscarMunicipios(itens, termo) : []), [itens, termo]);
+  const achados = useMemo(() => procurar(itens ?? [], termo), [itens, termo]);
   // Antes de digitar, a lista mostra os últimos lugares abertos por aqui.
-  const resultados = buscando ? achados : termo.trim() ? [] : guardados;
+  const resultados = buscando ? achados.lugares : termo.trim() ? [] : guardados;
   const mostrar = aberto && (buscando || resultados.length > 0);
+
+  let aviso = "";
+  if (buscando) {
+    if (falhou) aviso = "Não foi possível carregar a lista de cidades.";
+    else if (!itens) aviso = "Carregando a lista de cidades.";
+    else if (resultados.length === 0) aviso = "Nenhum município ou estado encontrado.";
+    else if (achados.parecidos) aviso = "Não achamos esse nome. Você quis dizer:";
+  }
 
   function carregar() {
     if (itens) return;
     setFalhou(false);
     carregarIndice().then(setItens, () => setFalhou(true));
+  }
+
+  function marcar(indice: number) {
+    setAtivo(indice);
+    document.getElementById(`${listaId}-${resultados[indice].id}`)?.scrollIntoView({ block: "nearest" });
   }
 
   function abrir(item: ItemBusca) {
@@ -105,10 +118,10 @@ export function Busca({
           if (!mostrar || resultados.length === 0) return;
           if (evento.key === "ArrowDown") {
             evento.preventDefault();
-            setAtivo((atual) => (atual + 1) % resultados.length);
+            marcar((ativo + 1) % resultados.length);
           } else if (evento.key === "ArrowUp") {
             evento.preventDefault();
-            setAtivo((atual) => (atual - 1 + resultados.length) % resultados.length);
+            marcar((ativo - 1 + resultados.length) % resultados.length);
           } else if (evento.key === "Enter") {
             evento.preventDefault();
             abrir(resultados[ativo] ?? resultados[0]);
@@ -117,6 +130,10 @@ export function Busca({
           }
         }}
       />
+      {/* Sempre na página, para o leitor de tela anunciar a mudança. */}
+      <p role="status" className="sr-only">
+        {mostrar && buscando ? `${aviso} ${resultados.length ? quantidade(resultados.length, "opção", "opções") : ""}` : ""}
+      </p>
       {mostrar && (
         <div className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
           {buscando ? null : (
@@ -135,37 +152,43 @@ export function Busca({
               </button>
             </div>
           )}
+          {aviso ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 px-4 py-3 text-sm text-muted-foreground">
+              <p>{aviso}</p>
+              {falhou ? (
+                <button
+                  type="button"
+                  className="min-h-11 font-medium text-primary underline underline-offset-2"
+                  onMouseDown={(evento) => evento.preventDefault()}
+                  onClick={carregar}
+                >
+                  Tentar de novo
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           <ul id={listaId} role="listbox" aria-label={buscando ? "Lugares encontrados" : "Pesquisas recentes"}>
-            {resultados.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-muted-foreground">
-                {falhou
-                  ? "Não foi possível carregar a lista. Tente de novo."
-                  : itens
-                    ? "Nenhum município com esse nome."
-                    : "Carregando a lista de municípios."}
+            {resultados.map((item, indice) => (
+              <li
+                key={item.id}
+                id={`${listaId}-${item.id}`}
+                role="option"
+                aria-selected={indice === ativo}
+                className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-muted ${indice === ativo ? "bg-muted" : ""}`}
+                onMouseDown={(evento) => evento.preventDefault()}
+                onMouseEnter={() => setAtivo(indice)}
+                onClick={() => abrir(item)}
+              >
+                <span>
+                  <span className="block font-medium">{item.nome}</span>
+                  <span className="text-muted-foreground">
+                    {item.tipo === "estado" ? "Estado" : item.uf_nome}
+                    {item.populacao ? ` · ${inteiro(item.populacao)} habitantes` : ""}
+                  </span>
+                </span>
+                <span className="text-muted-foreground">{item.uf}</span>
               </li>
-            ) : (
-              resultados.map((item, indice) => (
-                <li key={item.id} id={`${listaId}-${item.id}`} role="option" aria-selected={indice === ativo}>
-                  <button
-                    type="button"
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-muted ${indice === ativo ? "bg-muted" : ""}`}
-                    onMouseDown={(evento) => evento.preventDefault()}
-                    onMouseEnter={() => setAtivo(indice)}
-                    onClick={() => abrir(item)}
-                  >
-                    <span>
-                      <span className="block font-medium">{item.nome}</span>
-                      <span className="text-muted-foreground">
-                        {item.tipo === "estado" ? "Estado" : item.uf_nome}
-                        {item.populacao ? ` · ${inteiro(item.populacao)} habitantes` : ""}
-                      </span>
-                    </span>
-                    <span className="text-muted-foreground">{item.uf}</span>
-                  </button>
-                </li>
-              ))
-            )}
+            ))}
           </ul>
         </div>
       )}

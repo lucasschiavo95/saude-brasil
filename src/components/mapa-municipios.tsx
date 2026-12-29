@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { caminhoInterno, Link } from "@/components/link";
 import { Input } from "@/components/ui/input";
-import { decimal, inteiro, quantidade, semAcento } from "@/lib/formato";
+import { normalizar } from "@/lib/busca";
+import { decimal, inteiro, quantidade } from "@/lib/formato";
 import type { CaminhoMunicipio } from "@/lib/malha-municipios";
 import { tamanhoMapa } from "@/lib/malha";
 
@@ -45,7 +46,9 @@ function texto(municipio: MunicipioNoMapa, chave: Chave): string {
     return `${municipio.nome}: ${decimal(taxa, 1)} por mil nascidos vivos.`;
   }
   if (chave === "leitos") return `${municipio.nome}: ${decimal(municipio.leitos_sus_por_mil, 2)} leitos SUS por mil habitantes.`;
-  return `${municipio.nome}: ${decimal(municipio.aps_cobertura, 1)}% de cobertura potencial.`;
+  return municipio.aps_cobertura === null
+    ? `${municipio.nome}: sem dado de cobertura.`
+    : `${municipio.nome}: ${decimal(municipio.aps_cobertura, 1)}% de cobertura potencial.`;
 }
 
 function cor(valor: number | null, minimo: number, maximo: number): string {
@@ -70,10 +73,10 @@ export function MapaMunicipios({
   const [busca, setBusca] = useState("");
   const porId = useMemo(() => new Map(municipios.map((municipio) => [municipio.id, municipio])), [municipios]);
   const achados = useMemo(() => {
-    const termo = semAcento(busca.trim());
+    const termo = normalizar(busca);
     if (termo.length < 2) return [];
     return municipios
-      .filter((municipio) => semAcento(municipio.nome).includes(termo))
+      .filter((municipio) => normalizar(municipio.nome).includes(termo))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
       .slice(0, 6);
   }, [busca, municipios]);
@@ -91,6 +94,7 @@ export function MapaMunicipios({
           value={busca}
           onChange={(evento) => setBusca(evento.target.value)}
           placeholder="Digite o nome da cidade"
+          className="h-11 bg-card"
         />
       </label>
       {achados.length > 0 ? (
@@ -118,7 +122,7 @@ export function MapaMunicipios({
             key={item.chave}
             type="button"
             aria-pressed={item.chave === chave}
-            className={`rounded-lg px-3 py-2 text-sm ${item.chave === chave ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/10"}`}
+            className={`min-h-11 rounded-lg px-3 py-2 text-sm ${item.chave === chave ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/10"}`}
             onClick={() => setChave(item.chave)}
           >
             {item.rotulo}
@@ -136,7 +140,7 @@ export function MapaMunicipios({
       <div className="mx-auto w-full max-w-[560px] rounded-xl bg-card p-3 ring-1 ring-foreground/10">
         <svg
           viewBox={`0 0 ${tamanhoMapa.largura} ${tamanhoMapa.altura}`}
-          role="img"
+          role="group"
           aria-label="Mapa dos municípios do estado"
           className="mx-auto block h-auto w-full max-w-[520px]"
         >

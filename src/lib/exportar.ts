@@ -30,8 +30,21 @@ function baixar(arquivo: Blob, nome: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export function baixarCsv(titulo: string, cabecalho: string[], linhas: Celula[][]) {
-  baixar(new Blob([csv(cabecalho, linhas)], { type: "text/csv;charset=utf-8" }), `${nomeDeArquivo(titulo)}.csv`);
+export type Tabela = {
+  titulo: string;
+  cabecalho: string[];
+  linhas: Celula[][];
+  fonte: string;
+  observacao: string;
+};
+
+/** Fonte e ressalva vão em toda linha: a planilha circula sem a página e continua fácil de filtrar. */
+export function csvComFonte({ cabecalho, linhas, fonte, observacao }: Tabela): string {
+  return csv([...cabecalho, "fonte", "observacao"], linhas.map((linha) => [...linha, fonte, observacao]));
+}
+
+export function baixarCsv(tabela: Tabela) {
+  baixar(new Blob([csvComFonte(tabela)], { type: "text/csv;charset=utf-8" }), `${nomeDeArquivo(tabela.titulo)}.csv`);
 }
 
 export type Imagem = {

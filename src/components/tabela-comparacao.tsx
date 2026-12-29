@@ -6,7 +6,8 @@ import { Baixar } from "@/components/acoes";
 import { Link } from "@/components/link";
 import type { LinhaComparacao } from "@/lib/comparacao";
 import { quantidade } from "@/lib/formato";
-import { formatar, type Formato } from "@/lib/indicadores";
+import type { Tabela } from "@/lib/exportar";
+import { formatar, REVISAVEL, type Formato } from "@/lib/indicadores";
 
 type Medida = {
   campo: "tmi_2025" | "tmn_2025" | "tm5_2025" | "baixo_peso_pct_2025" | "cesareas_pct_2025" | "leitos_sus_por_mil" | "aps_cobertura" | "gasto_municipal_por_habitante";
@@ -36,18 +37,20 @@ export function taxaComparavel(linha: LinhaComparacao): boolean {
   return Boolean(linha.nascidos_2025) && !poucosNascimentos(linha) && linha.tmi_2025 !== null;
 }
 
-function tabelaParaBaixar(linhas: LinhaComparacao[]): [string, string[], (string | number | null)[][]] {
+function tabelaParaBaixar(linhas: LinhaComparacao[]): Tabela {
   const nomes = { tmi_2025: "mortalidade_infantil_2025", tmn_2025: "mortalidade_neonatal_2025", tm5_2025: "mortalidade_menores5_2025", aps_cobertura: "cobertura_aps", gasto_municipal_por_habitante: "gasto_prefeituras_por_habitante" };
-  return [
-    `Saúde em 2025, ${linhas.map((linha) => linha.nome).join(" e ")}`,
-    ["lugar", "nascidos_2025", "obitos_infantis_2025", ...MEDIDAS.map(({ campo }) => (campo in nomes ? nomes[campo as keyof typeof nomes] : campo))],
-    linhas.map((linha) => [
+  return {
+    titulo: `Saúde em 2025, ${linhas.map((linha) => linha.nome).join(" e ")}`,
+    cabecalho: ["lugar", "nascidos_2025", "obitos_infantis_2025", ...MEDIDAS.map(({ campo }) => (campo in nomes ? nomes[campo as keyof typeof nomes] : campo))],
+    linhas: linhas.map((linha) => [
       linha.nome,
       linha.nascidos_2025,
       linha.obitos_infantis_2025,
       ...MEDIDAS.map((medida) => (medida.porNascidos && !taxaComparavel(linha) ? null : linha[medida.campo])),
     ]),
-  ];
+    fonte: "SIM, Sinasc, CNES e Relatórios da APS, Ministério da Saúde; Siconfi, Tesouro Nacional; IBGE",
+    observacao: `Taxa vazia: menos de 300 nascidos vivos no município. O gasto é o das prefeituras. ${REVISAVEL}`,
+  };
 }
 
 /** Um indicador por linha e um lugar por coluna; cada linha de barras tem a sua própria escala. */

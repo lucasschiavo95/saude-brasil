@@ -1,85 +1,108 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { semAcento } from "@/lib/formato";
+import { procurar, type ItemBusca } from "@/lib/busca";
 
-export type OpcaoLugar = {
-  chave: string;
-  nome: string;
-  detalhe: string;
-};
+function rotuloDe(item: ItemBusca | undefined): string {
+  if (!item) return "";
+  return item.tipo === "municipio" ? `${item.nome} (${item.uf})` : item.nome;
+}
 
 export function EscolherLugar({
   rotulo,
   opcoes,
   valor,
+  exceto,
   onEscolher,
 }: {
   rotulo: string;
-  opcoes: OpcaoLugar[];
+  opcoes: ItemBusca[];
   valor: string;
+  /** Lugar já escolhido no outro campo. */
+  exceto: string;
   onEscolher: (chave: string) => void;
 }) {
-  const escolhida = opcoes.find((opcao) => opcao.chave === valor);
-  const [termo, setTermo] = useState(escolhida?.nome ?? "");
-  const [aberto, setAberto] = useState(false);
+  const id = useId();
+  const escolhido = rotuloDe(opcoes.find((opcao) => opcao.id === valor));
+  // Só existe enquanto a pessoa digita; fora disso o campo mostra o lugar escolhido.
+  const [termo, setTermo] = useState<string | null>(null);
+  const [ativo, setAtivo] = useState(0);
+  const { lugares, parecidos, repetido } = useMemo(() => {
+    const achados = procurar(opcoes, termo ?? "");
+    const lugares = achados.lugares.filter((lugar) => lugar.id !== exceto);
+    return { parecidos: achados.parecidos, lugares, repetido: achados.lugares.length > 0 && lugares.length === 0 };
+  }, [opcoes, termo, exceto]);
+  const mostrar = (termo ?? "").trim().length >= 2;
 
-  const resultados = useMemo(() => {
-    const busca = semAcento(termo.trim());
-    if (busca.length < 2) return [];
-    return opcoes
-      .map((opcao) => {
-        const nome = semAcento(opcao.nome);
-        const curto = nome.replace(/ \([a-z]{2}\)$/, "");
-        let nota = 9;
-        if (curto === busca || nome === busca || opcao.chave.toLowerCase() === busca) nota = 0;
-        else if (curto.startsWith(busca) || nome.startsWith(busca)) nota = 1;
-        else if (nome.includes(busca) || semAcento(opcao.detalhe).includes(busca)) nota = 2;
-        return { opcao, nota };
-      })
-      .filter((linha) => linha.nota < 9)
-      .sort((a, b) => a.nota - b.nota || a.opcao.nome.localeCompare(b.opcao.nome, "pt-BR"))
-      .slice(0, 8)
-      .map((linha) => linha.opcao);
-  }, [opcoes, termo]);
+  function marcar(indice: number) {
+    setAtivo(indice);
+    document.getElementById(`${id}-${lugares[indice].id}`)?.scrollIntoView({ block: "nearest" });
+  }
+
+  function escolher(lugar: ItemBusca) {
+    setTermo(null);
+    setAtivo(0);
+    onEscolher(lugar.id);
+  }
 
   return (
-    <label className="relative flex flex-col gap-1 text-sm">
-      {rotulo}
+    <div className="relative flex flex-col gap-1 text-sm">
+      <label htmlFor={`${id}-campo`}>{rotulo}</label>
       <Input
-        value={termo}
+        id={`${id}-campo`}
+        role="combobox"
+        aria-expanded={mostrar}
+        aria-controls={`${id}-lista`}
+        aria-autocomplete="list"
+        aria-activedescendant={mostrar && lugares[ativo] ? `${id}-${lugares[ativo].id}` : undefined}
+        value={termo ?? escolhido}
         placeholder="Brasil, um estado ou um município"
         className="h-11 bg-card"
         autoComplete="off"
+        // Já selecionado, o nome anterior some quando a pessoa começa a digitar.
+        onFocus={(evento) => evento.target.select()}
         onChange={(evento) => {
           setTermo(evento.target.value);
-          setAberto(true);
+          setAtivo(0);
         }}
-        onFocus={() => setAberto(true)}
-        onBlur={() => window.setTimeout(() => setAberto(false), 120)}
+        onBlur={() => setTermo(null)}
+        onKeyDown={(evento) => {
+          if (evento.key === "Escape") {
+            setTermo(null);
+          } else if (mostrar && lugares.length > 0 && ["ArrowDown", "ArrowUp", "Enter"].includes(evento.key)) {
+            evento.preventDefault();
+            if (evento.key === "Enter") escolher(lugares[ativo] ?? lugares[0]);
+            else marcar((ativo + (evento.key === "ArrowDown" ? 1 : lugares.length - 1)) % lugares.length);
+          }
+        }}
       />
-      {aberto && resultados.length > 0 && (
-        <ul className="absolute top-full z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
-          {resultados.map((opcao) => (
-            <li key={opcao.chave}>
-              <button
-                type="button"
-                className="flex w-full flex-col px-3 py-2 text-left hover:bg-muted"
+      {mostrar && (
+        <div className="absolute top-full z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl bg-card shadow-lg ring-1 ring-foreground/10">
+          {lugares.length === 0 || parecidos ? (
+            <p role="status" className="px-3 py-3 text-muted-foreground">
+              {repetido ? "Esse lugar já está no outro campo." : lugares.length === 0 ? "Nenhum município ou estado encontrado." : "Não achamos esse nome. Você quis dizer:"}
+            </p>
+          ) : null}
+          <ul id={`${id}-lista`} role="listbox" aria-label={rotulo}>
+            {lugares.map((lugar, indice) => (
+              <li
+                key={lugar.id}
+                id={`${id}-${lugar.id}`}
+                role="option"
+                aria-selected={indice === ativo}
+                className={`flex min-h-11 cursor-pointer flex-col px-3 py-2 hover:bg-muted ${indice === ativo ? "bg-muted" : ""}`}
                 onMouseDown={(evento) => evento.preventDefault()}
-                onClick={() => {
-                  setTermo(opcao.nome);
-                  setAberto(false);
-                  onEscolher(opcao.chave);
-                }}
+                onMouseEnter={() => setAtivo(indice)}
+                onClick={() => escolher(lugar)}
               >
-                <span className="font-medium">{opcao.nome}</span>
-                <span className="text-muted-foreground">{opcao.detalhe}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                <span className="font-medium">{rotuloDe(lugar)}</span>
+                <span className="text-muted-foreground">{lugar.uf_nome}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </label>
+    </div>
   );
 }

@@ -1,22 +1,25 @@
 import { Baixar } from "@/components/acoes";
 import { Expandir } from "@/components/expandir";
 import { decimal, inteiro } from "@/lib/formato";
+import { REVISAVEL } from "@/lib/indicadores";
 
 export type Parte = { id: string; nome: string; cid: string; quantidade: number };
 
 /** Maiores partes de um total em barras, com a tabela completa logo abaixo. */
 export function BarrasPartes({
   titulo,
-  rodape,
+  fonte,
+  ressalva,
   partes,
   total,
   populacao,
   base,
   textos,
 }: {
-  /** Título e rodapé da imagem baixada. */
+  /** Título, fonte e ressalva da imagem e da tabela baixadas. */
   titulo: string;
-  rodape: string[];
+  fonte: string;
+  ressalva?: string | null;
   partes: Parte[];
   total: number;
   populacao: number | null;
@@ -87,19 +90,21 @@ export function BarrasPartes({
               valor: parte.quantidade,
               texto: `${decimal((parte.quantidade / total) * 100, 1)}%`,
             })),
-            rodape: [...rodape, "Dados de 2025 ainda podem ser revistos pela fonte."],
+            rodape: [...(ressalva ? [ressalva] : []), REVISAVEL, `Fonte: ${fonte}.`],
           })}
-          tabela={() => [
+          tabela={() => ({
             titulo,
-            ["grupo", "cid", "quantidade", "parte_do_total_pct", `taxa_por_${base}_habitantes`],
-            partes.map((parte) => [
+            cabecalho: ["grupo", "cid", "quantidade", "parte_do_total_pct", `taxa_por_${base}_habitantes`],
+            linhas: partes.map((parte) => [
               parte.nome,
               parte.cid,
               parte.quantidade,
               Math.round((parte.quantidade / total) * 1000) / 10,
               populacao ? Math.round((parte.quantidade / populacao) * base * 10) / 10 : null,
             ]),
-          ]}
+            fonte: `${fonte}, 2025, e IBGE`,
+            observacao: [titulo, ressalva, REVISAVEL].filter(Boolean).join(" · "),
+          })}
         />
       </div>
     </div>

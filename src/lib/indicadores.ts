@@ -65,6 +65,8 @@ export const INDICADORES: IndicadorEstado[] = [
   },
 ];
 
+export const REVISAVEL = "Dados de 2025 ainda podem ser revistos pela fonte.";
+
 export type Ordem = "maior" | "menor" | "nome";
 export type Selecao = { indicador: IndicadorEstado; ano: number; regiao: Regiao | null; ordem: Ordem };
 

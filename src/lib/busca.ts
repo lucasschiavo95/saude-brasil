@@ -40,30 +40,44 @@ export function expandirIndice(indice: IndiceCompacto): ItemBusca[] {
   ];
 }
 
-function pontos(nome: string, busca: string): number {
-  if (nome === busca) return 0;
-  if (nome.startsWith(busca)) return 1;
-  if (nome.includes(busca)) return 2;
-  return 9;
+/** "Olho d'Água", "olho dagua" e "OLHO D AGUA" têm de se encontrar; hífen, barra e vírgula contam como espaço. */
+export function normalizar(texto: string): string {
+  return semAcento(texto)
+    .replace(/['’´`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
-export function buscarMunicipios(itens: ItemBusca[], termo: string, limite = 8): ItemBusca[] {
-  const busca = semAcento(termo.trim());
-  if (busca.length < 2) return [];
+type Chaves = { nome: string; junto: string; uf: string; estado: string };
+const chaves = new WeakMap<ItemBusca, Chaves>();
 
-  return itens
-    .map((item) => {
-      const nome = semAcento(item.nome);
-      const estado = semAcento(item.uf_nome);
-      const comUf = `${nome} ${item.uf.toLowerCase()}`;
-      let nota = pontos(nome, busca);
-      if (item.tipo === "estado" && (nome === busca || item.uf.toLowerCase() === busca)) nota = 0;
-      if (nota === 9 && (comUf.includes(busca) || estado === busca || item.uf.toLowerCase() === busca)) {
-        nota = 3;
-      }
-      return { item, nota };
-    })
-    .filter((linha) => linha.nota < 9)
+function chavesDe(item: ItemBusca): Chaves {
+  let guardada = chaves.get(item);
+  if (!guardada) {
+    const nome = normalizar(item.nome);
+    guardada = { nome, junto: nome.replaceAll(" ", ""), uf: item.uf.toLowerCase(), estado: normalizar(item.uf_nome) };
+    chaves.set(item, guardada);
+  }
+  return guardada;
+}
+
+const FORA = 9;
+
+function pontos(item: ItemBusca, busca: string): number {
+  const { nome, junto, uf, estado } = chavesDe(item);
+  if (nome === busca || (item.tipo === "estado" && uf === busca)) return 0;
+  if (nome.startsWith(busca)) return 1;
+  // A sigla vem antes do nome que só tem essas letras no meio: "rj" é do Rio de Janeiro, e não São Borja.
+  if (uf === busca || estado === busca) return 2;
+  if (nome.includes(busca)) return 3;
+  if (`${nome} ${uf}`.includes(busca) || `${nome} ${estado}`.includes(busca)) return 4;
+  // "santa rita mg": começo do nome e a sigla.
+  if (busca.endsWith(` ${uf}`) && nome.startsWith(busca.slice(0, -3))) return 4;
+  return junto.includes(busca.replaceAll(" ", "")) ? 5 : FORA;
+}
+
+function naOrdem(notas: { item: ItemBusca; nota: number }[], limite: number): ItemBusca[] {
+  return notas
     .sort((a, b) => {
       if (a.nota !== b.nota) return a.nota - b.nota;
       if (a.item.tipo !== b.item.tipo) return a.item.tipo === "estado" ? -1 : 1;
@@ -71,4 +85,47 @@ export function buscarMunicipios(itens: ItemBusca[], termo: string, limite = 8):
     })
     .slice(0, limite)
     .map((linha) => linha.item);
+}
+
+export function buscarMunicipios(itens: ItemBusca[], termo: string, limite = 8): ItemBusca[] {
+  const busca = normalizar(termo);
+  if (busca.length < 2) return [];
+  return naOrdem(itens.map((item) => ({ item, nota: pontos(item, busca) })).filter(({ nota }) => nota < FORA), limite);
+}
+
+/** Quantas letras trocar, pôr, tirar ou inverter para ir de um texto ao outro. */
+function diferenca(a: string, b: string): number {
+  let antes: number[] = [];
+  let linha = Array.from({ length: b.length + 1 }, (_, coluna) => coluna);
+  for (let i = 1; i <= a.length; i++) {
+    const nova = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const troca = linha[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      nova[j] = Math.min(linha[j] + 1, nova[j - 1] + 1, troca);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) nova[j] = Math.min(nova[j], antes[j - 2] + 1);
+    }
+    antes = linha;
+    linha = nova;
+  }
+  return linha[b.length];
+}
+
+/** Para quem errou uma ou duas letras: "belo horisonte", "florianopilis". */
+function buscarParecidos(itens: ItemBusca[], termo: string, limite = 5): ItemBusca[] {
+  const busca = normalizar(termo);
+  if (busca.length < 4) return [];
+  const aceito = busca.length < 8 ? 1 : 2;
+  return naOrdem(
+    itens
+      .filter((item) => Math.abs(chavesDe(item).nome.length - busca.length) <= aceito)
+      .map((item) => ({ item, nota: diferenca(busca, chavesDe(item).nome) }))
+      .filter(({ nota }) => nota <= aceito),
+    limite,
+  );
+}
+
+/** Resultado da busca; sem nenhum, os nomes parecidos. */
+export function procurar(itens: ItemBusca[], termo: string): { lugares: ItemBusca[]; parecidos: boolean } {
+  const lugares = buscarMunicipios(itens, termo);
+  return lugares.length ? { lugares, parecidos: false } : { lugares: buscarParecidos(itens, termo), parecidos: true };
 }

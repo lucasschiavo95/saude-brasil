@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { avisoArboviroses, avisoCausas } from "../src/lib/avisos";
-import { csv, nomeDeArquivo } from "../src/lib/exportar";
+import { csv, csvComFonte, nomeDeArquivo } from "../src/lib/exportar";
 import { comRecente, lerRecentes } from "../src/lib/recentes";
 
 const lugar = (id: string) => ({ id, nome: id, uf: "SP", uf_nome: "São Paulo", populacao: 1, href: `/municipio/${id}` });
@@ -32,4 +32,9 @@ test("o aviso só aparece onde muda a leitura", () => {
   assert.match(avisoCausas(20, 100) ?? "", /^20,0%/);
   assert.equal(avisoCausas(5, 100), null);
   assert.equal(avisoCausas(20, 40), null);
+});
+
+test("a tabela baixada leva a fonte e a ressalva em cada linha", () => {
+  const texto = csvComFonte({ titulo: "t", cabecalho: ["lugar"], linhas: [["Acre"], ["Pará"]], fonte: "SIM", observacao: "Pode mudar, sim." });
+  assert.equal(texto, '\uFEFFlugar,fonte,observacao\nAcre,SIM,"Pode mudar, sim."\nPará,SIM,"Pode mudar, sim."\n');
 });

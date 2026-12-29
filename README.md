@@ -23,9 +23,9 @@ Os números vêm de fontes oficiais abertas. A página Como ler explica cada con
 - Comparar os 27 estados em gráfico, por indicador, ano e região, e ordenar a tabela por qualquer coluna; o link guarda a escolha
 - Ver o mapa dos estados e, em cada estado, o mapa dos municípios, com busca pelo nome da cidade
 - Comparar 2024 e 2025 na página do município
-- Buscar qualquer município ou estado e abrir a página
+- Buscar qualquer município ou estado e abrir a página, mesmo com erro de digitação
 - Comparar dois lugares lado a lado, ver a diferença das taxas e compartilhar essa comparação por um link
-- Baixar os gráficos em imagem, já com a fonte e as ressalvas, e os números em tabela
+- Baixar os gráficos em imagem, já com a fonte e as ressalvas, e os números em tabela, com a fonte em cada linha
 - Voltar às últimas cidades pesquisadas, guardadas só no navegador
 - Ver o aviso junto do número quando ele é parcial, como a dengue no Espírito Santo
 - Ver o ranking nacional dos municípios com pelo menos 300 nascidos vivos
