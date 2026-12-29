@@ -30,7 +30,7 @@ export default function DoencasPage() {
           <div className="mt-2 flex flex-col gap-2">
             <p>
               As bases de dengue foram atualizadas em {doencas.atualizacao_dengue}; as de chikungunya, em{" "}
-              {doencas.atualizacao_chikungunya}; e as de zika, em {doencas.atualizacao_zika}. Os demais arquivos do SINAN foram
+              {doencas.atualizacao_chikungunya}; e as de zika, em {doencas.atualizacao_zika}. Os demais arquivos do Sinan foram
               coletados em {doencas.sinan_extracao}.
             </p>
             <p>

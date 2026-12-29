@@ -66,11 +66,11 @@ export function TabelaComparacao({ linhas, referencias, acoes }: { linhas: Linha
         <table className="w-full table-fixed text-sm">
           <thead>
             <tr className="border-b align-bottom">
-              <th scope="col" className="w-[34%] px-3 py-3 text-left font-medium text-muted-foreground sm:px-4">
+              <th scope="col" className="w-[32%] px-3 py-3 text-left font-medium text-muted-foreground sm:px-4">
                 Indicador
               </th>
               {linhas.map((linha) => (
-                <th key={linha.chave} scope="col" className="px-2 py-3 text-left font-medium break-words sm:px-4 sm:text-base">
+                <th key={linha.chave} scope="col" className="px-1 py-3 text-left text-xs font-medium hyphens-auto break-words sm:px-4 sm:text-base">
                   <Link href={linha.href} className="hover:underline">
                     {linha.nome}
                   </Link>
@@ -93,9 +93,11 @@ export function TabelaComparacao({ linhas, referencias, acoes }: { linhas: Linha
                     </span>
                   </th>
                   {valores.map((valor, indice) => (
-                    <td key={linhas[indice].chave} className="px-2 py-3 sm:px-4">
+                    <td key={linhas[indice].chave} className="px-1 py-3 sm:px-4">
                       {valor === null && medida.porNascidos && poucosNascimentos(linhas[indice]) ? (
                         <span className="text-xs text-muted-foreground">poucos nascimentos</span>
+                      ) : valor === null ? (
+                        <span className="text-xs text-muted-foreground">sem dado</span>
                       ) : (
                         <span className="font-medium tabular-nums sm:text-base">{formatar(valor, medida.formato)}</span>
                       )}
@@ -112,7 +114,7 @@ export function TabelaComparacao({ linhas, referencias, acoes }: { linhas: Linha
                 Registros em 2025
               </th>
               {linhas.map((linha) => (
-                <td key={linha.chave} className="px-2 py-3 text-xs text-muted-foreground sm:px-4 sm:text-sm">
+                <td key={linha.chave} className="px-1 py-3 text-xs text-muted-foreground sm:px-4 sm:text-sm">
                   {quantidade(linha.obitos_infantis_2025, "óbito infantil", "óbitos infantis")} e{" "}
                   {quantidade(linha.nascidos_2025, "nascido vivo", "nascidos vivos")}
                 </td>

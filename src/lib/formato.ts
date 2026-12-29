@@ -56,6 +56,8 @@ export function margemDaTaxa(obitos: number, nascidos: number): string | null {
   const faixa = faixaPoisson(obitos);
   const baixo = (faixa.baixo / nascidos) * 1000;
   const alto = (faixa.alto / nascidos) * 1000;
+  // Com pouquíssimos nascimentos, o limite passaria de mil mortes por mil nascidos: não há margem que sirva.
+  if (alto > 1000) return null;
   return `A margem aproximada de 95% vai de ${decimal(baixo, 1)} a ${decimal(alto, 1)} por mil nascidos vivos.`;
 }
 
@@ -72,7 +74,9 @@ export function taxaEmPalavras(taxa: number | null, idade: string, ano: number):
 export function pesoInformado(informados: number, nascidos: number): string | null {
   if (nascidos <= 0) return null;
   const pct = (informados / nascidos) * 100;
-  return `Peso informado em ${decimal(pct, 1)}% dos nascimentos: ${inteiro(informados)} de ${inteiro(nascidos)}.`;
+  // “100,0%” só quando nenhum ficou de fora.
+  const parte = informados < nascidos && pct >= 99.95 ? "mais de 99,9" : decimal(pct, 1);
+  return `Peso informado em ${parte}% dos nascimentos: ${inteiro(informados)} de ${inteiro(nascidos)}.`;
 }
 
 export function porCemMil(casos: number, populacao: number | null | undefined): number | null {

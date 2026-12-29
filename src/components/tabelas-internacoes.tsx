@@ -45,8 +45,8 @@ export function TabelasInternacoes({
       <div>
         <Titulo className="font-heading text-2xl">{titulo}</Titulo>
         <p className="mt-2 text-sm text-muted-foreground">
-          Internações do SUS pelo município de residência, na competência de processamento de 2025. A conta deixa de fora
-          a AIH de continuação da longa permanência. Transferência e reinternação entram de novo.{" "}
+          Internações pagas pelo SUS, contadas na cidade onde a pessoa mora. Quem foi transferido ou voltou a se internar
+          conta de novo, então o número não é o de pessoas. O ano é o do processamento, que em geral acompanha o da alta.{" "}
           <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler estas contas
           </Link>
@@ -77,8 +77,8 @@ export function TabelasInternacoes({
         </div>
       </div>
       <p className="text-sm text-muted-foreground">
-        Valor aprovado das AIH em 2025: {reais(lugar.valor_2025)}. Esse valor é a produção aprovada, e não o repasse
-        efetivo ao hospital.
+        Valor aprovado das internações em 2025: {reais(lugar.valor_2025)}. É o valor da produção aprovada, e não o que foi
+        de fato repassado ao hospital.
       </p>
       <Fonte itens={["sih", "populacao"]} />
       <div id="diagnosticos" className="flex scroll-mt-36 flex-col gap-3">
@@ -101,7 +101,7 @@ export function TabelasInternacoes({
         />
       </div>
       <p className="text-sm text-muted-foreground">
-        O diagnóstico é o principal da AIH. Em cidade pequena, poucas internações mudam muito a taxa. O painel não monta
+        O motivo é o diagnóstico principal registrado na internação. Em cidade pequena, poucas internações mudam muito a taxa. O painel não monta
         ranking nacional de municípios por internação.
       </p>
     </section>

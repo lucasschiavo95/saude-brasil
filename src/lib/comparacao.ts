@@ -1,4 +1,5 @@
 import { municipios, municipiosDaUf, painel } from "@/lib/dados";
+import { doEstado } from "@/lib/lugares";
 import type { Estado, Municipio } from "@/lib/tipos";
 
 export type LinhaComparacao = {
@@ -94,7 +95,7 @@ export function posicaoNoEstado(municipio: Municipio): { posicao: number; total:
 export function frasePosicao(municipio: Municipio, estado: Estado | undefined): string | null {
   const posicao = posicaoNoEstado(municipio);
   if (!posicao || !estado) return null;
-  return `Entre os municípios de ${estado.nome} com pelo menos 300 nascidos vivos, esta taxa é a ${posicao.posicao}ª maior de ${posicao.total}.`;
+  return `Entre os municípios ${doEstado(estado.sigla, estado.nome)} com pelo menos 300 nascidos vivos, esta taxa é a ${posicao.posicao}ª maior de ${posicao.total}.`;
 }
 
 export function cidadesParecidas(municipio: Municipio, limite = 5): Municipio[] {

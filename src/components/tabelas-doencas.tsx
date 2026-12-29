@@ -91,7 +91,7 @@ export function TabelasDoencas({
   const periodoHiv = periodoAte(catalogo.sinan_hiv_aids_metadados.mes_final_2024);
   const seriesHiv = [
     { nome: "HIV", ano2023: hiv.hiv_2023, periodo2023: hiv.hiv_2023_periodo, periodo2024: hiv.hiv_2024_periodo },
-    { nome: "Aids, origem SINAN", ano2023: hiv.aids_2023, periodo2023: hiv.aids_2023_periodo, periodo2024: hiv.aids_2024_periodo },
+    { nome: "Aids, registrada no Sinan", ano2023: hiv.aids_2023, periodo2023: hiv.aids_2023_periodo, periodo2024: hiv.aids_2024_periodo },
   ];
 
   return (
@@ -243,9 +243,9 @@ export function TabelasDoencas({
         <div>
           <p className="mt-1 text-sm text-muted-foreground">
             Notificação é o registro de um caso suspeito ou confirmado, feito pelo serviço de saúde. Nem toda notificação é
-            confirmada depois. Os registros são do SINAN, de 2024 e 2025. A taxa é de notificações por 100 mil habitantes, e não de casos
+            confirmada depois. Os registros são do Sinan, de 2024 e 2025. A taxa é de notificações por 100 mil habitantes, e não de casos
             confirmados. Os arquivos preliminares podem mudar. A confirmação e o óbito só aparecem quando o arquivo traz essas
-            informações. Quando o arquivo de 2025 não cobre o ano todo, a linha avisa e não traz taxa.
+            informações. Quando o arquivo de 2025 não cobre o ano todo, a linha avisa e não traz taxa. O traço (—) marca o que o arquivo não informa.
           </p>
         </div>
         <ul className="flex flex-col gap-3 md:hidden">
@@ -337,7 +337,7 @@ export function TabelasDoencas({
         <div>
           <p className="mt-1 text-sm text-muted-foreground">
             Casos por ano de diagnóstico e município de residência. HIV soma as fichas de adultos e crianças. A série de aids
-            conta apenas registros cuja origem é o SINAN. As duas séries são apresentadas separadas e não devem ser somadas,
+            conta apenas registros cuja origem é o Sinan. As duas séries são apresentadas separadas e não devem ser somadas,
             pois descrevem etapas diferentes da epidemia. O arquivo de 2024 só vai até junho, então compare apenas as colunas de{" "}
             {periodoHiv}, que contam os casos diagnosticados e notificados nesses meses. O total de 2023 inclui também os casos
             notificados depois. Os dados são preliminares, e não há arquivo nacional de 2025 nesta coleta. O boletim nacional mais recente também combina HIV com Siscel/Siclom e aids com SIM, Siscel/Siclom; seus totais podem diferir.

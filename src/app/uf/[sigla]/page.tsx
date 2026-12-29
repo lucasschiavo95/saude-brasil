@@ -18,6 +18,7 @@ import { internacoesDoEstado } from "@/lib/internacoes";
 import { caminhosDoEstado } from "@/lib/malha-municipios";
 import { decimal, inteiro, quantidade, reais } from "@/lib/formato";
 import { despesaLiquidada } from "@/lib/gasto";
+import { doEstado, noEstado } from "@/lib/lugares";
 import { metadadosDoLugar } from "@/lib/metadados";
 
 export function generateStaticParams() {
@@ -152,7 +153,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
           </div>
         )}
         <Link href={`/municipios?uf=${estado.sigla}&ordem=mortalidade#lista`} className="text-sm font-medium text-primary underline underline-offset-2">
-          Ver todos os municípios de {estado.nome}
+          Ver todos os municípios {doEstado(estado.sigla, estado.nome)}
         </Link>
       </section>
 
@@ -172,7 +173,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
               <p className="font-heading text-2xl">{reais(estado.gasto_estado_2025)}</p>
               <p className="text-sm text-muted-foreground">
                 {estado.gasto_estado_por_habitante_2025 === null
-                  ? "Sem declaração"
+                  ? "Sem declaração de 2025 no Siconfi"
                   : `${reais(estado.gasto_estado_por_habitante_2025)} por habitante`}
               </p>
             </div>
@@ -227,13 +228,13 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
 
       {doencas && (
         <div id="doencas" className="scroll-mt-36">
-          <QuadroDoencas lugar={doencas} nome={estado.nome} uf={estado.sigla} populacao={estado.populacao} titulo={`Doenças e causas de morte em ${estado.nome}, 2025`} />
+          <QuadroDoencas lugar={doencas} nome={estado.nome} uf={estado.sigla} populacao={estado.populacao} titulo={`Doenças e causas de morte ${noEstado(estado.sigla, estado.nome)}, 2025`} />
         </div>
       )}
 
       {internacoes && (
         <div id="internacoes" className="scroll-mt-36">
-          <QuadroInternacoes lugar={internacoes} nome={estado.nome} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
+          <QuadroInternacoes lugar={internacoes} nome={estado.nome} populacao={estado.populacao} titulo={`Internações do SUS ${noEstado(estado.sigla, estado.nome)}, 2025`} />
         </div>
       )}
     </div>

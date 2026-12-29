@@ -116,7 +116,7 @@ python3 scripts/contar_internacoes.py
 python3 scripts/testar_dados.py
 ```
 
-`baixar.sh` grava os arquivos grandes em `/tmp/saude-raw`. Os arquivos de AIH ficam em `/tmp/saude-raw/sih`. Para ler os arquivos DBC do SIH e do SINAN, instale `pyreaddbc` e `dbfread`. O gasto de todos os municípios leva alguns minutos, porque o Siconfi responde um ente de cada vez. A contagem das internações e das notificações do SINAN também leva alguns minutos. Os microdados DBC do SINAN são baixados pelo [espelho S3 do FTP do DATASUS](https://rfsaldanha.github.io/data-projects/s3-datasus-ftp-mirror.html).
+`baixar.sh` grava os arquivos grandes em `/tmp/saude-raw`. Os arquivos de AIH ficam em `/tmp/saude-raw/sih`. Para ler os arquivos DBC do SIH e do Sinan, instale `pyreaddbc` e `dbfread`. O gasto de todos os municípios leva alguns minutos, porque o Siconfi responde um ente de cada vez. A contagem das internações e das notificações do Sinan também leva alguns minutos. Os microdados DBC do Sinan são baixados pelo [espelho S3 do FTP do DATASUS](https://rfsaldanha.github.io/data-projects/s3-datasus-ftp-mirror.html).
 
 ## Como citar
 
@@ -138,9 +138,9 @@ O código deste repositório está sob a licença MIT. Os números oficiais cont
 | Dengue | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
 | Chikungunya | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
 | Zika | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
-| Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida/congênita/gestacional e leptospirose | Microdados do SINAN/DATASUS de 2024 e 2025; arquivos consultados em 28 de dezembro de 2026. Leptospirose: arquivo final de 2024 e preliminar de 2025; demais agravos: arquivos preliminares |
-| HIV e aids | Microdados SINAN/DATASUS de 2023 e 2024, agregados pelo ano de diagnóstico e município de residência. Para aids, só entra origem SINAN; os anos são preliminares; não há DBC nacional de 2025 e a carga de 2024 pode não incluir atualizações posteriores |
-| Febre amarela | Não incluída: a base da CGARB conta confirmados por local provável de infecção e combina fontes além do SINAN, sem município de residência |
+| Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida/congênita/gestacional e leptospirose | Microdados do Sinan/DATASUS de 2024 e 2025; arquivos consultados em 28 de dezembro de 2026. Leptospirose: arquivo final de 2024 e preliminar de 2025; demais agravos: arquivos preliminares |
+| HIV e aids | Microdados Sinan/DATASUS de 2023 e 2024, agregados pelo ano de diagnóstico e município de residência. Para aids, só entra origem Sinan; os anos são preliminares; não há DBC nacional de 2025 e a carga de 2024 pode não incluir atualizações posteriores |
+| Febre amarela | Não incluída: a base da CGARB conta confirmados por local provável de infecção e combina fontes além do Sinan, sem município de residência |
 | Internações do SUS | SIH/SUS, Ministério da Saúde, arquivos reduzidos de AIH, competência de 2024 e de 2025 |
 | Nascidos vivos | Sinasc, Ministério da Saúde, 2024 e 2025 |
 | Série estimada de mortalidade | Ripsa, Portal de Dados Abertos do SUS |
@@ -155,9 +155,9 @@ O código deste repositório está sob a licença MIT. Os números oficiais cont
 - A taxa municipal usa o registro do SIM e do Sinasc. A série da Ripsa usa estimativa com correção de sub-registro. Não misture as duas.
 - A mortalidade neonatal conta os primeiros 28 dias. Peso, gestação, pré-natal e tipo de parto usam só os nascimentos com aquele campo preenchido.
 - Os arquivos de óbitos e nascimentos de 2025 foram atualizados em 18 de dezembro de 2026 e ainda podem ser revistos. Os de dengue, chikungunya e zika foram atualizados em 26 de dezembro de 2026.
-- Casos prováveis são notificações suspeitas não descartadas. Confirmação e óbito pelo agravo seguem a classificação final e o desfecho registrados no Sinan. A incidência usa o município de residência e a população do IBGE em 2025.
+- Casos prováveis são notificações suspeitas não descartadas. Confirmação e óbito pelo agravo seguem a classificação final e o desfecho registrados no Sinan. A taxa de casos prováveis usa o município de residência e a população do IBGE em 2025.
 - Desde 2020, o Espírito Santo também registra arboviroses no e-SUS Vigilância em Saúde. Os arquivos usados no painel trazem dengue e chikungunya do Sinan Online e zika do Sinan Net; eles não incluem os registros adicionais do e-SUS.
-- Para as demais doenças, a tabela conta notificações do SINAN, descarta os registros marcados como duplicidade e mostra confirmações e óbitos somente quando o arquivo tem esses campos. A taxa exibida é de notificações por 100 mil habitantes, não incidência de casos confirmados. Os microdados preliminares podem ser revistos, e uma notificação não equivale necessariamente a uma pessoa única.
+- Para as demais doenças, a tabela conta notificações do Sinan, descarta os registros marcados como duplicidade e mostra confirmações e óbitos somente quando o arquivo tem esses campos. A taxa exibida é de notificações por 100 mil habitantes, não de casos confirmados. Os microdados preliminares podem ser revistos, e uma notificação não equivale necessariamente a uma pessoa única.
 - A malária do painel vem do Sinan e cobre só os estados de fora da região amazônica. No Acre, Amazonas, Amapá, Maranhão, Mato Grosso, Pará, Rondônia, Roraima e Tocantins, ela é notificada no Sivep-Malária, e o painel não mostra número.
 - Os arquivos de sífilis de 2025 e de HIV e aids de 2024 só estão completos até junho. O painel conta de janeiro a junho, mostra o mesmo período do ano anterior e não calcula taxa para o ano incompleto. O último mês completo fica em `mes_final_2025`, em `scripts/montar_outras_doencas.py`, e em `MES_FINAL_2024`, em `scripts/montar_hiv.py`; confira os dois ao baixar arquivos novos.
 - O óbito da hanseníase é a saída por óbito durante o tratamento, por qualquer causa.

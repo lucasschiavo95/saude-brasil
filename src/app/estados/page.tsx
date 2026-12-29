@@ -46,7 +46,7 @@ export default function EstadosPage() {
             { id: "tmn", nome: "Neonatal", formato: "decimal1" },
             { id: "tm5", nome: "Menores de 5 anos", formato: "decimal1" },
             { id: "peso", nome: "Baixo peso", formato: "percentual" },
-            { id: "leitos", nome: "Leitos SUS por mil hab.", formato: "decimal2" },
+            { id: "leitos", nome: "Leitos do SUS por mil habitantes", formato: "decimal2" },
             { id: "aps", nome: "Atenção primária", formato: "percentual" },
             { id: "gasto", nome: "Gasto do estado", formato: "reais" },
             { id: "populacao", nome: "População", formato: "inteiro" },

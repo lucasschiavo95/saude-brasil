@@ -7,7 +7,7 @@ import { normalizar } from "@/lib/busca";
 import type { Referencias } from "@/components/tabela-comparacao";
 import { decimal, inteiro, quantidade } from "@/lib/formato";
 import type { CaminhoMunicipio } from "@/lib/malha-municipios";
-import { tamanhoMapa } from "@/lib/malha";
+import { NORONHA, quadroDoMapa } from "@/lib/quadro-mapa";
 
 export type MunicipioNoMapa = {
   id: string;
@@ -46,7 +46,7 @@ function texto(municipio: MunicipioNoMapa, chave: Chave): string {
     const taxa = chave === "infantil" ? municipio.tmi_2025 : municipio.tmn_2025;
     return `${municipio.nome}: ${decimal(taxa, 1)} por mil nascidos vivos.`;
   }
-  if (chave === "leitos") return `${municipio.nome}: ${decimal(municipio.leitos_sus_por_mil, 2)} leitos SUS por mil habitantes.`;
+  if (chave === "leitos") return `${municipio.nome}: ${decimal(municipio.leitos_sus_por_mil, 2)} leitos do SUS por mil habitantes.`;
   return municipio.aps_cobertura === null
     ? `${municipio.nome}: sem dado de cobertura.`
     : `${municipio.nome}: ${decimal(municipio.aps_cobertura, 1)}% de cobertura potencial.`;
@@ -83,6 +83,7 @@ export function MapaMunicipios({
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
       .slice(0, 6);
   }, [busca, municipios]);
+  const { viewBox, ilha } = useMemo(() => quadroDoMapa(caminhos), [caminhos]);
   const idsAchados = new Set(achados.map((municipio) => municipio.id));
   const valores = municipios.map((municipio) => valorDoMapa(municipio, chave)).filter((valor): valor is number => valor !== null);
   const minimo = valores.length ? Math.min(...valores) : 0;
@@ -153,11 +154,14 @@ export function MapaMunicipios({
       </a>
       <div className="mx-auto w-full max-w-[560px] rounded-xl bg-card p-3 ring-1 ring-foreground/10">
         <svg
-          viewBox={`0 0 ${tamanhoMapa.largura} ${tamanhoMapa.altura}`}
+          viewBox={viewBox}
           role="group"
           aria-label="Mapa dos municípios do estado"
-          className="mx-auto block h-auto w-full max-w-[520px]"
+          className="mx-auto block h-auto max-h-[520px] w-full max-w-[520px]"
         >
+          {ilha ? (
+            <rect x={ilha.x} y={ilha.y} width={ilha.largura} height={ilha.altura} rx={3} className="fill-none stroke-muted-foreground" strokeWidth={0.6} />
+          ) : null}
           {caminhos.map((caminho) => {
             const municipio = porId.get(caminho.id);
             if (!municipio) return null;
@@ -173,6 +177,8 @@ export function MapaMunicipios({
               >
                 <path
                   d={caminho.d}
+                  transform={caminho.id === NORONHA ? ilha?.mover : undefined}
+                  vectorEffect="non-scaling-stroke"
                   fill={cor(valorDoMapa(municipio, chave), minimo, maximo)}
                   stroke={ativo === municipio.id || idsAchados.has(municipio.id) ? "oklch(0.35 0.08 245)" : "oklch(0.99 0.005 245)"}
                   strokeWidth={ativo === municipio.id || idsAchados.has(municipio.id) ? 1.8 : 0.4}
@@ -190,6 +196,7 @@ export function MapaMunicipios({
           </div>
         ) : null}
       </div>
+      {ilha ? <p className="text-sm text-muted-foreground">Fernando de Noronha aparece no quadrinho, maior e mais perto da costa do que é.</p> : null}
       {semContorno.length > 0 ? (
         <p className="text-sm text-muted-foreground">
           {semContorno.join(", ")} ainda não aparece no contorno municipal do IBGE. A página da cidade continua disponível pela busca.

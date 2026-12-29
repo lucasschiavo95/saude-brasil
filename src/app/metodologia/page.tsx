@@ -59,7 +59,10 @@ export default function MetodologiaPage() {
           Nascido vivo é o bebê que nasceu com sinal de vida, mesmo que tenha morrido depois. Baixo peso é nascer com menos
           de 2.500 gramas. Prematuro é nascer antes de 37 semanas. Leito do SUS é o leito cadastrado para atendimento pelo
           sistema público, contado no município do hospital. Cobertura da atenção primária é a capacidade das equipes, não
-          a porcentagem de pessoas atendidas.
+          a porcentagem de pessoas atendidas. Notificação é o registro de um caso suspeito ou confirmado, feito pelo serviço
+          de saúde. Caso provável é a suspeita que não foi descartada, e inclui os casos confirmados. A taxa de casos
+          prováveis também é chamada de incidência. O traço (—) e “sem dado” marcam o que a fonte não informa; zero quer
+          dizer que não houve registro.
         </p>
       </section>
 
@@ -86,7 +89,7 @@ export default function MetodologiaPage() {
         <p>
           Em “Como ler este número”, no cartão da mortalidade infantil, aparece uma margem aproximada de 95%. Ela trata os óbitos como
           uma contagem que oscila de um ano para outro e não corrige falta de registro. Em cidade com poucos óbitos, a
-          margem fica larga. Duas cidades com margens que se cruzam não devem ser lidas como diferentes só pela taxa.
+          margem fica larga. Duas cidades com margens que se cruzam não devem ser lidas como diferentes só pela taxa. Quando os nascimentos são tão poucos que a margem passaria de mil por mil, ela não aparece.
         </p>
         <p>
           Os arquivos de 2025 foram atualizados em {atualizacaoVital2025} e ainda podem ser revistos. Por isso as páginas
@@ -137,7 +140,8 @@ export default function MetodologiaPage() {
           Caso confirmado é a classificação final dengue, dengue com sinais de alarme ou dengue grave. Ficam de fora os
           casos inconclusivos e os que ainda não têm classificação. Sinais de alarme, dengue grave e óbito por dengue
           seguem a nota do próprio arquivo: classificação correspondente e critério laboratorial ou clínico-epidemiológico.
-          O óbito exige também evolução óbito pelo agravo. A incidência divide os casos prováveis pela população do IBGE em
+          O óbito exige também evolução “óbito pelo agravo”, isto é, morte causada pela
+          própria doença. A taxa divide os casos prováveis pela população do IBGE em
           2025 e multiplica por 100 mil.
         </p>
         <p>
@@ -156,7 +160,7 @@ export default function MetodologiaPage() {
           foram atualizadas em {atualizacaoChikungunya}; as de zika, em {atualizacaoZika}. Cada arquivo corresponde ao
           ano de notificação e usa o município de residência. Caso provável é a notificação que não foi descartada. No
           arquivo de chikungunya, o descarte é a classificação final 5. No de zika, o descarte é a classificação final 2.
-          A incidência divide esses casos pela população do IBGE em 2025 e multiplica por 100 mil.
+          A taxa divide esses casos pela população do IBGE em 2025 e multiplica por 100 mil.
         </p>
         <p>
           Caso confirmado de chikungunya é a classificação final 13. Caso confirmado de zika é a classificação final 1. O
@@ -175,17 +179,17 @@ export default function MetodologiaPage() {
         <p>
           Desde 2020, o Espírito Santo também registra arboviroses no e-SUS Vigilância em Saúde. As bases usadas aqui
           contêm os registros do Sinan: chikungunya no Sinan Online e zika no Sinan Net. Elas não incluem os registros
-          adicionais do e-SUS. Em municípios pequenos, poucos registros mudam muito a incidência; por isso, o painel não
+          adicionais do e-SUS. Em municípios pequenos, poucos registros mudam muito a taxa; por isso, o painel não
           monta ranking municipal nacional dessas doenças.
         </p>
         <Fonte itens={["chikungunya", "zika", "populacao"]} />
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 id="sinan" className="font-heading scroll-mt-36 text-2xl">Outras notificações do SINAN</h2>
+        <h2 id="sinan" className="font-heading scroll-mt-36 text-2xl">Outras notificações do Sinan</h2>
         <p>
           A tabela reúne tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida, congênita e em
-          gestantes, e leptospirose. São microdados nacionais do SINAN/DATASUS consultados em {doencas.sinan_extracao}.
+          gestantes, e leptospirose. São microdados nacionais do Sinan/DATASUS consultados em {doencas.sinan_extracao}.
           Os arquivos de 2024 e 2025 são preliminares, exceto leptospirose de 2024, que é final. Os dados preliminares
           podem ser revisados pelo Ministério da Saúde.
         </p>
@@ -193,7 +197,7 @@ export default function MetodologiaPage() {
           O total conta notificações registradas no ano do campo DT_NOTIFIC, depois de remover fichas marcadas como
           duplicidade para não contar. A notificação não representa necessariamente uma pessoa única. “Confirmados” conta
           a classificação final 1 somente nos agravos em que esse campo tem esse significado. A taxa mostrada divide as
-          notificações pela população do IBGE em 2025 e multiplica por 100 mil; ela não é incidência de casos confirmados
+          notificações pela população do IBGE em 2025 e multiplica por 100 mil; ela não é a taxa de casos confirmados
           e não deve ser comparada diretamente entre doenças.
         </p>
         <p>
@@ -225,11 +229,11 @@ export default function MetodologiaPage() {
           de residência. Para captar diagnósticos de 2023 notificados no ano seguinte, a conta inclui fichas de 2023 e 2024;
           para 2024, usa o arquivo de 2024, que só vai até junho. Para comparar os dois anos, a tabela conta também só os
           casos diagnosticados e notificados de janeiro a junho de cada um. Aids é apurada em AIDA/AIDC somente quando a origem do registro é
-          SINAN (ORIGEM = 1), sem somar registros integrados do SIM e do Siscel/Siclom. Os indicadores de HIV e aids ficam
+          Sinan (ORIGEM = 1), sem somar registros integrados do SIM e do Siscel/Siclom. Os indicadores de HIV e aids ficam
           separados porque não são categorias somáveis. Os dois anos são preliminares e podem receber revisões.
         </p>
         <p>
-          Os valores refletem somente os registros nos arquivos SINAN disponíveis até 2024; não foi encontrado arquivo DBC nacional de 2025, então a carga de 2024 pode não incluir atualizações posteriores. O boletim nacional mais recente
+          Os valores refletem somente os registros nos arquivos Sinan disponíveis até 2024; não foi encontrado arquivo DBC nacional de 2025, então a carga de 2024 pode não incluir atualizações posteriores. O boletim nacional mais recente
           também incorpora casos de HIV no Siscel/Siclom e casos de aids no SIM e no Siscel/Siclom; por isso, seus totais
           consolidados não são diretamente comparáveis com esta extração. Registros sem código municipal reconhecido podem ficar nos totais Brasil/UF sem detalhe municipal.
         </p>
@@ -276,7 +280,7 @@ export default function MetodologiaPage() {
         <h2 id="causas" className="font-heading scroll-mt-36 text-2xl">Causas de morte</h2>
         <p>
           As causas vêm da causa básica do SIM, nos óbitos não fetais de 2024 e de 2025, pelo município de residência. Os
-          grupos seguem os capítulos da CID-10: aparelho circulatório, neoplasias, aparelho respiratório, causas externas,
+          grupos seguem os capítulos da CID-10: aparelho circulatório, câncer e outros tumores (neoplasias), aparelho respiratório, causas externas (acidentes e violência),
           doenças endócrinas, infecciosas, aparelho digestivo, causas mal definidas e as demais causas. A taxa divide os
           óbitos do grupo pela população do IBGE em 2025 e multiplica por 100 mil. Óbito sem município de residência entra
           no Brasil. Quando o código aponta só o estado, entra no estado e no Brasil.

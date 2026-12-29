@@ -10,6 +10,11 @@ import type { Brasil, Estado, Municipio } from "@/lib/tipos";
 const ANO = 2025;
 const ANTERIOR = 2024;
 
+function equipes(total: number): string {
+  if (total === 0) return "Não há equipe de Saúde da Família no relatório.";
+  return `${total === 1 ? "É" : "São"} ${quantidade(total, "equipe", "equipes")} de Saúde da Família.`;
+}
+
 /** Os cinco números principais de um lugar, com a mortalidade infantil em destaque. */
 export function QuadroIndicadores({
   lugar,
@@ -59,7 +64,7 @@ export function QuadroIndicadores({
         titulo={`Mortalidade neonatal em ${ANO}`}
         {...numero(lugar[`tmn_${ANO}`], lugar[`obitos_neonatais_${ANO}`])}
         detalhe={`${poucos ? "Mortes" : quantidade(lugar[`obitos_neonatais_${ANO}`], "óbito", "óbitos")} nos primeiros 28 dias de vida.${taxaCorrespondente(lugar[`tmn_${ANO}`])}${comparado("neonatal", referencia?.tmn)}`}
-        comoLer={`Depois dos 28 dias, até completar 1 ano, houve mais ${quantidade(lugar[`obitos_pos_neonatais_${ANO}`], "óbito", "óbitos")}. As duas faixas somam a mortalidade infantil.`}
+        comoLer={`Depois dos 28 dias, até completar 1 ano, ${lugar[`obitos_pos_neonatais_${ANO}`] === 0 ? "não houve óbito" : `houve ${quantidade(lugar[`obitos_pos_neonatais_${ANO}`], "óbito", "óbitos")}`}. As duas faixas somam a mortalidade infantil.`}
         ancora="mortalidade-neonatal"
         fontes={["sim", "sinasc"]}
       />
@@ -77,8 +82,8 @@ export function QuadroIndicadores({
         unidade="por mil habitantes"
         detalhe={
           lugar.leitos_sus === 0
-            ? `Nenhum leito SUS cadastrado em ${mes}. Moradores podem se internar em outra cidade.`
-            : `${quantidade(lugar.leitos_sus, "leito", "leitos")} SUS em ${mes}, de ${inteiro(lugar.leitos_existentes)} no total.`
+            ? `Nenhum leito do SUS cadastrado em ${mes}. Moradores podem se internar em outra cidade.`
+            : `${quantidade(lugar.leitos_sus, "leito", "leitos")} do SUS em ${mes}, de ${inteiro(lugar.leitos_existentes)} no total.`
         }
         comoLer="Divide os leitos pela população. O leito conta no município do hospital, que também atende quem mora fora."
         ancora="leitos"
@@ -91,7 +96,7 @@ export function QuadroIndicadores({
         detalhe={
           lugar.aps_cobertura === null
             ? `Sem dado de cobertura em ${mesAps}.`
-            : `Quantas pessoas as equipes podiam atender em ${mesAps}, em relação à população.${doMunicipio && lugar.aps_esf !== null ? ` São ${quantidade(lugar.aps_esf, "equipe", "equipes")} de Saúde da Família.` : ""}`
+            : `Quantas pessoas as equipes podiam atender em ${mesAps}, em relação à população.${doMunicipio && lugar.aps_esf !== null ? ` ${equipes(lugar.aps_esf)}` : ""}`
         }
         comoLer={textoCoberturaAps(painel.brasil.aps_competencia)}
         ancora="atencao-primaria"

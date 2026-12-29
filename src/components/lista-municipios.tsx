@@ -147,7 +147,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
             <option value="nome">Ordem alfabética</option>
             <option value="mortalidade">Maior mortalidade infantil</option>
             <option value="neonatal">Maior mortalidade neonatal</option>
-            <option value="leitos">Mais leitos SUS por mil habitantes</option>
+            <option value="leitos">Mais leitos do SUS por mil habitantes</option>
             <option value="aps">Maior cobertura da atenção primária</option>
             <option value="populacao">Maior população</option>
             <option value="gasto">Maior gasto da prefeitura por habitante</option>

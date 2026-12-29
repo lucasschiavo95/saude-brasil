@@ -15,6 +15,7 @@ import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipi
 import { estadoPorSigla, municipioPorId, municipios } from "@/lib/dados";
 import { doencasDoMunicipio } from "@/lib/doencas";
 import { internacoesDoMunicipio } from "@/lib/internacoes";
+import { doEstado, naCidade, noEstado } from "@/lib/lugares";
 import { decimal, inteiro, reais } from "@/lib/formato";
 import { despesaLiquidada } from "@/lib/gasto";
 import { metadadosDoLugar } from "@/lib/metadados";
@@ -119,12 +120,13 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
             <p className="text-sm text-muted-foreground">2025</p>
             <p className="font-heading text-2xl">{reais(municipio.gasto_2025)}</p>
             <p className="text-sm text-muted-foreground">
-              {municipio.gasto_por_habitante_2025 === null ? "Sem declaração ou sem população" : `${reais(municipio.gasto_por_habitante_2025)} por habitante`}
+              {municipio.gasto_por_habitante_2025 === null ? "Sem declaração de 2025 no Siconfi" : `${reais(municipio.gasto_por_habitante_2025)} por habitante`}
             </p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">2024</p>
             <p className="font-heading text-2xl">{reais(municipio.gasto_2024)}</p>
+            {municipio.gasto_2024 === null ? <p className="text-sm text-muted-foreground">Sem declaração de 2024 no Siconfi</p> : null}
           </div>
         </CardContent>
         <CardContent>
@@ -134,7 +136,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
 
       {doencas && (
         <div id="doencas" className="scroll-mt-36">
-          <QuadroDoencas lugar={doencas} nome={`${municipio.nome} (${municipio.uf})`} uf={municipio.uf} populacao={municipio.populacao} titulo={`Doenças e causas de morte em ${municipio.nome}, 2025`} />
+          <QuadroDoencas lugar={doencas} nome={`${municipio.nome} (${municipio.uf})`} uf={municipio.uf} populacao={municipio.populacao} titulo={`Doenças e causas de morte ${naCidade(municipio.id, municipio.nome)}, 2025`} />
         </div>
       )}
 
@@ -144,7 +146,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
             lugar={internacoes}
             populacao={municipio.populacao}
             nome={`${municipio.nome} (${municipio.uf})`}
-            titulo={`Internações do SUS em ${municipio.nome}, 2025`}
+            titulo={`Internações do SUS ${naCidade(municipio.id, municipio.nome)}, 2025`}
           />
         </div>
       )}
@@ -163,39 +165,39 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
-                <th className="px-4 py-3 font-medium">Ano</th>
-                <th className="px-4 py-3 font-medium">Óbitos infantis</th>
-                <th className="px-4 py-3 font-medium">Nascidos vivos</th>
-                <th className="px-4 py-3 font-medium">Taxa por mil nascidos vivos</th>
-                <th className="px-4 py-3 font-medium">Óbitos de menores de 5 anos</th>
+                <th className="px-2 py-3 sm:px-4 font-medium">Ano</th>
+                <th className="px-2 py-3 sm:px-4 font-medium">Óbitos infantis</th>
+                <th className="px-2 py-3 sm:px-4 font-medium">Nascidos vivos</th>
+                <th className="px-2 py-3 sm:px-4 font-medium">Taxa por mil nascidos vivos</th>
+                <th className="px-2 py-3 sm:px-4 font-medium">Óbitos de menores de 5 anos</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b">
-                <td className="px-4 py-3">2024</td>
-                <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2024)}</td>
-                <td className="px-4 py-3">{inteiro(municipio.nascidos_2024)}</td>
-                <td className="px-4 py-3">{municipio.nascidos_2024 >= 300 ? decimal(municipio.tmi_2024, 1) : "poucos nascimentos"}</td>
-                <td className="px-4 py-3">{inteiro(municipio.obitos_menores5_2024)}</td>
+                <td className="px-2 py-3 sm:px-4">2024</td>
+                <td className="px-2 py-3 sm:px-4">{inteiro(municipio.obitos_infantis_2024)}</td>
+                <td className="px-2 py-3 sm:px-4">{inteiro(municipio.nascidos_2024)}</td>
+                <td className="px-2 py-3 sm:px-4">{municipio.nascidos_2024 >= 300 ? decimal(municipio.tmi_2024, 1) : "poucos nascimentos"}</td>
+                <td className="px-2 py-3 sm:px-4">{inteiro(municipio.obitos_menores5_2024)}</td>
               </tr>
               <tr>
-                <td className="px-4 py-3">2025</td>
-                <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
-                <td className="px-4 py-3">{inteiro(municipio.nascidos_2025)}</td>
-                <td className="px-4 py-3">{municipio.nascidos_2025 >= 300 ? decimal(municipio.tmi_2025, 1) : "poucos nascimentos"}</td>
-                <td className="px-4 py-3">{inteiro(municipio.obitos_menores5_2025)}</td>
+                <td className="px-2 py-3 sm:px-4">2025</td>
+                <td className="px-2 py-3 sm:px-4">{inteiro(municipio.obitos_infantis_2025)}</td>
+                <td className="px-2 py-3 sm:px-4">{inteiro(municipio.nascidos_2025)}</td>
+                <td className="px-2 py-3 sm:px-4">{municipio.nascidos_2025 >= 300 ? decimal(municipio.tmi_2025, 1) : "poucos nascimentos"}</td>
+                <td className="px-2 py-3 sm:px-4">{inteiro(municipio.obitos_menores5_2025)}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <Link href={`/municipios?uf=${municipio.uf}`} className="text-sm font-medium text-primary underline underline-offset-2">
-          Ver os municípios de {municipio.uf_nome}
+          Ver os municípios {doEstado(municipio.uf, municipio.uf_nome)}
         </Link>
       </section>
 
       {parecidas.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-heading text-2xl">Cidades de população parecida em {municipio.uf_nome}</h2>
+          <h2 className="font-heading text-2xl">Cidades de população parecida {noEstado(municipio.uf, municipio.uf_nome)}</h2>
           <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
             {parecidas.map((cidade) => (
               <li key={cidade.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
