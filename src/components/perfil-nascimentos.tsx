@@ -1,3 +1,6 @@
+"use client";
+
+// Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
 import { Fonte } from "@/components/fonte";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DetalheVital } from "@/lib/tipos";

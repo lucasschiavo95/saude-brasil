@@ -1,57 +1,92 @@
+"use client";
+
+// Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
 import { Link } from "@/components/link";
 import type { LinhaComparacao } from "@/lib/comparacao";
-import { decimal, inteiro, quantidade, reais } from "@/lib/formato";
+import { quantidade } from "@/lib/formato";
+import { formatar, type Formato } from "@/lib/indicadores";
 
-function taxa(linha: LinhaComparacao, valor: number | null): string {
-  if (!linha.nascidos_2025) return "—";
-  if (linha.nascidos_2025 < 300 && linha.chave.length === 7) return "poucos nascimentos";
-  return decimal(valor, 1);
+type Medida = {
+  campo: "tmi_2025" | "tmn_2025" | "tm5_2025" | "baixo_peso_pct_2025" | "cesareas_pct_2025" | "leitos_sus_por_mil" | "aps_cobertura" | "gasto_municipal_por_habitante";
+  nome: string;
+  unidade?: string;
+  formato: Formato;
+  /** Com poucos nascimentos, a taxa oscila demais e não aparece. */
+  porNascidos?: boolean;
+};
+
+const MEDIDAS: Medida[] = [
+  { campo: "tmi_2025", nome: "Mortalidade infantil", unidade: "por mil nascidos vivos", formato: "decimal1", porNascidos: true },
+  { campo: "tmn_2025", nome: "Mortalidade neonatal", unidade: "por mil nascidos vivos", formato: "decimal1", porNascidos: true },
+  { campo: "tm5_2025", nome: "Menores de 5 anos", unidade: "por mil nascidos vivos", formato: "decimal1", porNascidos: true },
+  { campo: "baixo_peso_pct_2025", nome: "Baixo peso ao nascer", formato: "percentual", porNascidos: true },
+  { campo: "cesareas_pct_2025", nome: "Cesáreas", formato: "percentual", porNascidos: true },
+  { campo: "leitos_sus_por_mil", nome: "Leitos do SUS", unidade: "por mil habitantes", formato: "decimal2" },
+  { campo: "aps_cobertura", nome: "Atenção primária", unidade: "cobertura potencial", formato: "percentual" },
+  { campo: "gasto_municipal_por_habitante", nome: "Gasto das prefeituras", unidade: "por habitante", formato: "reais" },
+];
+
+function poucosNascimentos(linha: LinhaComparacao): boolean {
+  return linha.chave.length === 7 && linha.nascidos_2025 < 300;
 }
 
-function percentual(linha: LinhaComparacao, valor: number | null): string {
-  if (valor === null) return "—";
-  if (linha.nascidos_2025 < 300 && linha.chave.length === 7) return "poucos nascimentos";
-  return `${decimal(valor, 1)}%`;
-}
-
+/** Um indicador por linha e um lugar por coluna; cada linha de barras tem a sua própria escala. */
 export function TabelaComparacao({ linhas }: { linhas: LinhaComparacao[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-      <table className="w-full min-w-[980px] text-sm">
-        <thead className="text-left text-muted-foreground">
-          <tr className="border-b">
-            <th className="sticky left-0 bg-card px-4 py-3 font-medium">Lugar</th>
-            <th className="px-4 py-3 font-medium">Mortalidade infantil, por mil nascidos vivos</th>
-            <th className="px-4 py-3 font-medium">Neonatal, por mil</th>
-            <th className="px-4 py-3 font-medium">Baixo peso</th>
-            <th className="px-4 py-3 font-medium">Cesáreas</th>
-            <th className="px-4 py-3 font-medium">Menores de 5 anos, por mil nascidos vivos</th>
-            <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
-            <th className="px-4 py-3 font-medium">Atenção primária</th>
-            <th className="px-4 py-3 font-medium">Gasto das prefeituras / hab.</th>
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+      <table className="w-full table-fixed text-sm">
+        <thead>
+          <tr className="border-b align-bottom">
+            <th scope="col" className="w-[34%] px-3 py-3 text-left font-medium text-muted-foreground sm:px-4">
+              Indicador
+            </th>
+            {linhas.map((linha) => (
+              <th key={linha.chave} scope="col" className="px-2 py-3 text-left font-medium break-words sm:px-4 sm:text-base">
+                <Link href={linha.href} className="hover:underline">
+                  {linha.nome}
+                </Link>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {linhas.map((linha) => (
-            <tr key={linha.chave} className="border-b last:border-0">
-              <td className="sticky left-0 bg-card px-4 py-3">
-                <Link href={linha.href} className="font-medium hover:underline">
-                  {linha.nome}
-                </Link>
-                <span className="mt-1 block text-muted-foreground">
-                  {quantidade(linha.obitos_infantis_2025, "óbito", "óbitos")} e {inteiro(linha.nascidos_2025)} nascidos vivos
-                </span>
+          {MEDIDAS.map((medida) => {
+            const valores = linhas.map((linha) =>
+              medida.porNascidos && (poucosNascimentos(linha) || !linha.nascidos_2025) ? null : linha[medida.campo],
+            );
+            const maximo = Math.max(...valores.map((valor) => valor ?? 0)) || 1;
+            return (
+              <tr key={medida.campo} className="border-b align-top">
+                <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+                  {medida.nome}
+                  {medida.unidade ? <span className="block text-xs text-muted-foreground">{medida.unidade}</span> : null}
+                </th>
+                {valores.map((valor, indice) => (
+                  <td key={linhas[indice].chave} className="px-2 py-3 sm:px-4">
+                    {valor === null && medida.porNascidos && poucosNascimentos(linhas[indice]) ? (
+                      <span className="text-xs text-muted-foreground">poucos nascimentos</span>
+                    ) : (
+                      <span className="font-medium tabular-nums sm:text-base">{formatar(valor, medida.formato)}</span>
+                    )}
+                    {valor === null ? null : (
+                      <span aria-hidden className="mt-1.5 block h-2 rounded-r bg-primary" style={{ width: `${(valor / maximo) * 100}%` }} />
+                    )}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+          <tr className="align-top">
+            <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+              Registros em 2025
+            </th>
+            {linhas.map((linha) => (
+              <td key={linha.chave} className="px-2 py-3 text-xs text-muted-foreground sm:px-4 sm:text-sm">
+                {quantidade(linha.obitos_infantis_2025, "óbito infantil", "óbitos infantis")} e{" "}
+                {quantidade(linha.nascidos_2025, "nascido vivo", "nascidos vivos")}
               </td>
-              <td className="px-4 py-3">{taxa(linha, linha.tmi_2025)}</td>
-              <td className="px-4 py-3">{taxa(linha, linha.tmn_2025)}</td>
-              <td className="px-4 py-3">{percentual(linha, linha.baixo_peso_pct_2025)}</td>
-              <td className="px-4 py-3">{percentual(linha, linha.cesareas_pct_2025)}</td>
-              <td className="px-4 py-3">{taxa(linha, linha.tm5_2025)}</td>
-              <td className="px-4 py-3">{decimal(linha.leitos_sus_por_mil, 2)}</td>
-              <td className="px-4 py-3">{decimal(linha.aps_cobertura, 1)}%</td>
-              <td className="px-4 py-3">{reais(linha.gasto_municipal_por_habitante)}</td>
-            </tr>
-          ))}
+            ))}
+          </tr>
         </tbody>
       </table>
     </div>

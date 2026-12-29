@@ -20,6 +20,12 @@ export function reais(valor: number | null | undefined): string {
   });
 }
 
+/** "R$ 198,8 bilhões": os centavos de um valor desse tamanho só atrapalham a leitura. */
+export function bilhoes(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return "—";
+  return `R$ ${decimal(valor / 1e9, 1)} bilhões`;
+}
+
 export function quantidade(valor: number, singular: string, plural: string): string {
   return `${inteiro(valor)} ${valor === 1 ? singular : plural}`;
 }

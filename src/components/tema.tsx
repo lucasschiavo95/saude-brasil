@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Moon, Sun } from "lucide-react";
 
 const ouvintes = new Set<() => void>();
 
@@ -37,10 +38,11 @@ export function Tema() {
     <button
       type="button"
       onClick={alternar}
-      className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted"
-      aria-pressed={escuro}
+      className="grid size-11 place-items-center rounded-lg border border-border bg-card text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      aria-label={escuro ? "Usar o modo claro" : "Usar o modo noturno"}
+      title={escuro ? "Modo claro" : "Modo noturno"}
     >
-      {escuro ? "Modo claro" : "Modo noturno"}
+      {escuro ? <Sun aria-hidden className="size-5" /> : <Moon aria-hidden className="size-5" />}
     </button>
   );
 }

@@ -9,6 +9,7 @@ export function QuadroDoencas({
   populacao: number | null;
   titulo: string;
   subtitulo?: boolean;
+  aberto?: boolean;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { causas_2024, causas_2025, ...numeros } = lugar;

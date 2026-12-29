@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { caminhoInterno } from "@/components/link";
 import { Input } from "@/components/ui/input";
 import { buscarMunicipios, expandirIndice, type IndiceCompacto, type ItemBusca } from "@/lib/busca";
@@ -26,9 +27,11 @@ function carregarIndice(): Promise<ItemBusca[]> {
 export function Busca({
   id,
   placeholder = "Buscar município ou estado",
+  grande = false,
 }: {
   id?: string;
   placeholder?: string;
+  grande?: boolean;
 }) {
   const listaId = useId();
   const campoId = id ?? "busca-municipio";
@@ -61,6 +64,10 @@ export function Busca({
       <label htmlFor={campoId} className="sr-only">
         Buscar município ou estado
       </label>
+      <Search
+        aria-hidden
+        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground ${grande ? "left-4 size-6" : "left-3 size-5"}`}
+      />
       <Input
         ref={campo}
         id={campoId}
@@ -72,7 +79,7 @@ export function Busca({
         value={termo}
         placeholder={placeholder}
         autoComplete="off"
-        className="h-12 bg-card text-base"
+        className={grande ? "h-16 rounded-xl border-primary/40 bg-card pl-13 text-lg shadow-sm md:text-lg" : "h-11 bg-card pl-10 text-base md:text-sm"}
         onChange={(evento) => {
           setTermo(evento.target.value);
           carregar();

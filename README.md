@@ -17,7 +17,8 @@ Os números vêm de fontes oficiais abertas. A página Como ler explica cada con
 - Ver o Brasil: mortalidade infantil, neonatal e de menores de 5 anos em 2025, peso ao nascer, prematuridade, pré-natal, cesáreas, doenças de notificação, causas de morte, internações do SUS, leitos, atenção primária e gasto
 - Ver casos prováveis, confirmações e óbitos por dengue, chikungunya e zika; notificações de tuberculose, hanseníase, malária, meningite, coqueluche, sífilis, leptospirose, HIV e aids; causas de morte e internações do SUS, em cada estado e município
 - Ver as cinco regiões, com a taxa somada a partir dos estados
-- Comparar os 27 estados
+- Começar por uma pergunta, como “Onde há mais leitos do SUS por habitante?”, já respondida com o número do painel
+- Comparar os 27 estados em gráfico, por indicador, ano e região, e ordenar a tabela por qualquer coluna; o link guarda a escolha
 - Ver o mapa dos estados e, em cada estado, o mapa dos municípios, com busca pelo nome da cidade
 - Comparar 2024 e 2025 na página do município
 - Buscar qualquer município ou estado e abrir a página
@@ -35,7 +36,7 @@ npm install
 npm run dev
 ```
 
-Para conferir os números e a busca:
+Para conferir os números, a busca e a ordem dos gráficos:
 
 ```bash
 npm test

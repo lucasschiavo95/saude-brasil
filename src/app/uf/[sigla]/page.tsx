@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
 import { Fonte } from "@/components/fonte";
-import { Indicador } from "@/components/indicador";
 import { MapaMunicipios } from "@/components/mapa-municipios";
+import { NestaPagina } from "@/components/nesta-pagina";
 import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { QuadroDoencas } from "@/components/quadro-doencas";
+import { QuadroIndicadores } from "@/components/quadro-indicadores";
 import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
@@ -14,18 +15,7 @@ import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
 import { doencasDoEstado } from "@/lib/doencas";
 import { internacoesDoEstado } from "@/lib/internacoes";
 import { caminhosDoEstado } from "@/lib/malha-municipios";
-import {
-  competenciaLeitos,
-  decimal,
-  fraseVariacao,
-  inteiro,
-  leitosPorMilHabitantes,
-  margemDaTaxa,
-  quantidade,
-  reais,
-  taxaPorMilNascidos,
-  textoCoberturaAps,
-} from "@/lib/formato";
+import { decimal, inteiro, quantidade, reais } from "@/lib/formato";
 
 export function generateStaticParams() {
   return painel.estados.map((estado) => ({ sigla: estado.sigla.toLowerCase() }));
@@ -49,15 +39,14 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
   const ranking = municipiosDaUf(estado.sigla)
     .filter((municipio) => municipio.nascidos_2025 >= 300)
     .sort((a, b) => (b.tmi_2025 ?? -1) - (a.tmi_2025 ?? -1));
-  const cidades = ranking.slice(0, 8);
-  const menores = [...ranking].reverse().slice(0, 8);
   const ripsaMenores5 = estado.ripsa_menores5.at(-1);
-  const mudanca = fraseVariacao(estado.tmi_2025, estado.tmi_2024, 2024);
   const ripsa = estado.ripsa_infantil.at(-1);
   const caminhos = caminhosDoEstado(estado.codigo);
   const idsNoMapa = new Set(caminhos.map((caminho) => caminho.id));
   const municipiosDoEstado = municipiosDaUf(estado.sigla);
   const semContorno = municipiosDoEstado.filter((municipio) => !idsNoMapa.has(municipio.id)).map((municipio) => municipio.nome);
+  const serieGasto = estado.serie_gasto_estado;
+  const maiorGasto = Math.max(...serieGasto.map((ponto) => ponto.liquidada ?? 0)) || 1;
   const doencas = doencasDoEstado(estado.sigla);
   const internacoes = internacoesDoEstado(estado.sigla);
 
@@ -73,45 +62,35 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         <p className="mt-2 text-muted-foreground">
           {inteiro(estado.populacao)} habitantes em 2025 e {quantidade(estado.municipios, "município", "municípios")}.
         </p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Link
+            href={`/comparar?a=${estado.sigla}&b=BR`}
+            className="flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
+            Comparar com outro lugar
+          </Link>
           <SeloPreliminar />
         </div>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Indicador
-          titulo="Mortalidade infantil em 2025"
-          valor={taxaPorMilNascidos(estado.tmi_2025)}
-          detalhe={`${quantidade(estado.obitos_infantis_2025, "óbito", "óbitos")} e ${inteiro(estado.nascidos_2025)} nascidos vivos. ${mudanca ?? ""} ${margemDaTaxa(estado.obitos_infantis_2025, estado.nascidos_2025) ?? ""}`}
-          fonte={<Fonte itens={["sim", "sinasc"]} />}
-        />
-        <Indicador
-          titulo="Mortalidade neonatal em 2025"
-          valor={taxaPorMilNascidos(estado.tmn_2025)}
-          detalhe={`${quantidade(estado.obitos_neonatais_2025, "óbito", "óbitos")} nos primeiros 28 dias. Depois desse prazo, até completar 1 ano, foram ${inteiro(estado.obitos_pos_neonatais_2025)} óbitos. No Brasil, a taxa neonatal foi ${decimal(painel.brasil.tmn_2025, 1)} por mil nascidos vivos.`}
-          fonte={<Fonte itens={["sim", "sinasc"]} />}
-        />
-        <Indicador
-          titulo="Menores de 5 anos"
-          valor={taxaPorMilNascidos(estado.tm5_2025)}
-          detalhe={`${quantidade(estado.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos, por mil nascidos vivos.`}
-          fonte={<Fonte itens={["sim", "sinasc"]} />}
-        />
-        <Indicador
-          titulo="Leitos do SUS"
-          valor={leitosPorMilHabitantes(estado.leitos_sus_por_mil)}
-          detalhe={`${inteiro(estado.leitos_sus)} leitos em ${competenciaLeitos(painel.brasil.leitos_competencia)}. A conta divide os leitos pela população. O leito fica no município do hospital.`}
-          fonte={<Fonte itens={["leitos", "populacao"]} />}
-        />
-        <Indicador
-          titulo="Atenção primária"
-          valor={`${decimal(estado.aps_cobertura, 1)}%`}
-          detalhe={textoCoberturaAps(painel.brasil.aps_competencia)}
-          fonte={<Fonte itens={["aps"]} />}
-        />
-      </section>
+      <NestaPagina
+        itens={[
+          { id: "numeros", rotulo: "Números" },
+          { id: "mapa", rotulo: "Mapa" },
+          { id: "municipios", rotulo: "Municípios" },
+          { id: "nascimentos", rotulo: "Nascimentos" },
+          { id: "gasto", rotulo: "Gasto" },
+          { id: "doencas", rotulo: "Doenças" },
+          { id: "internacoes", rotulo: "Internações" },
+        ]}
+      />
 
-      <section className="flex flex-col gap-3">
+      <QuadroIndicadores
+        lugar={estado}
+        referencia={{ onde: "No Brasil", tmi: painel.brasil.tmi_2025, tmn: painel.brasil.tmn_2025 }}
+      />
+
+      <section id="mapa" className="flex scroll-mt-36 flex-col gap-3">
         <h2 className="font-heading text-2xl">Mapa dos municípios</h2>
         <p className="text-sm text-muted-foreground">
           O clique abre a cidade.
@@ -134,9 +113,51 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         <Fonte itens={["sim", "sinasc", "leitos", "aps", "malha"]} />
       </section>
 
-      <PerfilNascimentos dados={estado} />
+      <section id="municipios" className="flex scroll-mt-36 flex-col gap-3">
+        <h2 className="font-heading text-2xl">Municípios por mortalidade infantil em 2025</h2>
+        <p className="text-sm text-muted-foreground">
+          Óbitos de menores de 1 ano por mil nascidos vivos. Só entram cidades com pelo menos 300 nascidos vivos no ano. Taxa
+          maior ou menor não prova, sozinha, serviço pior ou melhor.
+        </p>
+        {ranking.length === 0 ? (
+          <p className="text-muted-foreground">Nenhum município deste estado teve 300 nascidos vivos em 2025.</p>
+        ) : (
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {[
+              { titulo: "Maiores taxas", cidades: ranking.slice(0, 5) },
+              { titulo: "Menores taxas", cidades: [...ranking].reverse().slice(0, 5) },
+            ].map((lista) => (
+              <div key={lista.titulo} className="rounded-xl bg-card ring-1 ring-foreground/10">
+                <h3 className="border-b px-4 py-3 font-medium">{lista.titulo}</h3>
+                <ol className="divide-y">
+                  {lista.cidades.map((municipio) => (
+                    <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                      <span>
+                        <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                          {municipio.nome}
+                        </Link>
+                        <span className="block text-muted-foreground">
+                          {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} entre {inteiro(municipio.nascidos_2025)} nascidos vivos
+                        </span>
+                      </span>
+                      <span className="text-lg font-medium tabular-nums">{decimal(municipio.tmi_2025, 1)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        )}
+        <Link href={`/municipios?uf=${estado.sigla}&ordem=mortalidade#lista`} className="text-sm font-medium text-primary underline underline-offset-2">
+          Ver todos os municípios de {estado.nome}
+        </Link>
+      </section>
 
-      <section className="grid items-start gap-4 lg:grid-cols-2">
+      <div id="nascimentos" className="scroll-mt-36">
+        <PerfilNascimentos dados={estado} />
+      </div>
+
+      <section id="gasto" className="grid scroll-mt-36 items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Gasto com saúde</CardTitle>
@@ -159,6 +180,19 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
                 {estado.prefeituras_com_gasto} de {estado.municipios} municípios com declaração
               </p>
             </div>
+          </CardContent>
+          <CardContent>
+            <h3 className="font-medium">Governo do estado, {serieGasto[0]?.ano} a {serieGasto.at(-1)?.ano}</h3>
+            <ol className="mt-2 flex flex-col gap-1.5">
+              {serieGasto.map((ponto) => (
+                <li key={ponto.ano} className="grid grid-cols-[2.5rem_1fr_7rem] items-center gap-2">
+                  <span className="text-muted-foreground tabular-nums">{ponto.ano}</span>
+                  <span aria-hidden className="block h-3 rounded-r bg-primary" style={{ width: `${((ponto.liquidada ?? 0) / maiorGasto) * 100}%` }} />
+                  <span className="text-right tabular-nums">{ponto.liquidada === null ? "—" : `R$ ${decimal(ponto.liquidada / 1e9, 1)} bi`}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2 text-muted-foreground">Valores declarados em cada ano, sem correção pela inflação.</p>
           </CardContent>
           <CardContent>
             <Fonte itens={["gasto"]} />
@@ -184,79 +218,17 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
         </Card>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-2xl">Municípios com maior taxa em 2025</h2>
-        <p className="text-sm text-muted-foreground">Só entram cidades com pelo menos 300 nascidos vivos no ano.</p>
-        {cidades.length === 0 ? (
-          <p className="text-muted-foreground">Nenhum município deste estado teve 300 nascidos vivos em 2025.</p>
-        ) : (
-          <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
-            {cidades.map((municipio) => (
-              <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
-                  {municipio.nome}
-                </Link>
-                <span className="text-right">
-                  {decimal(municipio.tmi_2025, 1)} por mil nascidos vivos
-                  <span className="mt-1 block text-muted-foreground sm:mt-0 sm:ml-3 sm:inline">
-                    {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} e {inteiro(municipio.nascidos_2025)} nascidos vivos
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Link href={`/municipios?uf=${estado.sigla}`} className="text-sm font-medium text-primary hover:underline">
-          Ver todos os municípios de {estado.nome}
-        </Link>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-2xl">Municípios com menor taxa em 2025</h2>
-        <p className="text-sm text-muted-foreground">Também só entram cidades com pelo menos 300 nascidos vivos. Taxa menor não prova, sozinha, serviço melhor.</p>
-        {menores.length === 0 ? (
-          <p className="text-muted-foreground">Nenhum município deste estado teve 300 nascidos vivos em 2025.</p>
-        ) : (
-          <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
-            {menores.map((municipio) => (
-              <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
-                  {municipio.nome}
-                </Link>
-                <span className="text-right">
-                  {decimal(municipio.tmi_2025, 1)} por mil nascidos vivos
-                  <span className="mt-1 block text-muted-foreground sm:mt-0 sm:ml-3 sm:inline">
-                    {quantidade(municipio.obitos_infantis_2025, "óbito", "óbitos")} e {inteiro(municipio.nascidos_2025)} nascidos vivos
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {doencas && <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Doenças e causas de morte em ${estado.nome}, 2025`} />}
-
-      {internacoes && (
-        <QuadroInternacoes lugar={internacoes} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
+      {doencas && (
+        <div id="doencas" className="scroll-mt-36">
+          <QuadroDoencas lugar={doencas} populacao={estado.populacao} titulo={`Doenças e causas de morte em ${estado.nome}, 2025`} />
+        </div>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-2xl">Gasto do governo do estado, 2019 a 2025</h2>
-        <p className="text-sm text-muted-foreground">Despesa liquidada na função Saúde. Não inclui o gasto das prefeituras.</p>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {estado.serie_gasto_estado.map((ponto) => (
-            <li key={ponto.ano} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-              <p className="text-sm text-muted-foreground">{ponto.ano}</p>
-              <p className="font-heading text-xl">{reais(ponto.liquidada)}</p>
-            </li>
-          ))}
-        </ul>
-        <Fonte itens={["gasto"]} />
-        <Link href={`/comparar?a=${estado.sigla}&b=BR`} className="text-sm font-medium text-primary underline underline-offset-2">
-          Comparar {estado.nome} com o Brasil
-        </Link>
-      </section>
+      {internacoes && (
+        <div id="internacoes" className="scroll-mt-36">
+          <QuadroInternacoes lugar={internacoes} populacao={estado.populacao} titulo={`Internações do SUS em ${estado.nome}, 2025`} />
+        </div>
+      )}
     </div>
   );
 }

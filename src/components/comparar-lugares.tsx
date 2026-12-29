@@ -3,9 +3,17 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { EscolherLugar, type OpcaoLugar } from "@/components/escolher-lugar";
+import { Link } from "@/components/link";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import type { LinhaComparacao } from "@/lib/comparacao";
 import { decimal } from "@/lib/formato";
+
+const EXEMPLOS = [
+  { a: "3550308", b: "3304557", rotulo: "São Paulo e Rio de Janeiro, as cidades" },
+  { a: "2927408", b: "2611606", rotulo: "Salvador e Recife" },
+  { a: "AM", b: "RS", rotulo: "Amazonas e Rio Grande do Sul" },
+  { a: "MG", b: "BR", rotulo: "Minas Gerais e o Brasil" },
+];
 
 function taxaComparavel(linha: LinhaComparacao): boolean {
   if (!linha.nascidos_2025) return false;
@@ -102,9 +110,21 @@ export function CompararLugares({
         <EscolherLugar rotulo="Segundo lugar" opcoes={opcoes} valor={b} onEscolher={(chave) => atualizar(a, chave)} />
       </div>
       {escolhidas.length < 2 ? (
-        <p className="rounded-xl bg-card px-4 py-8 text-center text-muted-foreground ring-1 ring-foreground/10">
-          Escolha dois lugares para ver os números lado a lado.
-        </p>
+        <div className="rounded-xl bg-card px-4 py-6 ring-1 ring-foreground/10">
+          <p>Escolha dois lugares para ver os números lado a lado, ou comece por um destes pares:</p>
+          <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+            {EXEMPLOS.map((par) => (
+              <li key={par.rotulo}>
+                <Link
+                  href={`/comparar?a=${par.a}&b=${par.b}`}
+                  className="flex min-h-11 items-center rounded-lg bg-secondary px-4 font-medium text-secondary-foreground hover:bg-muted"
+                >
+                  {par.rotulo}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <>
           {diferenca ? <p className="rounded-xl bg-accent px-4 py-3 text-sm">{diferenca}</p> : null}

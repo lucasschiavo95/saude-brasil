@@ -1,4 +1,5 @@
 import { Fonte } from "@/components/fonte";
+import { NestaPagina } from "@/components/nesta-pagina";
 import { painel } from "@/lib/dados";
 import { doencas } from "@/lib/doencas";
 import {
@@ -31,8 +32,24 @@ export default function MetodologiaPage() {
         {brasil.ripsa_infantil.at(-1)?.ano}. Por isso os dois números não coincidem.
       </p>
 
+      <NestaPagina
+        itens={[
+          { id: "mortalidade-infantil", rotulo: "Mortalidade infantil" },
+          { id: "nascimentos", rotulo: "Nascimentos" },
+          { id: "dengue", rotulo: "Dengue" },
+          { id: "sinan", rotulo: "Outras doenças" },
+          { id: "hiv", rotulo: "HIV e aids" },
+          { id: "internacoes", rotulo: "Internações" },
+          { id: "causas", rotulo: "Causas de morte" },
+          { id: "leitos", rotulo: "Leitos" },
+          { id: "atencao-primaria", rotulo: "Atenção primária" },
+          { id: "gasto", rotulo: "Gasto" },
+          { id: "limites", rotulo: "Limites" },
+        ]}
+      />
+
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Palavras usadas no painel</h2>
+        <h2 id="palavras" className="font-heading scroll-mt-36 text-2xl">Palavras usadas no painel</h2>
         <p>
           Mortalidade infantil é a morte de bebê com menos de 1 ano. Mortalidade neonatal é a morte nos primeiros 28 dias.
           Nascido vivo é o bebê que nasceu com sinal de vida, mesmo que tenha morrido depois. Baixo peso é nascer com menos
@@ -43,7 +60,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Mortalidade infantil</h2>
+        <h2 id="mortalidade-infantil" className="font-heading scroll-mt-36 text-2xl">Mortalidade infantil</h2>
         <p>
           Para 2024 e 2025, a taxa é o número de mortes de bebês com menos de 1 ano dividido pelos nascidos vivos, vezes
           mil. As mortes vêm do Sistema de Informação sobre Mortalidade. Os nascimentos vêm do Sinasc. Os dois usam o
@@ -59,10 +76,10 @@ export default function MetodologiaPage() {
           {brasil.ripsa_infantil.at(-1)?.ano}. As duas séries não devem ser misturadas. A Ripsa não publica a taxa de cada
           município, porque em cidade pequena o número oscila demais. Por isso o ranking municipal exige pelo menos 300
           nascidos vivos no ano. A página da cidade mostra sempre os óbitos e os nascimentos. Quando houve menos de 300
-          nascimentos, o cartão destaca esses dois números, e a taxa fica no texto de apoio.
+          nascimentos, o cartão destaca os óbitos, e a taxa fica no texto de apoio.
         </p>
         <p>
-          Ao lado da taxa municipal e da taxa do estado aparece uma margem aproximada de 95%. Ela trata os óbitos como
+          Em “Como ler este número”, no cartão da mortalidade infantil, aparece uma margem aproximada de 95%. Ela trata os óbitos como
           uma contagem que oscila de um ano para outro e não corrige falta de registro. Em cidade com poucos óbitos, a
           margem fica larga. Duas cidades com margens que se cruzam não devem ser lidas como diferentes só pela taxa.
         </p>
@@ -74,7 +91,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Mortalidade neonatal</h2>
+        <h2 id="mortalidade-neonatal" className="font-heading scroll-mt-36 text-2xl">Mortalidade neonatal</h2>
         <p>
           A mortalidade neonatal conta as mortes nos primeiros 28 dias completos de vida, divididas pelos nascidos vivos,
           vezes mil. No registro de idade do SIM, entram horas, dias de 0 a 27 e os códigos que indicam menos de 1 dia.
@@ -85,7 +102,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Peso, gestação, pré-natal e tipo de parto</h2>
+        <h2 id="nascimentos" className="font-heading scroll-mt-36 text-2xl">Peso, gestação, pré-natal e tipo de parto</h2>
         <p>
           Esses números vêm do Sinasc, pelo município de residência da mãe. Baixo peso é nascer com menos de 2.500 gramas.
           Prematuro é nascer antes de 37 semanas. Pré-natal com sete consultas ou mais usa a faixa já agrupada no arquivo.
@@ -104,7 +121,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Dengue</h2>
+        <h2 id="dengue" className="font-heading scroll-mt-36 text-2xl">Dengue</h2>
         <p>
           Os casos vêm dos arquivos de dengue do Sinan, publicados no portal de dados abertos do SUS e atualizados em{" "}
           {atualizacaoDengue}. Cada arquivo reúne as semanas epidemiológicas daquele ano. A conta usa o município de
@@ -128,7 +145,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Chikungunya e zika</h2>
+        <h2 id="arboviroses" className="font-heading scroll-mt-36 text-2xl">Chikungunya e zika</h2>
         <p>
           Os casos vêm dos microdados do Sinan publicados no Portal de Dados Abertos do SUS. As bases de chikungunya
           foram atualizadas em {atualizacaoChikungunya}; as de zika, em {atualizacaoZika}. Cada arquivo corresponde ao
@@ -160,7 +177,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Outras notificações do SINAN</h2>
+        <h2 id="sinan" className="font-heading scroll-mt-36 text-2xl">Outras notificações do SINAN</h2>
         <p>
           A tabela reúne tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida, congênita e em
           gestantes, e leptospirose. São microdados nacionais do SINAN/DATASUS consultados em {doencas.sinan_extracao}.
@@ -197,7 +214,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">HIV e aids</h2>
+        <h2 id="hiv" className="font-heading scroll-mt-36 text-2xl">HIV e aids</h2>
         <p>
           Os casos de HIV são agregados pelas fichas de adultos e crianças, pelo ano de diagnóstico (DT_DIAG) e município
           de residência. Para captar diagnósticos de 2023 notificados no ano seguinte, a conta inclui fichas de 2023 e 2024;
@@ -220,7 +237,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Internações</h2>
+        <h2 id="internacoes" className="font-heading scroll-mt-36 text-2xl">Internações</h2>
         <p>
           As internações vêm dos arquivos reduzidos de AIH do SIH/SUS, publicados pelo DATASUS. Cada linha é uma AIH
           aprovada. O ano é o da competência de processamento, que em geral acompanha o mês da alta e pode trazer
@@ -251,7 +268,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Causas de morte</h2>
+        <h2 id="causas" className="font-heading scroll-mt-36 text-2xl">Causas de morte</h2>
         <p>
           As causas vêm da causa básica do SIM, nos óbitos não fetais de 2024 e de 2025, pelo município de residência. Os
           grupos seguem os capítulos da CID-10: aparelho circulatório, neoplasias, aparelho respiratório, causas externas,
@@ -267,7 +284,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Regiões</h2>
+        <h2 id="regioes" className="font-heading scroll-mt-36 text-2xl">Regiões</h2>
         <p>
           A tabela das cinco regiões soma os óbitos, os nascimentos e os demais registros dos estados de cada região.
           A taxa regional não é a média das taxas dos estados.
@@ -282,7 +299,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Leitos</h2>
+        <h2 id="leitos" className="font-heading scroll-mt-36 text-2xl">Leitos</h2>
         <p>
           Os leitos vêm do cadastro de estabelecimentos de saúde, o CNES, em {competenciaLeitos(brasil.leitos_competencia)}.
           O painel soma os leitos do SUS e divide pela população estimada do IBGE em 2025. O resultado é leitos por mil
@@ -293,7 +310,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Atenção primária</h2>
+        <h2 id="atencao-primaria" className="font-heading scroll-mt-36 text-2xl">Atenção primária</h2>
         <p>
           A cobertura é a cobertura potencial publicada pelo Ministério da Saúde em {brasil.aps_competencia}. Ela estima
           quantas pessoas as equipes cadastradas podem atender e divide pela população de referência do próprio relatório.
@@ -304,7 +321,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Gasto</h2>
+        <h2 id="gasto" className="font-heading scroll-mt-36 text-2xl">Gasto</h2>
         <p>
           O gasto é a despesa já liquidada com saúde na declaração anual de contas, no Siconfi do Tesouro Nacional. Para o
           município, vale a prefeitura. Para o estado, vale o governo estadual. O gasto por habitante divide esse valor
@@ -319,7 +336,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">População</h2>
+        <h2 id="populacao" className="font-heading scroll-mt-36 text-2xl">População</h2>
         <p>
           A população é a estimativa do IBGE para 2025. O Distrito Federal entra como estado, e Brasília entra como o
           município correspondente.
@@ -328,7 +345,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">Como citar</h2>
+        <h2 id="citar" className="font-heading scroll-mt-36 text-2xl">Como citar</h2>
         <p>
           Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
           óbitos, causas de morte e nascimentos; Sinan, para as doenças de notificação; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
@@ -342,7 +359,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">O que o painel guarda</h2>
+        <h2 id="guarda" className="font-heading scroll-mt-36 text-2xl">O que o painel guarda</h2>
         <p>
           Este painel não pede cadastro, nome nem e-mail. No navegador, ele guarda só a escolha entre o modo claro e o
           modo noturno.
@@ -350,7 +367,7 @@ export default function MetodologiaPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl">O que o painel não diz</h2>
+        <h2 id="limites" className="font-heading scroll-mt-36 text-2xl">O que o painel não diz</h2>
         <p>
           Taxa maior não prova, sozinha, que o serviço piorou. Registro incompleto, hospital de referência e tamanho da
           população mudam a leitura. Em 2025, {brasil.obitos_sem_municipio_2025} óbitos de bebês ou de menores de 5 anos

@@ -1,6 +1,8 @@
 "use client";
 
 // Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
+import { BarrasPartes } from "@/components/barras-partes";
+import { Expandir } from "@/components/expandir";
 import { Fonte } from "@/components/fonte";
 import { Link } from "@/components/link";
 import type { CatalogoSinan, DoencaSinan, GrupoCausa, IndicadoresSinan, LugarDoencas } from "@/lib/doencas";
@@ -32,6 +34,7 @@ export function TabelasDoencas({
   populacao,
   titulo,
   subtitulo = false,
+  aberto = false,
 }: {
   lugar: Omit<LugarDoencas, "causas_2024" | "causas_2025">;
   causas: { grupo: GrupoCausa; obitos: number }[];
@@ -39,6 +42,8 @@ export function TabelasDoencas({
   populacao: number | null;
   titulo: string;
   subtitulo?: boolean;
+  /** Mostra as outras doenças notificadas já abertas. */
+  aberto?: boolean;
 }) {
   const Titulo = subtitulo ? "h3" : "h2";
   const incidencia = porCemMil(lugar.dengue_provaveis_2025, populacao);
@@ -116,9 +121,34 @@ export function TabelasDoencas({
         </div>
       </div>
       <Fonte itens={["dengue", "populacao"]} />
-      <section className="flex flex-col gap-3">
+      <div id="causas" className="flex scroll-mt-36 flex-col gap-3">
         <div>
-          <h3 className="font-heading text-xl">Chikungunya e zika</h3>
+          <h3 className="font-heading text-xl">Principais causas de morte em 2025</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Parte dos {inteiro(lugar.obitos_2025)} óbitos não fetais. Em 2024 foram {inteiro(lugar.obitos_2024)}. Em cidade
+            pequena, poucos óbitos mudam muito a conta.
+          </p>
+        </div>
+        <BarrasPartes
+          partes={causas.map(({ grupo, obitos }) => ({ ...grupo, quantidade: obitos }))}
+          total={lugar.obitos_2025}
+          populacao={populacao}
+          base={100000}
+          textos={{
+            grupo: "Causa básica",
+            quantidade: "Óbitos",
+            taxa: "Por 100 mil habitantes",
+            parte: "Parte dos óbitos",
+            vazio: "Nenhum óbito registrado em 2025.",
+          }}
+        />
+        <Fonte itens={["sim", "populacao"]} />
+      </div>
+      <Expandir
+        titulo="Chikungunya e zika"
+        resumo="Casos prováveis, confirmações e óbitos"
+      >
+        <div>
           <p className="mt-1 text-sm text-muted-foreground">
             Casos prováveis em 2024 e 2025; confirmações e óbitos em 2025. A incidência usa a população do IBGE em 2025.
           </p>
@@ -127,7 +157,7 @@ export function TabelasDoencas({
           {arboviroses.map((arbovirose) => {
             const incidenciaDoenca = porCemMil(arbovirose.casos_2025, populacao);
             return (
-              <li key={arbovirose.nome} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              <li key={arbovirose.nome} className="rounded-lg bg-muted/50 px-4 py-3 ring-1 ring-foreground/10">
                 <p className="font-medium">{arbovirose.nome}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
                   <div>
@@ -184,10 +214,13 @@ export function TabelasDoencas({
           </table>
         </div>
         <Fonte itens={["chikungunya", "zika", "populacao"]} />
-      </section>
-      <section className="flex flex-col gap-3">
+      </Expandir>
+      <Expandir
+        titulo="Outras doenças notificadas"
+        resumo="Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis e leptospirose"
+        aberto={aberto}
+      >
         <div>
-          <h3 className="font-heading text-xl">Outras doenças notificadas</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Registros do SINAN em 2024 e 2025. A taxa é de notificações por 100 mil habitantes; não representa a incidência
             de casos confirmados. Os arquivos preliminares podem mudar. A confirmação e o óbito só aparecem quando o arquivo
@@ -196,7 +229,7 @@ export function TabelasDoencas({
         </div>
         <ul className="flex flex-col gap-3 md:hidden">
           {outrasDoencas.map(({ doenca, indicadores, avisos, taxaNotificacoes }) => (
-            <li key={doenca.id} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+            <li key={doenca.id} className="rounded-lg bg-muted/50 px-4 py-3 ring-1 ring-foreground/10">
               <p className="font-medium">{doenca.nome}</p>
               <p className="text-xs text-muted-foreground">
                 2024 {doenca.status_2024}; 2025 {doenca.status_2025}
@@ -275,10 +308,12 @@ export function TabelasDoencas({
           Bases coletadas em {catalogo.sinan_extracao}. As fichas notificadas não equivalem necessariamente a pessoas únicas.
         </p>
         <Fonte itens={["sinan", "populacao"]} />
-      </section>
-      <section className="flex flex-col gap-3">
+      </Expandir>
+      <Expandir
+        titulo="HIV e aids"
+        resumo="Casos por ano de diagnóstico"
+      >
         <div>
-          <h3 className="font-heading text-xl">HIV e aids</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Casos por ano de diagnóstico e município de residência. HIV soma as fichas de adultos e crianças. A série de aids
             conta apenas registros cuja origem é o SINAN. As duas séries são apresentadas separadas e não devem ser somadas,
@@ -289,7 +324,7 @@ export function TabelasDoencas({
         </div>
         <ul className="flex flex-col gap-3 md:hidden">
           {seriesHiv.map((serie) => (
-            <li key={serie.nome} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+            <li key={serie.nome} className="rounded-lg bg-muted/50 px-4 py-3 ring-1 ring-foreground/10">
               <p className="font-medium">{serie.nome}</p>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
                 <div>
@@ -339,67 +374,7 @@ export function TabelasDoencas({
           Siscel/Siclom; esses registros foram excluídos desta série. Registros sem código municipal reconhecido podem ficar nos totais Brasil/UF sem detalhe municipal.
         </p>
         <Fonte itens={["sinan", "hiv_aids"]} />
-      </section>
-      <ul className="flex flex-col gap-3 md:hidden">
-        {causas.map(({ grupo, obitos }) => {
-          const taxa = porCemMil(obitos, populacao);
-          const parte = lugar.obitos_2025 ? (obitos / lugar.obitos_2025) * 100 : null;
-          return (
-            <li key={grupo.id} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-              <p className="font-medium">{grupo.nome}</p>
-              <p className="text-sm text-muted-foreground">{grupo.cid}</p>
-              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <dt className="text-muted-foreground">Óbitos</dt>
-                  <dd>{inteiro(obitos)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Por 100 mil habitantes</dt>
-                  <dd>{taxa === null ? "—" : decimal(taxa, 1)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Parte dos óbitos</dt>
-                  <dd>{parte === null ? "—" : `${decimal(parte, 1)}%`}</dd>
-                </div>
-              </dl>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
-        <table className="w-full text-sm">
-          <thead className="text-left text-muted-foreground">
-            <tr className="border-b">
-              <th className="px-4 py-3 font-medium">Causa básica em 2025</th>
-              <th className="px-4 py-3 font-medium">Óbitos</th>
-              <th className="px-4 py-3 font-medium">Por 100 mil habitantes</th>
-              <th className="px-4 py-3 font-medium">Parte dos óbitos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {causas.map(({ grupo, obitos }) => {
-              const taxa = porCemMil(obitos, populacao);
-              const parte = lugar.obitos_2025 ? (obitos / lugar.obitos_2025) * 100 : null;
-              return (
-                <tr key={grupo.id} className="border-b last:border-0">
-                  <td className="px-4 py-3">
-                    {grupo.nome}
-                    <span className="mt-1 block text-muted-foreground">{grupo.cid}</span>
-                  </td>
-                  <td className="px-4 py-3">{inteiro(obitos)}</td>
-                  <td className="px-4 py-3">{taxa === null ? "—" : decimal(taxa, 1)}</td>
-                  <td className="px-4 py-3">{parte === null ? "—" : `${decimal(parte, 1)}%`}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Em 2025 foram {inteiro(lugar.obitos_2025)} óbitos não fetais. Em 2024, {inteiro(lugar.obitos_2024)}. Em cidade
-        pequena, poucos óbitos ou poucos casos mudam muito a taxa.
-      </p>
-      <Fonte itens={["sim", "populacao"]} />
+      </Expandir>
     </section>
   );
 }

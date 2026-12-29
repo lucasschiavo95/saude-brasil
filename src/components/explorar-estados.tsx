@@ -1,0 +1,188 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import { Link } from "@/components/link";
+import {
+  estadosNaOrdem,
+  formatar,
+  INDICADORES,
+  lerSelecao,
+  REGIOES,
+  type EstadoExplorar,
+  type Ordem,
+} from "@/lib/indicadores";
+
+// A escolha mora no endereço da página, para o link poder ser guardado e enviado.
+const MUDOU = "explorar-mudou";
+
+function ouvir(avisar: () => void) {
+  window.addEventListener("popstate", avisar);
+  window.addEventListener(MUDOU, avisar);
+  return () => {
+    window.removeEventListener("popstate", avisar);
+    window.removeEventListener(MUDOU, avisar);
+  };
+}
+
+function escolher(mudancas: Record<string, string | null>) {
+  const url = new URL(window.location.href);
+  for (const [chave, valor] of Object.entries(mudancas)) {
+    if (valor) url.searchParams.set(chave, valor);
+    else url.searchParams.delete(chave);
+  }
+  window.history.replaceState(null, "", url);
+  window.dispatchEvent(new Event(MUDOU));
+}
+
+const classeSelect =
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+
+export function ExplorarEstados({
+  estados,
+  brasil,
+  referencias,
+  limite = 10,
+}: {
+  estados: EstadoExplorar[];
+  brasil: EstadoExplorar["valores"];
+  referencias: Record<string, string>;
+  limite?: number;
+}) {
+  const consulta = useSyncExternalStore(ouvir, () => window.location.search, () => "");
+  const [todos, setTodos] = useState(false);
+  const selecao = lerSelecao(consulta);
+  const { indicador, ano, regiao, ordem } = selecao;
+
+  const linhas = estadosNaOrdem(estados, selecao);
+  const visiveis = todos ? linhas : linhas.slice(0, limite);
+  const media = brasil[indicador.id]?.[ano] ?? null;
+  // A escala é a do país inteiro, para a barra não mudar de tamanho ao filtrar a região.
+  const maximo = Math.max(media ?? 0, ...estados.map((estado) => estado.valores[indicador.id]?.[ano] ?? 0)) || 1;
+  const quando = indicador.anos[ano] ?? referencias[indicador.id];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <label className="col-span-2 flex flex-col gap-1 text-sm lg:col-span-1">
+          Indicador
+          <select
+            className={classeSelect}
+            value={indicador.id}
+            onChange={(evento) => escolher({ indicador: evento.target.value, ano: null })}
+          >
+            {INDICADORES.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Período
+          <select
+            className={classeSelect}
+            value={ano}
+            disabled={indicador.anos.length < 2}
+            onChange={(evento) => escolher({ ano: String(indicador.anos[Number(evento.target.value)]) })}
+          >
+            {indicador.anos.length === 0 ? (
+              <option value={0}>{quando}</option>
+            ) : (
+              indicador.anos.map((item, posicao) => (
+                <option key={item} value={posicao}>
+                  {item}
+                </option>
+              ))
+            )}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Região
+          <select
+            className={classeSelect}
+            value={regiao ?? ""}
+            onChange={(evento) => escolher({ regiao: evento.target.value || null })}
+          >
+            <option value="">Todas</option>
+            {REGIOES.map((nome) => (
+              <option key={nome} value={nome}>
+                {nome}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col-span-2 flex flex-col gap-1 text-sm lg:col-span-1">
+          Ordem
+          <select
+            className={classeSelect}
+            value={ordem}
+            onChange={(evento) => escolher({ ordem: evento.target.value as Ordem })}
+          >
+            <option value="maior">Do maior para o menor</option>
+            <option value="menor">Do menor para o maior</option>
+            <option value="nome">Ordem alfabética</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="rounded-xl bg-card px-2 py-4 ring-1 ring-foreground/10 sm:px-4">
+        <div className="px-2" aria-live="polite">
+          <h3 className="font-heading text-xl">
+            {indicador.nome}
+            {regiao ? `, ${regiao}` : ""}, {quando}
+          </h3>
+          <p className="text-sm text-muted-foreground">{indicador.unidade.replace(/^./, (letra) => letra.toUpperCase())}</p>
+        </div>
+        {media === null ? null : (
+          <p className="mt-2 flex items-center gap-2 px-2 text-sm">
+            <span aria-hidden className="h-4 border-l-2 border-dashed border-muted-foreground" />
+            Brasil: {formatar(media, indicador.formato)}
+          </p>
+        )}
+        <ol className="mt-2">
+          {visiveis.map((estado) => (
+            <li key={estado.sigla}>
+              <Link
+                href={`/uf/${estado.sigla.toLowerCase()}`}
+                className="group grid min-h-9 grid-cols-[6.5rem_1fr_4.5rem] items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:grid-cols-[10rem_1fr_5rem]"
+              >
+                <span className="leading-tight group-hover:underline">{estado.nome}</span>
+                <span aria-hidden className="relative flex h-9 items-center">
+                  {estado.valor === null ? null : (
+                    <span
+                      className="h-4 rounded-r bg-primary group-hover:opacity-85"
+                      style={{ width: `${(estado.valor / maximo) * 100}%` }}
+                    />
+                  )}
+                  {media === null ? null : (
+                    <span
+                      className="absolute inset-y-0 -ml-0.5 bg-card px-0.5 group-hover:bg-muted"
+                      style={{ left: `${(media / maximo) * 100}%` }}
+                    >
+                      <span className="block h-full border-l-2 border-dashed border-muted-foreground" />
+                    </span>
+                  )}
+                </span>
+                <span className="text-right font-medium tabular-nums">{formatar(estado.valor, indicador.formato)}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        {linhas.length > limite ? (
+          <button
+            type="button"
+            className="mt-3 ml-2 min-h-11 rounded-lg bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground hover:bg-muted"
+            aria-expanded={todos}
+            onClick={() => setTodos(!todos)}
+          >
+            {todos ? `Mostrar só ${limite}` : `Mostrar os ${linhas.length} estados`}
+          </button>
+        ) : null}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {indicador.nota ? `${indicador.nota} ` : ""}
+        Número maior ou menor descreve o registro e não prova, sozinho, serviço melhor ou pior.
+      </p>
+    </div>
+  );
+}

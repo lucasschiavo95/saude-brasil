@@ -2,19 +2,11 @@ import { Link } from "@/components/link";
 import { Fonte } from "@/components/fonte";
 import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
+import { TabelaOrdenavel } from "@/components/tabela-ordenavel";
 import { painel } from "@/lib/dados";
 import { internacoes, internacoesDoEstado } from "@/lib/internacoes";
-import { decimal, inteiro } from "@/lib/formato";
 
 export default function InternacoesPage() {
-  const estados = painel.estados
-    .map((estado) => {
-      const lugar = internacoesDoEstado(estado.sigla);
-      const taxa = lugar && estado.populacao ? (lugar.internacoes_2025 / estado.populacao) * 10000 : null;
-      return { estado, lugar, taxa };
-    })
-    .sort((a, b) => (b.taxa ?? -1) - (a.taxa ?? -1));
-
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -40,63 +32,36 @@ export default function InternacoesPage() {
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-2xl">Estados pela taxa de internação em 2025</h2>
         <p className="text-sm text-muted-foreground">
-          Internações por 10 mil habitantes. Taxa maior descreve o registro do ano e não prova, sozinha, falha do serviço.
+          Toque no título de uma coluna para ordenar. Taxa maior descreve o registro do ano e não prova, sozinha, falha do serviço.
         </p>
-        <ul className="flex flex-col gap-3 md:hidden">
-          {estados.map(({ estado, lugar, taxa }) => (
-            <li key={estado.sigla} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-              <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
-                {estado.nome}
-              </Link>
-              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <dt className="text-muted-foreground">Internações</dt>
-                  <dd>{inteiro(lugar?.internacoes_2025)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Por 10 mil habitantes</dt>
-                  <dd>{decimal(taxa, 1)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Óbitos na internação</dt>
-                  <dd>{inteiro(lugar?.obitos_2025)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Internações em 2024</dt>
-                  <dd>{inteiro(lugar?.internacoes_2024)}</dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ul>
-        <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
-          <table className="w-full text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b">
-                <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium">Internações</th>
-                <th className="px-4 py-3 font-medium">Por 10 mil habitantes</th>
-                <th className="px-4 py-3 font-medium">Óbitos na internação</th>
-                <th className="px-4 py-3 font-medium">Internações em 2024</th>
-              </tr>
-            </thead>
-            <tbody>
-              {estados.map(({ estado, lugar, taxa }) => (
-                <tr key={estado.sigla} className="border-b last:border-0">
-                  <td className="sticky left-0 bg-card px-4 py-3">
-                    <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
-                      {estado.nome}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">{inteiro(lugar?.internacoes_2025)}</td>
-                  <td className="px-4 py-3">{decimal(taxa, 1)}</td>
-                  <td className="px-4 py-3">{inteiro(lugar?.obitos_2025)}</td>
-                  <td className="px-4 py-3">{inteiro(lugar?.internacoes_2024)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TabelaOrdenavel
+          primeira="Estado"
+          legenda="Internações do SUS nos 27 estados"
+          ordenarPor="taxa"
+          colunas={[
+            { id: "taxa", nome: "Por 10 mil habitantes", formato: "decimal1" },
+            { id: "2025", nome: "Internações em 2025", formato: "inteiro" },
+            { id: "2024", nome: "Internações em 2024", formato: "inteiro" },
+            { id: "obitos", nome: "Óbitos na internação", formato: "inteiro" },
+          ]}
+          linhas={painel.estados.map((estado) => {
+            const lugar = internacoesDoEstado(estado.sigla);
+            return {
+              chave: estado.sigla,
+              nome: estado.nome,
+              href: `/uf/${estado.sigla.toLowerCase()}`,
+              valores: [
+                lugar && estado.populacao ? (lugar.internacoes_2025 / estado.populacao) * 10000 : null,
+                lugar?.internacoes_2025 ?? null,
+                lugar?.internacoes_2024 ?? null,
+                lugar?.obitos_2025 ?? null,
+              ],
+            };
+          })}
+        />
+        <Link href="/estados?indicador=internacoes" className="text-sm font-medium text-primary underline underline-offset-2">
+          Ver em gráfico, com 2024 e por região
+        </Link>
       </section>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 // Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
+import { BarrasPartes } from "@/components/barras-partes";
 import { Fonte } from "@/components/fonte";
 import { Link } from "@/components/link";
 import type { GrupoInternacao, LugarInternacoes } from "@/lib/internacoes";
@@ -77,60 +78,21 @@ export function TabelasInternacoes({
         efetivo ao hospital.
       </p>
       <Fonte itens={["sih", "populacao"]} />
-      <ul className="flex flex-col gap-3 md:hidden">
-        {grupos.map(({ grupo, internacoes: quantidade }) => {
-          const taxaGrupo = porDezMil(quantidade, populacao);
-          const parte = lugar.internacoes_2025 ? (quantidade / lugar.internacoes_2025) * 100 : null;
-          return (
-            <li key={grupo.id} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-              <p className="font-medium">{grupo.nome}</p>
-              <p className="text-sm text-muted-foreground">{grupo.cid}</p>
-              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <dt className="text-muted-foreground">Internações</dt>
-                  <dd>{inteiro(quantidade)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Por 10 mil habitantes</dt>
-                  <dd>{taxaGrupo === null ? "—" : decimal(taxaGrupo, 1)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Parte das internações</dt>
-                  <dd>{parte === null ? "—" : `${decimal(parte, 1)}%`}</dd>
-                </div>
-              </dl>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
-        <table className="w-full text-sm">
-          <thead className="text-left text-muted-foreground">
-            <tr className="border-b">
-              <th className="px-4 py-3 font-medium">Diagnóstico principal em 2025</th>
-              <th className="px-4 py-3 font-medium">Internações</th>
-              <th className="px-4 py-3 font-medium">Por 10 mil habitantes</th>
-              <th className="px-4 py-3 font-medium">Parte das internações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {grupos.map(({ grupo, internacoes: quantidade }) => {
-              const taxaGrupo = porDezMil(quantidade, populacao);
-              const parte = lugar.internacoes_2025 ? (quantidade / lugar.internacoes_2025) * 100 : null;
-              return (
-                <tr key={grupo.id} className="border-b last:border-0">
-                  <td className="px-4 py-3">
-                    {grupo.nome}
-                    <span className="mt-1 block text-muted-foreground">{grupo.cid}</span>
-                  </td>
-                  <td className="px-4 py-3">{inteiro(quantidade)}</td>
-                  <td className="px-4 py-3">{taxaGrupo === null ? "—" : decimal(taxaGrupo, 1)}</td>
-                  <td className="px-4 py-3">{parte === null ? "—" : `${decimal(parte, 1)}%`}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div id="diagnosticos" className="flex scroll-mt-36 flex-col gap-3">
+        <h3 className="font-heading text-xl">Principais motivos de internação em 2025</h3>
+        <BarrasPartes
+          partes={grupos.map(({ grupo, internacoes }) => ({ ...grupo, quantidade: internacoes }))}
+          total={lugar.internacoes_2025}
+          populacao={populacao}
+          base={10000}
+          textos={{
+            grupo: "Diagnóstico principal",
+            quantidade: "Internações",
+            taxa: "Por 10 mil habitantes",
+            parte: "Parte das internações",
+            vazio: "Nenhuma internação registrada em 2025.",
+          }}
+        />
       </div>
       <p className="text-sm text-muted-foreground">
         O diagnóstico é o principal da AIH. Em cidade pequena, poucas internações mudam muito a taxa. O painel não monta

@@ -50,6 +50,7 @@ export function EscolherLugar({
       <Input
         value={termo}
         placeholder="Brasil, um estado ou um município"
+        className="h-11 bg-card"
         autoComplete="off"
         onChange={(evento) => {
           setTermo(evento.target.value);

@@ -1,97 +1,98 @@
-import { Link } from "@/components/link";
+import { ExplorarEstados } from "@/components/explorar-estados";
 import { Fonte } from "@/components/fonte";
+import { TabelaOrdenavel } from "@/components/tabela-ordenavel";
 import { painel } from "@/lib/dados";
-import { decimal, inteiro, reais } from "@/lib/formato";
+import { dadosParaExplorar } from "@/lib/explorar";
+import { resumoRegioes } from "@/lib/regioes";
 
 export default function EstadosPage() {
-  const estados = [...painel.estados].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <div>
         <h1 className="font-heading text-4xl tracking-tight">Os 27 estados</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Mortalidade infantil e neonatal de 2025, por mil nascidos vivos. Baixo peso usa os nascimentos com peso informado. Leitos e atenção primária usam a competência mais recente do painel.
+          Escolha um indicador e veja os estados em ordem. Toque no nome para abrir a página do estado.
         </p>
-        <div className="mt-2">
-          <Fonte itens={["sim", "sinasc", "leitos", "aps", "gasto"]} />
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="sr-only">Gráfico dos estados</h2>
+        <ExplorarEstados {...dadosParaExplorar} limite={27} />
+        <Fonte itens={["sim", "sinasc", "leitos", "aps", "dengue", "chikungunya", "sih", "gasto", "populacao"]} />
+      </section>
+
+      <section id="tabela" className="flex scroll-mt-36 flex-col gap-3">
+        <div>
+          <h2 className="font-heading text-2xl">Todos os números em tabela</h2>
+          <p className="text-sm text-muted-foreground">
+            Toque no título de uma coluna para ordenar. As taxas de mortalidade são por mil nascidos vivos em 2025. Baixo
+            peso usa os nascimentos com peso informado.
+          </p>
         </div>
-      </div>
-      <ul className="flex flex-col gap-3 md:hidden">
-        {estados.map((estado) => (
-          <li key={estado.sigla} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-            <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
-              {estado.nome}
-            </Link>
-            <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Mortalidade infantil</dt>
-                <dd>{decimal(estado.tmi_2025, 1)} por mil nascidos vivos</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Mortalidade neonatal</dt>
-                <dd>{decimal(estado.tmn_2025, 1)} por mil nascidos vivos</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Baixo peso ao nascer</dt>
-                <dd>{decimal(estado.baixo_peso_pct_2025, 1)}%</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Leitos SUS / mil hab.</dt>
-                <dd>{decimal(estado.leitos_sus_por_mil, 2)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Atenção primária</dt>
-                <dd>{decimal(estado.aps_cobertura, 1)}%</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Gasto do estado</dt>
-                <dd>{reais(estado.gasto_estado_2025)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Menores de 5 anos</dt>
-                <dd>{decimal(estado.tm5_2025, 1)} por mil nascidos vivos</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
-      <div className="hidden overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10 md:block">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="text-left text-muted-foreground">
-            <tr className="border-b">
-              <th className="sticky left-0 bg-card px-4 py-3 font-medium">Estado</th>
-              <th className="px-4 py-3 font-medium">População</th>
-              <th className="px-4 py-3 font-medium">Mortalidade infantil, por mil nascidos vivos</th>
-              <th className="px-4 py-3 font-medium">Neonatal, por mil</th>
-              <th className="px-4 py-3 font-medium">Baixo peso</th>
-              <th className="px-4 py-3 font-medium">Menores de 5 anos</th>
-              <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
-              <th className="px-4 py-3 font-medium">Atenção primária</th>
-              <th className="px-4 py-3 font-medium">Gasto do estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {estados.map((estado) => (
-              <tr key={estado.sigla} className="border-b last:border-0">
-                <td className="sticky left-0 bg-card px-4 py-3">
-                  <Link href={`/uf/${estado.sigla.toLowerCase()}`} className="font-medium hover:underline">
-                    {estado.nome}
-                  </Link>
-                </td>
-                <td className="px-4 py-3">{inteiro(estado.populacao)}</td>
-                <td className="px-4 py-3">{decimal(estado.tmi_2025, 1)}</td>
-                <td className="px-4 py-3">{decimal(estado.tmn_2025, 1)}</td>
-                <td className="px-4 py-3">{decimal(estado.baixo_peso_pct_2025, 1)}%</td>
-                <td className="px-4 py-3">{decimal(estado.tm5_2025, 1)}</td>
-                <td className="px-4 py-3">{decimal(estado.leitos_sus_por_mil, 2)}</td>
-                <td className="px-4 py-3">{decimal(estado.aps_cobertura, 1)}%</td>
-                <td className="px-4 py-3">{reais(estado.gasto_estado_2025)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+        <TabelaOrdenavel
+          primeira="Estado"
+          legenda="Indicadores dos 27 estados"
+          ordenarPor="tmi"
+          colunas={[
+            { id: "tmi", nome: "Mortalidade infantil", formato: "decimal1" },
+            { id: "tmn", nome: "Neonatal", formato: "decimal1" },
+            { id: "tm5", nome: "Menores de 5 anos", formato: "decimal1" },
+            { id: "peso", nome: "Baixo peso", formato: "percentual" },
+            { id: "leitos", nome: "Leitos SUS por mil hab.", formato: "decimal2" },
+            { id: "aps", nome: "Atenção primária", formato: "percentual" },
+            { id: "gasto", nome: "Gasto do estado", formato: "reais" },
+            { id: "populacao", nome: "População", formato: "inteiro" },
+          ]}
+          linhas={painel.estados.map((estado) => ({
+            chave: estado.sigla,
+            nome: estado.nome,
+            href: `/uf/${estado.sigla.toLowerCase()}`,
+            valores: [
+              estado.tmi_2025,
+              estado.tmn_2025,
+              estado.tm5_2025,
+              estado.baixo_peso_pct_2025,
+              estado.leitos_sus_por_mil,
+              estado.aps_cobertura,
+              estado.gasto_estado_2025,
+              estado.populacao,
+            ],
+          }))}
+        />
+      </section>
+
+      <section id="regioes" className="flex scroll-mt-36 flex-col gap-3">
+        <div>
+          <h2 className="font-heading text-2xl">As cinco regiões em 2025</h2>
+          <p className="text-sm text-muted-foreground">
+            A taxa de cada região soma os óbitos e os nascimentos dos estados. Não é a média das taxas estaduais.
+          </p>
+        </div>
+        <TabelaOrdenavel
+          primeira="Região"
+          legenda="Indicadores das cinco regiões"
+          ordenarPor="tmi"
+          colunas={[
+            { id: "tmi", nome: "Mortalidade infantil", formato: "decimal1" },
+            { id: "tmn", nome: "Neonatal", formato: "decimal1" },
+            { id: "peso", nome: "Baixo peso", formato: "percentual" },
+            { id: "cesareas", nome: "Cesáreas", formato: "percentual" },
+            { id: "nascidos", nome: "Nascidos vivos", formato: "inteiro" },
+          ]}
+          linhas={resumoRegioes(painel.estados).map((regiao) => ({
+            chave: regiao.nome,
+            nome: regiao.nome,
+            valores: [
+              regiao.tmi_2025,
+              regiao.tmn_2025,
+              regiao.baixo_peso_pct_2025,
+              regiao.cesareas_pct_2025,
+              regiao.nascidos_2025,
+            ],
+          }))}
+        />
+        <Fonte itens={["sim", "sinasc"]} />
+      </section>
     </div>
   );
 }

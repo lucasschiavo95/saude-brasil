@@ -1,12 +1,19 @@
+import type { Regiao } from "@/lib/indicadores";
 import type { Estado } from "@/lib/tipos";
 
-const REGIOES = [
+const UFS_POR_REGIAO: { nome: Regiao; ufs: readonly string[] }[] = [
   { nome: "Norte", ufs: ["RO", "AC", "AM", "RR", "PA", "AP", "TO"] },
   { nome: "Nordeste", ufs: ["MA", "PI", "CE", "RN", "PB", "PE", "AL", "SE", "BA"] },
   { nome: "Sudeste", ufs: ["MG", "ES", "RJ", "SP"] },
   { nome: "Sul", ufs: ["PR", "SC", "RS"] },
   { nome: "Centro-Oeste", ufs: ["MS", "MT", "GO", "DF"] },
-] as const;
+];
+
+export function regiaoDaUf(sigla: string): Regiao {
+  const regiao = UFS_POR_REGIAO.find((item) => item.ufs.includes(sigla));
+  if (!regiao) throw new Error(`Estado sem região: ${sigla}`);
+  return regiao.nome;
+}
 
 export type ResumoRegiao = {
   nome: string;
@@ -30,8 +37,8 @@ function proporcao(parte: number, total: number): number | null {
 }
 
 export function resumoRegioes(estados: Estado[]): ResumoRegiao[] {
-  return REGIOES.map((regiao) => {
-    const filhos = estados.filter((estado) => (regiao.ufs as readonly string[]).includes(estado.sigla));
+  return UFS_POR_REGIAO.map((regiao) => {
+    const filhos = estados.filter((estado) => regiao.ufs.includes(estado.sigla));
     const nascidos = filhos.reduce((soma, estado) => soma + estado.nascidos_2025, 0);
     const infantis = filhos.reduce((soma, estado) => soma + estado.obitos_infantis_2025, 0);
     const neonatais = filhos.reduce((soma, estado) => soma + estado.obitos_neonatais_2025, 0);
