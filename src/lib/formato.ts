@@ -59,6 +59,13 @@ export function margemDaTaxa(obitos: number, nascidos: number): string | null {
   return `A margem aproximada de 95% vai de ${decimal(baixo, 1)} a ${decimal(alto, 1)} por mil nascidos vivos.`;
 }
 
+/** A taxa em palavras do dia a dia: "Para cada mil bebês nascidos, cerca de 12 morreram antes de completar 1 ano." */
+export function taxaEmPalavras(taxa: number | null, idade: string): string | null {
+  const mortes = Math.round(taxa ?? 0);
+  if (mortes < 1) return null;
+  return `Para cada mil bebês nascidos, cerca de ${inteiro(mortes)} ${mortes === 1 ? "morreu" : "morreram"} antes de completar ${idade}.`;
+}
+
 export function pesoInformado(informados: number, nascidos: number): string | null {
   if (nascidos <= 0) return null;
   const pct = (informados / nascidos) * 100;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mesPorExtenso } from "../src/lib/formato";
+import { mesPorExtenso, taxaEmPalavras } from "../src/lib/formato";
 import { estadosNaOrdem, formatar, lerSelecao, type EstadoExplorar } from "../src/lib/indicadores";
 
 const estado = (sigla: string, nome: string, regiao: EstadoExplorar["regiao"], infantil: (number | null)[]): EstadoExplorar => ({
@@ -45,4 +45,11 @@ test("o mês dos leitos e o da atenção primária saem por extenso", () => {
   assert.equal(mesPorExtenso("202607"), "julho de 2026");
   assert.equal(mesPorExtenso("10/2026"), "outubro de 2026");
   assert.equal(mesPorExtenso("sem data"), "sem data");
+});
+
+test("a taxa vira uma frase do dia a dia", () => {
+  assert.equal(taxaEmPalavras(11.5, "1 ano"), "Para cada mil bebês nascidos, cerca de 12 morreram antes de completar 1 ano.");
+  assert.equal(taxaEmPalavras(1.2, "5 anos"), "Para cada mil bebês nascidos, cerca de 1 morreu antes de completar 5 anos.");
+  assert.equal(taxaEmPalavras(0.3, "1 ano"), null);
+  assert.equal(taxaEmPalavras(null, "1 ano"), null);
 });

@@ -99,8 +99,7 @@ export function TabelasDoencas({
       <div>
         <Titulo className="font-heading text-2xl">{titulo}</Titulo>
         <p className="mt-2 text-sm text-muted-foreground">
-          Dengue, chikungunya e zika pelo município de residência. Casos prováveis são notificações não descartadas. As
-          causas seguem a causa básica do SIM, sem óbito fetal.{" "}
+          Dengue, chikungunya e zika pelo município de residência. As causas seguem a causa básica do SIM, sem óbito fetal.{" "}
           <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler estas contas
           </Link>
@@ -114,6 +113,7 @@ export function TabelasDoencas({
           <p className="text-sm text-muted-foreground">
             {incidencia === null ? "Sem população para a taxa" : `${decimal(incidencia, 1)} por 100 mil habitantes`}
           </p>
+          <p className="mt-1 text-sm text-muted-foreground">Suspeitas registradas e não descartadas, incluindo as confirmadas.</p>
         </div>
         <div className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
           <p className="text-sm text-muted-foreground">Casos prováveis em 2024</p>
@@ -122,6 +122,9 @@ export function TabelasDoencas({
         <div className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
           <p className="text-sm text-muted-foreground">Dengue confirmada em 2025</p>
           <p className="font-heading text-2xl">{inteiro(lugar.dengue_confirmados_2025)}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Por exame ou pela avaliação dos sintomas e da situação local.
+          </p>
         </div>
         <div className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
           <p className="text-sm text-muted-foreground">Óbitos por dengue em 2025</p>
@@ -166,7 +169,7 @@ export function TabelasDoencas({
         <div>
           {avisoUf ? <Aviso texto={avisoUf} ancora="arboviroses" /> : null}
           <p className="mt-1 text-sm text-muted-foreground">
-            Casos prováveis em 2024 e 2025; confirmações e óbitos em 2025. A incidência usa a população do IBGE em 2025.
+            Caso provável é a suspeita registrada e não descartada, incluindo as confirmadas. Casos prováveis em 2024 e 2025; confirmações e óbitos em 2025. A incidência usa a população do IBGE em 2025.
           </p>
         </div>
         <ul className="flex flex-col gap-3 md:hidden">
@@ -238,7 +241,8 @@ export function TabelasDoencas({
       >
         <div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Registros do SINAN em 2024 e 2025. A taxa é de notificações por 100 mil habitantes; não representa a incidência
+            Notificação é o registro de um caso suspeito ou confirmado, feito pelo serviço de saúde. Nem toda notificação é
+            confirmada depois. Os registros são do SINAN, de 2024 e 2025. A taxa é de notificações por 100 mil habitantes; não representa a incidência
             de casos confirmados. Os arquivos preliminares podem mudar. A confirmação e o óbito só aparecem quando o arquivo
             contém campos com esses desfechos. Quando o arquivo de 2025 não cobre o ano todo, a linha avisa e não traz taxa.
           </p>

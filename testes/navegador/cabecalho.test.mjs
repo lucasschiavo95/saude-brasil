@@ -40,7 +40,7 @@ function medir() {
   const partes = {
     marca: cabecalho.querySelector("a"),
     navegacao: [...cabecalho.querySelectorAll('nav[aria-label="Principal"]')].find(visivel),
-    tema: cabecalho.querySelector('button[aria-label*="modo"]'),
+    tema: cabecalho.querySelector("[data-tema]"),
     busca: cabecalho.querySelector("input"),
   };
   return {

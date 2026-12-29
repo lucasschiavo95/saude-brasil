@@ -44,7 +44,7 @@ jobs:
         run: python scripts/preparar_pages.py
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path || format('/{0}', github.event.repository.name) }}
-      - name: Conferir o cabeçalho, a busca e a acessibilidade no navegador
+      - name: Conferir o uso do site no navegador
         run: |
           npx playwright install --with-deps --only-shell chromium
           npm run test:site

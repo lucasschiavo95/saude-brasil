@@ -56,7 +56,7 @@ Não há servidor nem banco de dados. Os scripts em Python leem os microdados e 
 | `src/lib/` | Regras: taxas, formatos, busca, comparação, avisos, exportação e fontes |
 | `src/components/` | Gráficos, tabelas, cartões e navegação |
 | `src/app/` | As páginas |
-| `testes/` | Testes da busca, dos gráficos, das regiões, da exportação e, no navegador, do cabeçalho, da busca e da acessibilidade |
+| `testes/` | Testes da busca, dos gráficos, das regiões, da exportação e, no navegador, do cabeçalho, da busca, da acessibilidade e dos modos claro e noturno |
 
 ## Como rodar
 

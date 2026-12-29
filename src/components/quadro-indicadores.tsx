@@ -1,6 +1,6 @@
 import { Indicador } from "@/components/indicador";
 import { painel } from "@/lib/dados";
-import { mesPorExtenso, decimal, fraseVariacao, inteiro, margemDaTaxa, quantidade, textoCoberturaAps } from "@/lib/formato";
+import { mesPorExtenso, decimal, fraseVariacao, inteiro, margemDaTaxa, quantidade, taxaEmPalavras, textoCoberturaAps } from "@/lib/formato";
 import type { Brasil, Estado, Municipio } from "@/lib/tipos";
 
 /** Os cinco números principais de um lugar, com a mortalidade infantil em destaque. */
@@ -31,6 +31,12 @@ export function QuadroIndicadores({
   }
   const taxaCorrespondente = (taxa: number | null) => (poucos && taxa !== null ? ` A taxa correspondente é ${decimal(taxa, 1)} por mil.` : "");
 
+  // Com poucos nascimentos, a taxa em palavras daria uma impressão errada.
+  const emPalavras = (taxa: number | null, idade: string) => {
+    const frase = poucos ? null : taxaEmPalavras(taxa, idade);
+    return frase ? `${frase} ` : "";
+  };
+
   return (
     <section id="numeros" className="grid scroll-mt-36 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Indicador
@@ -38,7 +44,7 @@ export function QuadroIndicadores({
         titulo="Mortalidade infantil em 2025"
         {...numero(lugar.tmi_2025, lugar.obitos_infantis_2025)}
         detalhe={`${poucos ? "Mortes" : `${quantidade(lugar.obitos_infantis_2025, "óbito", "óbitos")}`} de menores de 1 ano, entre ${nascidos}.${poucos ? taxaCorrespondente(lugar.tmi_2025) : ` ${fraseVariacao(lugar.tmi_2025, lugar.tmi_2024, 2024) ?? ""}`}${comparado("infantil", referencia?.tmi)}`}
-        comoLer={`A taxa divide as mortes de menores de 1 ano pelos nascidos vivos e multiplica por mil. ${margem ?? ""} Usa o registro do ano, sem corrigir o que deixou de ser registrado.`}
+        comoLer={`${emPalavras(lugar.tmi_2025, "1 ano")}A taxa divide as mortes de menores de 1 ano pelos nascidos vivos e multiplica por mil. ${margem ?? ""} Usa o registro do ano, sem corrigir o que deixou de ser registrado.`}
         ancora="mortalidade-infantil"
         fontes={["sim", "sinasc"]}
       />
@@ -54,7 +60,7 @@ export function QuadroIndicadores({
         titulo="Menores de 5 anos em 2025"
         {...numero(lugar.tm5_2025, lugar.obitos_menores5_2025)}
         detalhe={`${poucos ? "Mortes" : quantidade(lugar.obitos_menores5_2025, "óbito", "óbitos")} de crianças de 0 a 4 anos.${taxaCorrespondente(lugar.tm5_2025)}`}
-        comoLer="A conta inclui os menores de 1 ano e também divide pelos nascidos vivos do ano."
+        comoLer={`${emPalavras(lugar.tm5_2025, "5 anos")}A conta inclui os menores de 1 ano e também divide pelos nascidos vivos do ano.`}
         ancora="mortalidade-infantil"
         fontes={["sim", "sinasc"]}
       />
