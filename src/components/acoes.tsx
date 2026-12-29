@@ -5,7 +5,7 @@ import { Download, Image as ImagemIcone, Share2 } from "lucide-react";
 import type { Imagem, Tabela } from "@/lib/exportar";
 
 const classeBotao =
-  "flex min-h-11 items-center gap-2 rounded-lg bg-card px-4 text-sm font-medium text-foreground ring-1 ring-foreground/10 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+  "flex min-h-11 items-center gap-2 rounded-lg bg-card px-4 text-sm font-medium text-foreground ring-1 ring-foreground/10 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none";
 
 /** No celular abre as opções do aparelho; no computador copia o link. */
 export function Compartilhar({ rotulo = "Compartilhar" }: { rotulo?: string }) {

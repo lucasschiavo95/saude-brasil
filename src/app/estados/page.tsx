@@ -1,5 +1,6 @@
 import { ExplorarEstados } from "@/components/explorar-estados";
 import { Fonte } from "@/components/fonte";
+import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaOrdenavel } from "@/components/tabela-ordenavel";
 import { painel } from "@/lib/dados";
 import { dadosParaExplorar } from "@/lib/explorar";
@@ -13,6 +14,9 @@ export default function EstadosPage() {
     <div className="flex flex-col gap-10">
       <div>
         <h1 className="font-heading text-4xl tracking-tight">Os 27 estados</h1>
+        <div className="mt-3">
+          <SeloPreliminar />
+        </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Escolha um indicador e veja os estados em ordem. Toque no nome para abrir a página do estado.
         </p>
@@ -28,8 +32,9 @@ export default function EstadosPage() {
         <div>
           <h2 className="font-heading text-2xl">Todos os números em tabela</h2>
           <p className="text-sm text-muted-foreground">
-            Toque no título de uma coluna para ordenar. As taxas de mortalidade são por mil nascidos vivos em 2025. Baixo
-            peso usa os nascimentos com peso informado.
+            Toque no título de uma coluna para ordenar. As taxas de mortalidade são por mil nascidos vivos. Baixo peso usa os
+            nascimentos com peso informado. Leitos de {dadosParaExplorar.referencias.leitos} e atenção primária de{" "}
+            {dadosParaExplorar.referencias.aps}; as outras colunas são de 2025.
           </p>
         </div>
         <TabelaOrdenavel

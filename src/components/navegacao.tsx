@@ -19,7 +19,7 @@ const TEMAS: Destino[] = [
 const COMPARAR: Destino = { href: "/comparar", rotulo: "Comparar", detalhe: "Dois lugares lado a lado" };
 const COMO_LER: Destino = { href: "/metodologia", rotulo: "Como ler", detalhe: "De onde vem cada número" };
 
-const foco = "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+const foco = "focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none";
 const resumoSemSeta = "cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden";
 
 function useCaminho() {

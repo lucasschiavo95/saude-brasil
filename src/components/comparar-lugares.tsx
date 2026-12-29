@@ -74,6 +74,10 @@ export function CompararLugares({
       <div className="grid gap-3 md:grid-cols-2">
         <EscolherLugar rotulo="Primeiro lugar" opcoes={opcoes} valor={a} exceto={b} onEscolher={(chave) => atualizar(chave, b)} />
         <EscolherLugar rotulo="Segundo lugar" opcoes={opcoes} valor={b} exceto={a} onEscolher={(chave) => atualizar(a, chave)} />
+        {/* Avisa quem usa leitor de tela: a tabela muda longe do campo. */}
+        <p role="status" className="sr-only">
+          {escolhidas.length === 2 ? `Comparação de ${escolhidas[0].nome} com ${escolhidas[1].nome} pronta.` : ""}
+        </p>
       </div>
       {escolhidas.length < 2 ? (
         <div className="rounded-xl bg-card px-4 py-6 ring-1 ring-foreground/10">

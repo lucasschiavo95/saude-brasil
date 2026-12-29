@@ -121,12 +121,16 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+  }
+  /* O cabeçalho fica parado no alto: quem anda pelo teclado não pode ter o item escolhido coberto por ele. */
+  main :focus-visible {
+    scroll-margin-top: 9rem;
   }
 }

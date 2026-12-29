@@ -64,7 +64,7 @@ export function Serie({ pontos, rotulo, titulo }: { pontos: PontoRipsa[]; rotulo
           aria-valuemax={comTaxa[ultimo].ano}
           aria-valuenow={ponto.ano}
           aria-valuetext={`${ponto.ano}: ${decimal(ponto.taxa, 1)}`}
-          className="relative h-40 touch-pan-y rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="relative h-40 touch-pan-y rounded-sm focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
           onPointerMove={mover}
           onPointerDown={mover}
           onPointerLeave={() => setEscolhido(null)}

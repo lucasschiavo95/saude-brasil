@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/components/link";
+import type { Referencias } from "@/components/tabela-comparacao";
 import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { normalizar } from "@/lib/busca";
@@ -33,7 +34,7 @@ function taxaVisivel(municipio: Linha, neonatal: boolean): string {
   return `${decimal(taxa, 1)} por mil nascidos vivos`;
 }
 
-export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
+export function ListaMunicipios({ municipios, referencias }: { municipios: Linha[]; referencias: Referencias }) {
   const parametros = useSearchParams();
   const ufInicial = parametros.get("uf")?.toUpperCase() ?? "todos";
   const ordemInicial = parametros.get("ordem") ?? "nome";
@@ -153,9 +154,12 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
           </select>
         </label>
       </div>
-      <p className="text-sm text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         {linhas.length === 1 ? "1 município nesta lista." : `${inteiro(linhas.length)} municípios nesta lista.`}
         {linhas.length > visiveis.length ? ` Mostrando ${inteiro(visiveis.length)}.` : ""}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Leitos de {referencias.leitos} e atenção primária de {referencias.aps}. Os outros números são de 2025.
       </p>
       {linhas.length === 0 ? (
         <p className="rounded-xl bg-card px-4 py-8 text-center text-muted-foreground ring-1 ring-foreground/10">
@@ -211,26 +215,26 @@ export function ListaMunicipios({ municipios }: { municipios: Linha[] }) {
             <table className="w-full min-w-[920px] text-sm">
               <thead className="text-left text-muted-foreground">
                 <tr className="border-b">
-                  <th className="sticky left-0 bg-card px-4 py-3 font-medium">Município</th>
-                  <th className="px-4 py-3 font-medium">População</th>
-                  <th className="px-4 py-3 font-medium">Óbitos infantis</th>
-                  <th className="px-4 py-3 font-medium">Óbitos neonatais</th>
-                  <th className="px-4 py-3 font-medium">Nascidos vivos</th>
-                  <th className="px-4 py-3 font-medium">{neonatal ? "Taxa neonatal por mil nascidos vivos" : "Taxa por mil nascidos vivos"}</th>
-                  <th className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
-                  <th className="px-4 py-3 font-medium">Atenção primária</th>
-                  <th className="px-4 py-3 font-medium">Gasto / hab.</th>
+                  <th scope="col" className="sticky left-0 bg-card px-4 py-3 font-medium">Município</th>
+                  <th scope="col" className="px-4 py-3 font-medium">População</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Óbitos infantis</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Óbitos neonatais</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Nascidos vivos</th>
+                  <th scope="col" className="px-4 py-3 font-medium">{neonatal ? "Taxa neonatal por mil nascidos vivos" : "Taxa por mil nascidos vivos"}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Atenção primária</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Gasto / hab.</th>
                 </tr>
               </thead>
               <tbody>
                 {visiveis.map((municipio) => (
                   <tr key={municipio.id} className="border-b last:border-0">
-                    <td className="sticky left-0 bg-card px-4 py-3">
+                    <th scope="row" className="sticky left-0 bg-card px-4 py-3 text-left font-normal">
                       <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
                         {municipio.nome}
                       </Link>
                       <span className="ml-2 text-muted-foreground">{municipio.uf}</span>
-                    </td>
+                    </th>
                     <td className="px-4 py-3">{inteiro(municipio.populacao)}</td>
                     <td className="px-4 py-3">{inteiro(municipio.obitos_infantis_2025)}</td>
                     <td className="px-4 py-3">{inteiro(municipio.obitos_neonatais_2025)}</td>

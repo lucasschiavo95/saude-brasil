@@ -38,7 +38,7 @@ export function Tema() {
     <button
       type="button"
       onClick={alternar}
-      className="grid size-11 place-items-center rounded-lg border border-border bg-card text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="grid size-11 place-items-center rounded-lg border border-border bg-card text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
       aria-label={escuro ? "Usar o modo claro" : "Usar o modo noturno"}
       title={escuro ? "Modo claro" : "Modo noturno"}
     >

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CompararLugares } from "@/components/comparar-lugares";
 import { Fonte } from "@/components/fonte";
+import { SeloPreliminar } from "@/components/selo-preliminar";
 import { linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
 import { municipios, painel } from "@/lib/dados";
 import { dadosParaExplorar } from "@/lib/explorar";
@@ -16,6 +17,9 @@ export default function CompararPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-heading text-4xl tracking-tight">Comparar lugares</h1>
+        <div className="mt-3">
+          <SeloPreliminar />
+        </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Coloque lado a lado o Brasil, um estado ou um município. A taxa de mortalidade infantil só aparece quando houve pelo menos 300 nascidos vivos em 2025.
         </p>

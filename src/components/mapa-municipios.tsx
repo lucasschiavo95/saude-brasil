@@ -143,6 +143,13 @@ export function MapaMunicipios({
             : "A cor mais escura marca a maior cobertura potencial da atenção primária. Pode passar de 100%."}
         {destacado ? ` ${texto(destacado, chave)}` : " Toque em um município, use o teclado ou busque pelo nome."}
       </p>
+      {/* Um estado pode ter centenas de cidades no mapa, e cada uma é uma parada da tecla Tab. */}
+      <a
+        href="#depois-do-mapa"
+        className="sr-only focus:not-sr-only focus:self-start focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:text-sm"
+      >
+        Pular o mapa
+      </a>
       <div className="mx-auto w-full max-w-[560px] rounded-xl bg-card p-3 ring-1 ring-foreground/10">
         <svg
           viewBox={`0 0 ${tamanhoMapa.largura} ${tamanhoMapa.altura}`}
@@ -173,6 +180,7 @@ export function MapaMunicipios({
             );
           })}
         </svg>
+        <span id="depois-do-mapa" className="block scroll-mt-36" />
         {valores.length > 0 ? (
           <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <span>{decimal(minimo, chave === "leitos" ? 2 : 1)}</span>

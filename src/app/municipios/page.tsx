@@ -5,6 +5,7 @@ import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Link } from "@/components/link";
 import { municipios, painel } from "@/lib/dados";
 import { decimal, inteiro } from "@/lib/formato";
+import { dadosParaExplorar } from "@/lib/explorar";
 import { metadados } from "@/lib/metadados";
 
 export const metadata = metadados("Municípios", "Mortalidade infantil, leitos, atenção primária e gasto com saúde em todos os municípios do país.");
@@ -81,6 +82,7 @@ export default function MunicipiosPage() {
       </section>
       <Suspense fallback={<p className="text-muted-foreground">Carregando a lista.</p>}>
         <ListaMunicipios
+          referencias={dadosParaExplorar.referencias}
           municipios={municipios.map((municipio) => ({
             id: municipio.id,
             nome: municipio.nome,

@@ -14,7 +14,7 @@ export function Expandir({
 }) {
   return (
     <details open={aberto} className="group/expandir rounded-xl bg-card ring-1 ring-foreground/10">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block font-medium">{titulo}</span>
           {resumo ? <span className="block text-sm text-muted-foreground">{resumo}</span> : null}

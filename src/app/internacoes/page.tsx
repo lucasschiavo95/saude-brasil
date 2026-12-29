@@ -45,7 +45,7 @@ export default function InternacoesPage() {
             { id: "taxa", nome: "Por 10 mil habitantes", formato: "decimal1" },
             { id: "2025", nome: "Internações em 2025", formato: "inteiro" },
             { id: "2024", nome: "Internações em 2024", formato: "inteiro" },
-            { id: "obitos", nome: "Óbitos na internação", formato: "inteiro" },
+            { id: "obitos", nome: "Óbitos na internação em 2025", formato: "inteiro" },
           ]}
           linhas={painel.estados.map((estado) => {
             const lugar = internacoesDoEstado(estado.sigla);
