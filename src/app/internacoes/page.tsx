@@ -19,7 +19,7 @@ export default function InternacoesPage() {
         </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Internações pagas pelo SUS em 2024 e 2025, contadas onde a pessoa mora. Quem foi internado duas vezes conta duas
-          vezes. Hospital particular, sem SUS, não entra.
+          vezes. Internação particular ou por plano de saúde não entra.
         </p>
         <details className="mt-3 max-w-2xl text-sm text-muted-foreground">
           <summary className="w-fit cursor-pointer py-2 font-medium text-foreground underline underline-offset-2">
