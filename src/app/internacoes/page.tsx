@@ -18,16 +18,21 @@ export default function InternacoesPage() {
           <SeloPreliminar />
         </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Internações pagas pelo SUS em 2024 e 2025, pelo município de residência. O ano é o da competência de
-          processamento da AIH. Os arquivos ainda podem ser revistos. A taxa usa a população do IBGE em 2025.
+          Internações pagas pelo SUS em 2024 e 2025, contadas onde a pessoa mora. Quem foi internado duas vezes conta duas
+          vezes. Hospital particular, sem SUS, não entra.
         </p>
-        <div className="mt-2">
-          <Fonte itens={["sih", "populacao"]} />
-        </div>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          A conta cobre só o SUS. Internação em hospital particular, sem AIH, não entra. Uma pessoa internada duas vezes
-          conta duas vezes.
-        </p>
+        <details className="mt-3 max-w-2xl text-sm text-muted-foreground">
+          <summary className="w-fit cursor-pointer py-2 font-medium text-foreground underline underline-offset-2">
+            Fontes, datas e limites
+          </summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <p>
+              O ano é o da competência de processamento da AIH, a autorização de internação do SUS. A taxa usa a população do
+              IBGE em 2025.
+            </p>
+            <Fonte itens={["sih", "populacao"]} />
+          </div>
+        </details>
       </div>
 
       <QuadroInternacoes lugar={internacoes.brasil} populacao={painel.brasil.populacao} titulo="Brasil" nome="Brasil" />

@@ -20,18 +20,26 @@ export default function DoencasPage() {
           <SeloPreliminar />
         </div>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Casos prováveis, confirmações e óbitos por dengue, chikungunya e zika; notificações de tuberculose, hanseníase,
-          malária, meningite, coqueluche, sífilis, leptospirose, HIV e aids; e causas de morte registradas no SIM. As bases de dengue
-          foram atualizadas em {doencas.atualizacao_dengue}; as de chikungunya, em {doencas.atualizacao_chikungunya}; e as
-          de zika, em {doencas.atualizacao_zika}. Os demais arquivos do SINAN foram coletados em {doencas.sinan_extracao}.
+          Dengue, chikungunya, zika, tuberculose, sífilis, HIV e outras doenças notificadas, e as causas de morte registradas.
+          No Espírito Santo, o número de dengue, chikungunya e zika é parcial.
         </p>
-        <div className="mt-2">
-          <Fonte itens={["dengue", "chikungunya", "zika", "sinan", "sim", "populacao"]} />
-        </div>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          No Espírito Santo, desde 2020, as arboviroses também são registradas no e-SUS Vigilância em Saúde. Os arquivos
-          do Sinan usados aqui não incluem esses registros.
-        </p>
+        <details className="mt-3 max-w-2xl text-sm text-muted-foreground">
+          <summary className="w-fit cursor-pointer py-2 font-medium text-foreground underline underline-offset-2">
+            Fontes, datas e limites
+          </summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <p>
+              As bases de dengue foram atualizadas em {doencas.atualizacao_dengue}; as de chikungunya, em{" "}
+              {doencas.atualizacao_chikungunya}; e as de zika, em {doencas.atualizacao_zika}. Os demais arquivos do SINAN foram
+              coletados em {doencas.sinan_extracao}.
+            </p>
+            <p>
+              No Espírito Santo, desde 2020, as arboviroses também são registradas no e-SUS Vigilância em Saúde. Os arquivos do
+              Sinan usados aqui não incluem esses registros.
+            </p>
+            <Fonte itens={["dengue", "chikungunya", "zika", "sinan", "sim", "populacao"]} />
+          </div>
+        </details>
       </div>
 
       <QuadroDoencas lugar={doencas.brasil} nome="Brasil" populacao={painel.brasil.populacao} titulo="Brasil, 2025" aberto />
