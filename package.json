@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "python3 scripts/testar_dados.py && python3 -B scripts/testar_integridade.py && python3 -B scripts/testar_conferencia.py && node --import ./testes/registrar.mjs --experimental-strip-types --test testes/*.test.ts"
+    "test": "python3 scripts/testar_dados.py && python3 -B scripts/testar_integridade.py && python3 -B scripts/testar_conferencia.py && node --import ./testes/registrar.mjs --experimental-strip-types --test testes/*.test.ts",
+    "test:site": "node --test testes/navegador/*.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright": "1.63.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

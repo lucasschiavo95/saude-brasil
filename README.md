@@ -56,7 +56,7 @@ Não há servidor nem banco de dados. Os scripts em Python leem os microdados e 
 | `src/lib/` | Regras: taxas, formatos, busca, comparação, avisos, exportação e fontes |
 | `src/components/` | Gráficos, tabelas, cartões e navegação |
 | `src/app/` | As páginas |
-| `testes/` | Testes da busca, dos gráficos, das regiões e da exportação |
+| `testes/` | Testes da busca, dos gráficos, das regiões, da exportação e do cabeçalho |
 
 ## Como rodar
 
@@ -76,6 +76,16 @@ npm test
 ```bash
 python3 scripts/contar_totais_oficiais.py
 ```
+
+Para conferir o cabeçalho no navegador, em sete larguras e com a letra aumentada, gere o site e rode o teste:
+
+```bash
+PAGES_BASE_PATH=/saude-brasil npm run build
+npx playwright install chromium
+npm run test:site
+```
+
+O teste falha se a página rolar para o lado, se uma parte do cabeçalho cobrir outra ou ficar espremida, se um menu sair da tela ou se o cabeçalho esconder o item escolhido pelo teclado. Ele roda antes de cada publicação.
 
 Além dos totais, `scripts/testar_integridade.py` confere todos os municípios e estados, sem número escrito à mão:
 
