@@ -10,7 +10,7 @@ import {
   repositorio,
   situacaoMalaria,
 } from "@/lib/fontes";
-import { competenciaLeitos, decimal } from "@/lib/formato";
+import { mesPorExtenso, decimal } from "@/lib/formato";
 import { metadados } from "@/lib/metadados";
 
 export const metadata = metadados("Como ler os números", "De onde vem cada número, como a conta é feita e o que ela não diz.");
@@ -304,7 +304,7 @@ export default function MetodologiaPage() {
       <section className="flex flex-col gap-2">
         <h2 id="leitos" className="font-heading scroll-mt-36 text-2xl">Leitos</h2>
         <p>
-          Os leitos vêm do cadastro de estabelecimentos de saúde, o CNES, em {competenciaLeitos(brasil.leitos_competencia)}.
+          Os leitos vêm do cadastro de estabelecimentos de saúde, o CNES, em {mesPorExtenso(brasil.leitos_competencia)}.
           O painel soma os leitos do SUS e divide pela população estimada do IBGE em 2025. O resultado é leitos por mil
           habitantes. O leito conta no município do hospital. Quem mora numa cidade sem hospital costuma ser internado em
           outra.
@@ -315,7 +315,7 @@ export default function MetodologiaPage() {
       <section className="flex flex-col gap-2">
         <h2 id="atencao-primaria" className="font-heading scroll-mt-36 text-2xl">Atenção primária</h2>
         <p>
-          A cobertura é a cobertura potencial publicada pelo Ministério da Saúde em {brasil.aps_competencia}. Ela estima
+          A cobertura é a cobertura potencial publicada pelo Ministério da Saúde em {mesPorExtenso(brasil.aps_competencia)}. Ela estima
           quantas pessoas as equipes cadastradas podem atender e divide pela população de referência do próprio relatório.
           Não é a porcentagem de quem foi atendido. Pode passar de 100%. No estado e no Brasil, a conta soma a capacidade
           e a população dos municípios, em vez de tirar a média das porcentagens.

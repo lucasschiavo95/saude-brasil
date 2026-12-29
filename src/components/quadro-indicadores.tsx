@@ -1,6 +1,6 @@
 import { Indicador } from "@/components/indicador";
 import { painel } from "@/lib/dados";
-import { competenciaLeitos, decimal, fraseVariacao, inteiro, margemDaTaxa, quantidade, textoCoberturaAps } from "@/lib/formato";
+import { mesPorExtenso, decimal, fraseVariacao, inteiro, margemDaTaxa, quantidade, textoCoberturaAps } from "@/lib/formato";
 import type { Brasil, Estado, Municipio } from "@/lib/tipos";
 
 /** Os cinco números principais de um lugar, com a mortalidade infantil em destaque. */
@@ -16,7 +16,8 @@ export function QuadroIndicadores({
   poucos?: boolean;
 }) {
   const nascidos = `${inteiro(lugar.nascidos_2025)} nascidos vivos`;
-  const mes = competenciaLeitos(painel.brasil.leitos_competencia);
+  const mes = mesPorExtenso(painel.brasil.leitos_competencia);
+  const mesAps = mesPorExtenso(painel.brasil.aps_competencia);
   const doMunicipio = "id" in lugar;
   const margem = margemDaTaxa(lugar.obitos_infantis_2025, lugar.nascidos_2025);
 
@@ -76,8 +77,8 @@ export function QuadroIndicadores({
         unidade={lugar.aps_cobertura === null ? undefined : "de cobertura potencial"}
         detalhe={
           lugar.aps_cobertura === null
-            ? "Sem dado de cobertura nesta competência."
-            : `Quantas pessoas as equipes podem atender, em relação à população.${doMunicipio && lugar.aps_esf !== null ? ` São ${quantidade(lugar.aps_esf, "equipe", "equipes")} de Saúde da Família.` : ""}`
+            ? `Sem dado de cobertura em ${mesAps}.`
+            : `Quantas pessoas as equipes podiam atender em ${mesAps}, em relação à população.${doMunicipio && lugar.aps_esf !== null ? ` São ${quantidade(lugar.aps_esf, "equipe", "equipes")} de Saúde da Família.` : ""}`
         }
         comoLer={textoCoberturaAps(painel.brasil.aps_competencia)}
         ancora="atencao-primaria"

@@ -3,6 +3,7 @@ import { CompararLugares } from "@/components/comparar-lugares";
 import { Fonte } from "@/components/fonte";
 import { linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
 import { municipios, painel } from "@/lib/dados";
+import { dadosParaExplorar } from "@/lib/explorar";
 import { metadados } from "@/lib/metadados";
 
 export const metadata = metadados("Comparar lugares", "Coloque lado a lado duas cidades, dois estados ou uma cidade e o Brasil.");
@@ -23,7 +24,7 @@ export default function CompararPage() {
         </div>
       </div>
       <Suspense fallback={<p className="text-muted-foreground">Carregando a comparação.</p>}>
-        <CompararLugares linhas={linhas} />
+        <CompararLugares linhas={linhas} referencias={dadosParaExplorar.referencias} />
       </Suspense>
     </div>
   );

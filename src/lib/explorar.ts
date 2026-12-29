@@ -1,6 +1,6 @@
 import { painel } from "@/lib/dados";
 import { doencas, type LugarDoencas } from "@/lib/doencas";
-import { competenciaLeitos, porCemMil } from "@/lib/formato";
+import { mesPorExtenso, porCemMil } from "@/lib/formato";
 import type { EstadoExplorar } from "@/lib/indicadores";
 import { internacoes, type LugarInternacoes } from "@/lib/internacoes";
 import { regiaoDaUf } from "@/lib/regioes";
@@ -52,7 +52,7 @@ export const dadosParaExplorar = {
   ),
   /** Data de referência do que não é contado por ano. */
   referencias: {
-    leitos: competenciaLeitos(brasil.leitos_competencia),
-    aps: brasil.aps_competencia,
-  } as Record<string, string>,
+    leitos: mesPorExtenso(brasil.leitos_competencia),
+    aps: mesPorExtenso(brasil.aps_competencia),
+  },
 };

@@ -1,6 +1,7 @@
 import { Fonte } from "@/components/fonte";
 import { MapaEstados } from "@/components/mapa-estados";
 import { painel } from "@/lib/dados";
+import { dadosParaExplorar } from "@/lib/explorar";
 import { caminhosDosEstados } from "@/lib/malha";
 import { metadados } from "@/lib/metadados";
 
@@ -20,6 +21,7 @@ export default function MapaPage() {
         </div>
       </div>
       <MapaEstados
+        referencias={dadosParaExplorar.referencias}
         caminhos={caminhosDosEstados()}
         estados={painel.estados.map((estado) => ({
           codigo: estado.codigo,

@@ -12,6 +12,7 @@ import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { dadosParaExplorar } from "@/lib/explorar";
 import { estadoPorSigla, municipiosDaUf, painel } from "@/lib/dados";
 import { doencasDoEstado } from "@/lib/doencas";
 import { internacoesDoEstado } from "@/lib/internacoes";
@@ -105,6 +106,7 @@ async function ConteudoEstado({ params }: { params: Promise<{ sigla: string }> }
           O clique abre a cidade.
         </p>
         <MapaMunicipios
+          referencias={dadosParaExplorar.referencias}
           caminhos={caminhos}
           semContorno={semContorno}
           municipios={municipiosDoEstado.map((municipio) => ({

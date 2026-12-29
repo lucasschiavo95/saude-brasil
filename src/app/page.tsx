@@ -16,6 +16,12 @@ import { bilhoes, decimal, inteiro } from "@/lib/formato";
 import { estadosNaOrdem, formatar, lerSelecao } from "@/lib/indicadores";
 import { gruposDeInternacao, internacoes } from "@/lib/internacoes";
 
+const EXEMPLOS = [
+  { nome: "Recife", href: "/municipio/2611606" },
+  { nome: "Campinas", href: "/municipio/3509502" },
+  { nome: "Minas Gerais", href: "/uf/mg" },
+];
+
 /** O estado com o maior valor, lido da mesma lista que o gráfico mostra. */
 function maiorEstado(id: string) {
   const selecao = lerSelecao(`indicador=${id}`);
@@ -42,6 +48,14 @@ export default function Home() {
         </h1>
         <div className="max-w-2xl">
           <Busca grande placeholder="Digite sua cidade ou seu estado" />
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 text-muted-foreground">
+            Experimente:
+            {EXEMPLOS.map(({ nome, href }) => (
+              <Link key={href} href={href} className="flex min-h-11 items-center font-medium text-primary underline underline-offset-2">
+                {nome}
+              </Link>
+            ))}
+          </p>
         </div>
         <p className="max-w-2xl text-muted-foreground">
           Mortalidade infantil, doenças, internações, leitos do SUS e gasto com saúde nos {inteiro(brasil.municipios)}{" "}
@@ -62,7 +76,7 @@ export default function Home() {
             {
               pergunta: "Onde há mais leitos do SUS por habitante?",
               resposta: leitos.nome,
-              detalhe: `${leitos.valor} por mil habitantes. No Brasil, ${decimal(brasil.leitos_sus_por_mil, 2)}.`,
+              detalhe: `${leitos.valor} por mil habitantes em ${dadosParaExplorar.referencias.leitos}. No Brasil, ${decimal(brasil.leitos_sus_por_mil, 2)}.`,
               href: "/estados?indicador=leitos",
             },
             {

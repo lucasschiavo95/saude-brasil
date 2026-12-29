@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Compartilhar } from "@/components/acoes";
 import { EscolherLugar } from "@/components/escolher-lugar";
 import { Link } from "@/components/link";
-import { TabelaComparacao, taxaComparavel } from "@/components/tabela-comparacao";
+import { TabelaComparacao, taxaComparavel, type Referencias } from "@/components/tabela-comparacao";
 import type { ItemBusca } from "@/lib/busca";
 import type { LinhaComparacao } from "@/lib/comparacao";
 import { decimal } from "@/lib/formato";
@@ -39,8 +39,10 @@ function fraseDiferenca(a: LinhaComparacao, b: LinhaComparacao): string | null {
 
 export function CompararLugares({
   linhas,
+  referencias,
 }: {
   linhas: Record<string, LinhaComparacao>;
+  referencias: Referencias;
 }) {
   const parametros = useSearchParams();
   // Link digitado à mão: aceita a sigla minúscula e ignora lugar que não existe ou repetido.
@@ -92,7 +94,7 @@ export function CompararLugares({
       ) : (
         <>
           {diferenca ? <p className="rounded-xl bg-accent px-4 py-3 text-sm">{diferenca}</p> : null}
-          <TabelaComparacao linhas={escolhidas} acoes={<Compartilhar rotulo="Compartilhar esta comparação" />} />
+          <TabelaComparacao linhas={escolhidas} referencias={referencias} acoes={<Compartilhar rotulo="Compartilhar esta comparação" />} />
         </>
       )}
       <p className="text-sm text-muted-foreground">

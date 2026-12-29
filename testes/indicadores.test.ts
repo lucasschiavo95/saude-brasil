@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mesPorExtenso } from "../src/lib/formato";
 import { estadosNaOrdem, formatar, lerSelecao, type EstadoExplorar } from "../src/lib/indicadores";
 
 const estado = (sigla: string, nome: string, regiao: EstadoExplorar["regiao"], infantil: (number | null)[]): EstadoExplorar => ({
@@ -38,4 +39,10 @@ test("número sem dado vira travessão", () => {
   assert.equal(formatar(null, "percentual"), "—");
   assert.equal(formatar(99.66, "percentual"), "99,7%");
   assert.equal(formatar(1.7, "decimal2"), "1,70");
+});
+
+test("o mês dos leitos e o da atenção primária saem por extenso", () => {
+  assert.equal(mesPorExtenso("202607"), "julho de 2026");
+  assert.equal(mesPorExtenso("10/2026"), "outubro de 2026");
+  assert.equal(mesPorExtenso("sem data"), "sem data");
 });

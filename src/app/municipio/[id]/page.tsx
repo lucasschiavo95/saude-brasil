@@ -11,6 +11,7 @@ import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { dadosParaExplorar } from "@/lib/explorar";
 import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
 import { estadoPorSigla, municipioPorId, municipios } from "@/lib/dados";
 import { doencasDoMunicipio } from "@/lib/doencas";
@@ -105,6 +106,7 @@ async function ConteudoMunicipio({ params }: { params: Promise<{ id: string }> }
           O gasto abaixo é o da prefeitura, por habitante.
         </p>
         <TabelaComparacao
+          referencias={dadosParaExplorar.referencias}
           linhas={[linhaMunicipio(municipio), ...(estado ? [linhaEstado(estado)] : []), linhaBrasil()]}
         />
       </section>

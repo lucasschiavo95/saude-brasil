@@ -76,7 +76,7 @@ export function leitosPorMilHabitantes(valor: number | null | undefined): string
 }
 
 export function textoCoberturaAps(competencia: string): string {
-  return `Cobertura potencial em ${competencia}: quantas pessoas as equipes cadastradas podem atender, em relação à população. Não é a porcentagem de quem foi atendido. Pode passar de 100%.`;
+  return `Cobertura potencial em ${mesPorExtenso(competencia)}: quantas pessoas as equipes cadastradas podem atender, em relação à população. Não é a porcentagem de quem foi atendido. Pode passar de 100%.`;
 }
 
 const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -86,10 +86,12 @@ export function periodoAte(mes: number): string {
   return `janeiro a ${meses[mes - 1]}`;
 }
 
-export function competenciaLeitos(codigo: string): string {
-  if (!/^\d{6}$/.test(codigo)) return codigo;
-  const mes = Number(codigo.slice(4, 6));
-  return `${meses[mes - 1]} de ${codigo.slice(0, 4)}`;
+/** "202607" (CNES) ou "10/2026" (APS) viram "julho de 2026" e "outubro de 2026". */
+export function mesPorExtenso(competencia: string): string {
+  const [, ano, mes] = /^(\d{4})(\d{2})$/.exec(competencia) ?? [];
+  const [, mesAps, anoAps] = /^(\d{2})\/(\d{4})$/.exec(competencia) ?? [];
+  const nome = meses[Number(mes ?? mesAps) - 1];
+  return nome ? `${nome} de ${ano ?? anoAps}` : competencia;
 }
 
 export function semAcento(texto: string): string {

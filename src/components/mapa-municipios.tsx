@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { caminhoInterno, Link } from "@/components/link";
 import { Input } from "@/components/ui/input";
 import { normalizar } from "@/lib/busca";
+import type { Referencias } from "@/components/tabela-comparacao";
 import { decimal, inteiro, quantidade } from "@/lib/formato";
 import type { CaminhoMunicipio } from "@/lib/malha-municipios";
 import { tamanhoMapa } from "@/lib/malha";
@@ -63,10 +64,12 @@ export function MapaMunicipios({
   caminhos,
   municipios,
   semContorno,
+  referencias,
 }: {
   caminhos: CaminhoMunicipio[];
   municipios: MunicipioNoMapa[];
   semContorno: string[];
+  referencias: Referencias;
 }) {
   const [chave, setChave] = useState<Chave>("infantil");
   const [ativo, setAtivo] = useState<string | null>(null);
@@ -130,6 +133,9 @@ export function MapaMunicipios({
         ))}
       </div>
       <p className="min-h-12 text-sm text-muted-foreground">
+        <strong className="font-medium text-foreground">
+          {INDICADORES.find((item) => item.chave === chave)?.rotulo} em {chave === "leitos" || chave === "aps" ? referencias[chave] : "2025"}.
+        </strong>{" "}
         {chave === "infantil" || chave === "neonatal"
           ? "A cor mais escura marca a taxa maior. A cidade com menos de 300 nascidos vivos fica em cinza."
           : chave === "leitos"

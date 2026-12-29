@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { caminhoInterno, Link } from "@/components/link";
+import type { Referencias } from "@/components/tabela-comparacao";
 import { decimal } from "@/lib/formato";
 import { tamanhoMapa, type CaminhoEstado } from "@/lib/malha";
 
@@ -16,10 +17,10 @@ export type EstadoNoMapa = {
 };
 
 const INDICADORES = [
-  { chave: "tmi_2025", rotulo: "Mortalidade infantil", unidade: "por mil nascidos vivos", casas: 1 },
-  { chave: "tmn_2025", rotulo: "Mortalidade neonatal", unidade: "por mil nascidos vivos", casas: 1 },
-  { chave: "leitos_sus_por_mil", rotulo: "Leitos do SUS", unidade: "por mil habitantes", casas: 2 },
-  { chave: "aps_cobertura", rotulo: "Atenção primária", unidade: "% de cobertura potencial", casas: 1 },
+  { chave: "tmi_2025", rotulo: "Mortalidade infantil", unidade: " por mil nascidos vivos", casas: 1, mes: null },
+  { chave: "tmn_2025", rotulo: "Mortalidade neonatal", unidade: " por mil nascidos vivos", casas: 1, mes: null },
+  { chave: "leitos_sus_por_mil", rotulo: "Leitos do SUS", unidade: " por mil habitantes", casas: 2, mes: "leitos" },
+  { chave: "aps_cobertura", rotulo: "Atenção primária", unidade: "% de cobertura potencial", casas: 1, mes: "aps" },
 ] as const;
 
 type Chave = (typeof INDICADORES)[number]["chave"];
@@ -35,9 +36,11 @@ function cor(valor: number | null, minimo: number, maximo: number): string {
 export function MapaEstados({
   estados,
   caminhos,
+  referencias,
 }: {
   estados: EstadoNoMapa[];
   caminhos: CaminhoEstado[];
+  referencias: Referencias;
 }) {
   const [chave, setChave] = useState<Chave>("tmi_2025");
   const [ativo, setAtivo] = useState<string | null>(null);
@@ -65,9 +68,12 @@ export function MapaEstados({
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
+        <strong className="font-medium text-foreground">
+          {indicador.rotulo} em {indicador.mes ? referencias[indicador.mes] : "2025"}.
+        </strong>{" "}
         A cor mais escura marca o número maior. Isso não diz, sozinho, se o resultado é melhor ou pior.
         {destacado
-          ? ` ${destacado.nome}: ${decimal(destacado[chave], indicador.casas)} ${indicador.unidade}.`
+          ? ` ${destacado.nome}: ${decimal(destacado[chave], indicador.casas)}${indicador.unidade}.`
           : " Passe o mouse, use o teclado ou toque em um estado."}
       </p>
       <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
@@ -86,7 +92,7 @@ export function MapaEstados({
                 <a
                   key={estado.sigla}
                   href={caminhoInterno(`/uf/${estado.sigla.toLowerCase()}`)}
-                  aria-label={`${estado.nome}: ${decimal(valor, indicador.casas)} ${indicador.unidade}`}
+                  aria-label={`${estado.nome}: ${decimal(valor, indicador.casas)}${indicador.unidade}`}
                   onMouseEnter={() => setAtivo(estado.sigla)}
                   onMouseLeave={() => setAtivo(null)}
                   onFocus={() => setAtivo(estado.sigla)}
@@ -121,7 +127,7 @@ export function MapaEstados({
               >
                 <span>{estado.nome}</span>
                 <span className="text-muted-foreground">
-                  {decimal(estado[chave], indicador.casas)} {indicador.unidade}
+                  {decimal(estado[chave], indicador.casas)}{indicador.unidade}
                 </span>
               </Link>
             </li>
