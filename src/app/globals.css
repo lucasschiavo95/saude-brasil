@@ -122,7 +122,17 @@
   }
 }
 
+/* Com a letra do navegador muito grande, o valor em reais para de crescer quando ocupa a largura da tela: nenhum
+   algarismo pode sair cortado. */
+@utility valor-longo {
+  font-size: min(1.5rem, 8vw);
+  line-height: 2rem;
+}
+
 @layer base {
+  main :is(h1, h2, h3) {
+    overflow-wrap: anywhere;
+  }
   * {
     @apply border-border outline-ring;
   }

@@ -43,7 +43,7 @@ export default function MunicipiosPage() {
         </div>
       </div>
       <section id="ranking" className="grid scroll-mt-36 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3">
           <h2 className="font-heading text-2xl">Maiores taxas no país</h2>
           <p className="text-sm text-muted-foreground">
             {inteiro(ranking.length)} municípios com pelo menos 300 nascidos vivos. Taxa maior não prova, sozinha, serviço pior.
@@ -51,7 +51,7 @@ export default function MunicipiosPage() {
           <ol className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
             {maiores.map((municipio, indice) => (
               <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                <Link href={`/municipio/${municipio.id}`} className="min-w-0 font-medium wrap-anywhere hover:underline">
                   {indice + 1}. {municipio.nome} ({municipio.uf})
                 </Link>
                 <span>{decimal(municipio.tmi_2025, 1)} por mil</span>
@@ -59,7 +59,7 @@ export default function MunicipiosPage() {
             ))}
           </ol>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3">
           <h2 className="font-heading text-2xl">Menores taxas no país</h2>
           <p className="text-sm text-muted-foreground">
             {semObito === 1
@@ -71,7 +71,7 @@ export default function MunicipiosPage() {
           <ol className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
             {menores.map((municipio) => (
               <li key={municipio.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <Link href={`/municipio/${municipio.id}`} className="font-medium hover:underline">
+                <Link href={`/municipio/${municipio.id}`} className="min-w-0 font-medium wrap-anywhere hover:underline">
                   {municipio.nome} ({municipio.uf})
                 </Link>
                 <span>{decimal(municipio.tmi_2025, 1)} por mil</span>

@@ -171,7 +171,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-sm text-muted-foreground">Governo do estado</p>
-              <p className="font-heading text-2xl">{reais(estado.gasto_estado_2025)}</p>
+              <p className="font-heading valor-longo">{reais(estado.gasto_estado_2025)}</p>
               <p className="text-sm text-muted-foreground">
                 {estado.gasto_estado_por_habitante_2025 === null
                   ? "Sem declaração de 2025 no Siconfi"
@@ -180,7 +180,7 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Prefeituras</p>
-              <p className="font-heading text-2xl">{reais(estado.gasto_prefeituras_2025)}</p>
+              <p className="font-heading valor-longo">{reais(estado.gasto_prefeituras_2025)}</p>
               <p className="text-sm text-muted-foreground">
                 {estado.prefeituras_com_gasto} de {estado.municipios} municípios com declaração
               </p>

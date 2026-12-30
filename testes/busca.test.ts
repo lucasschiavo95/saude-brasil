@@ -106,3 +106,16 @@ test("erro de digitação sugere nomes parecidos, e texto sem sentido não", () 
   assert.equal(procurar(itens, "niteroi").parecidos, false);
   assert.deepEqual(procurar(itens, "xyzabc").lugares, []);
 });
+
+test("a busca acha o lugar mesmo sem o de, o do ou o dos", () => {
+  const lugares = [
+    { id: "3304557", nome: "Rio de Janeiro", uf: "RJ", uf_nome: "Rio de Janeiro", populacao: 6700000 },
+    { id: "3549904", nome: "São José dos Campos", uf: "SP", uf_nome: "São Paulo", populacao: 720000 },
+    { id: "3543907", nome: "Rio Claro", uf: "SP", uf_nome: "São Paulo", populacao: 200000 },
+  ];
+  for (const termo of ["rio janeiro", "Rio do Janeiro"]) {
+    assert.deepEqual(buscarMunicipios(lugares, termo).map((item) => item.id), ["3304557"], termo);
+  }
+  assert.deepEqual(buscarMunicipios(lugares, "sao jose campos").map((item) => item.id), ["3549904"]);
+  assert.deepEqual(buscarMunicipios(lugares, "da"), []);
+});

@@ -123,14 +123,14 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div>
             <p className="text-sm text-muted-foreground">2025</p>
-            <p className="font-heading text-2xl">{reais(municipio.gasto_2025)}</p>
+            <p className="font-heading valor-longo">{reais(municipio.gasto_2025)}</p>
             <p className="text-sm text-muted-foreground">
               {municipio.gasto_por_habitante_2025 === null ? "Sem declaração de 2025 no Siconfi" : `${reais(municipio.gasto_por_habitante_2025)} por habitante`}
             </p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">2024</p>
-            <p className="font-heading text-2xl">{reais(municipio.gasto_2024)}</p>
+            <p className="font-heading valor-longo">{reais(municipio.gasto_2024)}</p>
             {municipio.gasto_2024 === null ? <p className="text-sm text-muted-foreground">Sem declaração de 2024 no Siconfi</p> : null}
           </div>
         </CardContent>

@@ -51,14 +51,19 @@ export function normalizar(texto: string): string {
     .trim();
 }
 
-type Chaves = { nome: string; junto: string; uf: string; estado: string };
+/** "rio janeiro" tem de achar Rio de Janeiro, e "são josé campos", São José dos Campos. */
+function semLigacao(texto: string): string {
+  return texto.replace(/\b(d[aeo]|d[ao]s) /g, "");
+}
+
+type Chaves = { nome: string; junto: string; semLigacao: string; uf: string; estado: string };
 const chaves = new WeakMap<ItemBusca, Chaves>();
 
 function chavesDe(item: ItemBusca): Chaves {
   let guardada = chaves.get(item);
   if (!guardada) {
     const nome = normalizar(item.nome);
-    guardada = { nome, junto: nome.replaceAll(" ", ""), uf: item.uf.toLowerCase(), estado: normalizar(item.uf_nome) };
+    guardada = { nome, junto: nome.replaceAll(" ", ""), semLigacao: semLigacao(nome), uf: item.uf.toLowerCase(), estado: normalizar(item.uf_nome) };
     chaves.set(item, guardada);
   }
   return guardada;
@@ -67,7 +72,7 @@ function chavesDe(item: ItemBusca): Chaves {
 const FORA = 9;
 
 function pontos(item: ItemBusca, busca: string): number {
-  const { nome, junto, uf, estado } = chavesDe(item);
+  const { nome, junto, semLigacao: curto, uf, estado } = chavesDe(item);
   if (nome === busca || (item.tipo === "estado" && uf === busca)) return 0;
   // "una ba" é Una, e não Itabuna, que também tem essas letras em seguida.
   if (`${nome} ${uf}` === busca || `${nome} ${estado}` === busca) return 0;
@@ -78,7 +83,8 @@ function pontos(item: ItemBusca, busca: string): number {
   if (`${nome} ${uf}`.includes(busca) || `${nome} ${estado}`.includes(busca)) return 4;
   // "santa rita mg": começo do nome e a sigla.
   if (busca.endsWith(` ${uf}`) && nome.startsWith(busca.slice(0, -3))) return 4;
-  return junto.includes(busca.replaceAll(" ", "")) ? 5 : FORA;
+  if (junto.includes(busca.replaceAll(" ", ""))) return 5;
+  return busca.includes(" ") && curto.includes(semLigacao(busca)) ? 6 : FORA;
 }
 
 function naOrdem(notas: { item: ItemBusca; nota: number }[], limite: number): ItemBusca[] {

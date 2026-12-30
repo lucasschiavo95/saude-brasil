@@ -167,12 +167,12 @@ export default function Home() {
           <CardContent className="grid gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Governos estaduais</p>
-              <p className="font-heading text-2xl">{bilhoes(brasil.gasto_estados_2025)}</p>
+              <p className="font-heading valor-longo">{bilhoes(brasil.gasto_estados_2025)}</p>
               <p className="text-sm text-muted-foreground">{brasil.estados_com_gasto} de 27 declarações</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Prefeituras</p>
-              <p className="font-heading text-2xl">{bilhoes(brasil.gasto_prefeituras_2025)}</p>
+              <p className="font-heading valor-longo">{bilhoes(brasil.gasto_prefeituras_2025)}</p>
               <p className="text-sm text-muted-foreground">
                 {inteiro(brasil.prefeituras_com_gasto)} de {inteiro(brasil.municipios)} municípios
               </p>
