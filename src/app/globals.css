@@ -141,3 +141,11 @@
     print-color-adjust: exact;
   }
 }
+
+/* O alto contraste do Windows troca os fundos pela cor da página, e as barras dos gráficos sumiam. */
+@media (forced-colors: active) {
+  main span.bg-primary {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

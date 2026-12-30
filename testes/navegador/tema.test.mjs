@@ -106,3 +106,18 @@ test("no papel, a página sai no modo claro e com o fundo do número principal",
     assert.notEqual(papel[0], noturno[0]);
     assert.equal(papel[2], "exact");
   }));
+
+test("no alto contraste, as barras dos gráficos aparecem", () =>
+  comNavegador(16, async (navegador) => {
+    for (const colorScheme of ["light", "dark"]) {
+      const contexto = await navegador.newContext({ colorScheme, forcedColors: "active" });
+      const pagina = await contexto.newPage();
+      for (const caminho of ["estados/", "municipio/3509502/", "comparar/?a=SP&b=RJ"]) {
+        await pagina.goto(endereco(caminho));
+        const barra = pagina.locator("main span.bg-primary").first();
+        await barra.waitFor();
+        const [cor, fundo] = await barra.evaluate((item) => [getComputedStyle(item).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+        assert.notEqual(cor, fundo, `${caminho} (${colorScheme})`);
+      }
+    }
+  }));
