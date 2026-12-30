@@ -192,7 +192,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
                     <dd>{inteiro(municipio.nascidos_2025)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Leitos SUS / mil hab.</dt>
+                    <dt className="text-muted-foreground">Leitos do SUS por mil</dt>
                     <dd>{decimal(municipio.leitos_sus_por_mil, 2)}</dd>
                   </div>
                   <div>
@@ -221,7 +221,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
                   <th scope="col" className="px-4 py-3 font-medium">Óbitos neonatais</th>
                   <th scope="col" className="px-4 py-3 font-medium">Nascidos vivos</th>
                   <th scope="col" className="px-4 py-3 font-medium">{neonatal ? "Taxa neonatal por mil nascidos vivos" : "Taxa por mil nascidos vivos"}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Leitos SUS / mil hab.</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Leitos do SUS por mil</th>
                   <th scope="col" className="px-4 py-3 font-medium">Atenção primária</th>
                   <th scope="col" className="px-4 py-3 font-medium">Gasto / hab.</th>
                 </tr>

@@ -95,7 +95,7 @@ export function TabelasInternacoes({
             grupo: "Diagnóstico principal",
             quantidade: "Internações",
             taxa: "Por 10 mil habitantes",
-            parte: "Parte das internações",
+            parte: "Parte do total",
             vazio: "Nenhuma internação registrada em 2025.",
           }}
         />

@@ -58,36 +58,41 @@ export function TabelaOrdenavel({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10" tabIndex={0} role="region" aria-label={legenda}>
-      <table className="w-full text-sm">
-        <caption className="sr-only">{legenda}. Toque no título de uma coluna para ordenar.</caption>
-        <thead className="text-muted-foreground">
-          <tr className="border-b">
-            {cabecalho(primeira, -1)}
-            {colunas.map((coluna, indice) => cabecalho(coluna.nome, indice))}
-          </tr>
-        </thead>
-        <tbody>
-          {ordenadas.map((linha) => (
-            <tr key={linha.chave} className="border-b last:border-0">
-              <th scope="row" className="sticky left-0 bg-card px-3 py-2.5 text-left font-medium sm:px-4">
-                {linha.href ? (
-                  <Link href={linha.href} className="hover:underline">
-                    {linha.nome}
-                  </Link>
-                ) : (
-                  linha.nome
-                )}
-              </th>
-              {linha.valores.map((valor, indice) => (
-                <td key={colunas[indice].id} className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums sm:px-4">
-                  {formatar(valor, colunas[indice].formato)}
-                </td>
-              ))}
+    <div>
+      <p aria-hidden className="mb-2 text-sm text-muted-foreground lg:hidden">
+        Se a tabela não couber na tela, arraste para o lado.
+      </p>
+      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10" tabIndex={0} role="region" aria-label={legenda}>
+        <table className="w-full text-sm">
+          <caption className="sr-only">{legenda}. Toque no título de uma coluna para ordenar.</caption>
+          <thead className="text-muted-foreground">
+            <tr className="border-b">
+              {cabecalho(primeira, -1)}
+              {colunas.map((coluna, indice) => cabecalho(coluna.nome, indice))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ordenadas.map((linha) => (
+              <tr key={linha.chave} className="border-b last:border-0">
+                <th scope="row" className="sticky left-0 bg-card px-3 py-2.5 text-left font-medium sm:px-4">
+                  {linha.href ? (
+                    <Link href={linha.href} className="hover:underline">
+                      {linha.nome}
+                    </Link>
+                  ) : (
+                    linha.nome
+                  )}
+                </th>
+                {linha.valores.map((valor, indice) => (
+                  <td key={colunas[indice].id} className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums sm:px-4">
+                    {formatar(valor, colunas[indice].formato)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

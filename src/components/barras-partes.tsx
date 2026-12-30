@@ -55,24 +55,24 @@ export function BarrasPartes({
           <table className="w-full text-sm">
             <thead className="text-muted-foreground">
               <tr className="border-b">
-                <th className="px-4 py-3 text-left font-medium">{textos.grupo}</th>
-                <th className="px-4 py-3 text-right font-medium">{textos.quantidade}</th>
-                <th className="px-4 py-3 text-right font-medium">{textos.taxa}</th>
-                <th className="px-4 py-3 text-right font-medium">{textos.parte}</th>
+                <th className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-left font-medium">{textos.grupo}</th>
+                <th className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-right font-medium">{textos.quantidade}</th>
+                <th className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-right font-medium">{textos.taxa}</th>
+                <th className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-right font-medium">{textos.parte}</th>
               </tr>
             </thead>
             <tbody>
               {partes.map((parte) => (
                 <tr key={parte.id} className="border-b last:border-0">
-                  <td className="px-4 py-3">
+                  <td className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3">
                     {parte.nome}
                     <span className="block text-muted-foreground">{parte.cid}</span>
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{inteiro(parte.quantidade)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">
+                  <td className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-right tabular-nums">{inteiro(parte.quantidade)}</td>
+                  <td className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-right tabular-nums">
                     {populacao ? decimal((parte.quantidade / populacao) * base, 1) : "—"}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{decimal((parte.quantidade / total) * 100, 1)}%</td>
+                  <td className="px-1.5 first:pl-4 last:pr-4 sm:px-4 py-3 text-right tabular-nums">{decimal((parte.quantidade / total) * 100, 1)}%</td>
                 </tr>
               ))}
             </tbody>

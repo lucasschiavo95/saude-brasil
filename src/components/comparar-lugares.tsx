@@ -34,7 +34,7 @@ function fraseDiferenca(a: LinhaComparacao, b: LinhaComparacao): string | null {
   if (delta === 0) return `${a.nome} e ${b.nome} tiveram a mesma taxa registrada de mortalidade infantil em 2025.`;
   const maior = a.tmi_2025 > b.tmi_2025 ? a : b;
   const menor = a.tmi_2025 > b.tmi_2025 ? b : a;
-  return `Mortalidade infantil em 2025: ${maior.nome}, ${decimal(maior.tmi_2025, 1)}; ${menor.nome}, ${decimal(menor.tmi_2025, 1)}. São ${tamanho} por mil nascidos vivos de diferença. Ela descreve o registro de 2025 e não prova, sozinha, serviço melhor ou pior.`;
+  return `Mortalidade infantil em 2025: ${maior.nome}, ${decimal(maior.tmi_2025, 1)}; ${menor.nome}, ${decimal(menor.tmi_2025, 1)}. A diferença, de ${tamanho} por mil nascidos vivos, descreve o registro de 2025 e não prova, sozinha, serviço melhor ou pior.`;
 }
 
 export function CompararLugares({
