@@ -143,7 +143,7 @@ O registro prova qual arquivo foi usado, mas não guarda o arquivo: são 2,9 GB.
 
 ## Auditoria e quem faz
 
-O painel é um projeto pessoal de Lucas Schiavo, sem financiamento, patrocínio ou anúncio, e sem vínculo do autor com partido, governo, empresa ou entidade da área da saúde. Ainda não houve auditoria externa. [`AUDITORIA.md`](AUDITORIA.md) traz o roteiro para quem quiser recalcular os números.
+O painel é um projeto pessoal de Lucas Schiavo, sem financiamento, patrocínio ou anúncio, e sem vínculo do autor com partido, governo, empresa ou entidade da área da saúde. O próprio autor mantém o painel e atualiza os dados sem prazo fixo. Ainda não houve auditoria externa. [`AUDITORIA.md`](AUDITORIA.md) traz o roteiro para quem quiser recalcular os números.
 
 ## Avisar um número
 

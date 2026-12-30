@@ -403,6 +403,10 @@ export default function MetodologiaPage() {
           não tem vínculo com partido, governo, empresa ou entidade da área da saúde.
         </p>
         <p>
+          O próprio autor mantém o painel e atualiza os dados sem prazo fixo. O rodapé de cada página mostra quando a base
+          foi montada.
+        </p>
+        <p>
           O código, as contas e o histórico de mudanças são públicos. Os testes são do próprio projeto; ainda não houve
           auditoria externa. Quem quiser refazer as contas encontra o roteiro em{" "}
           <a href={`${repositorio}/blob/main/AUDITORIA.md`} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
