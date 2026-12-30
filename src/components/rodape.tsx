@@ -23,6 +23,10 @@ export function Rodape() {
           <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler e de onde vem cada número
           </Link>
+          {" · "}
+          <Link href="/metodologia#quem-faz" className="underline underline-offset-2 hover:text-foreground">
+            Quem faz
+          </Link>
         </p>
         <p>
           Mortalidade infantil municipal usa registros do SIM e do Sinasc, sem a correção de sub-registro da Ripsa.

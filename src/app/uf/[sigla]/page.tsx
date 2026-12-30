@@ -9,6 +9,7 @@ import { QuadroDoencas } from "@/components/quadro-doencas";
 import { QuadroIndicadores } from "@/components/quadro-indicadores";
 import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
+import { Situacao } from "@/components/situacao";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { dadosParaExplorar } from "@/lib/explorar";
@@ -204,7 +205,10 @@ export default async function EstadoPage({ params }: { params: Promise<{ sigla: 
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Série da Ripsa</CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <CardTitle>Série da Ripsa</CardTitle>
+              <Situacao tipo="Estimativa" />
+            </div>
             <CardDescription>
               Taxa estimada de mortalidade infantil do estado.
               {ripsa ? ` Em ${ripsa.ano}, a estimativa foi ${decimal(ripsa.taxa, 1)} por mil nascidos vivos.` : ""}

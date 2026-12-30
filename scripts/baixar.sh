@@ -4,12 +4,15 @@ set -euo pipefail
 destino="${1:-/tmp/saude-raw}"
 mkdir -p "$destino"
 cd "$destino"
+# Nome e endereço de cada arquivo, para registrar_fontes.py. A data do arquivo é a da fonte (curl -R).
+: > enderecos.tsv
 
 baixar() {
   local url="$1"
   local arquivo="$2"
+  printf '%s\t%s\n' "$arquivo" "$url" >> enderecos.tsv
   if [[ ! -s "$arquivo" ]]; then
-    curl -fL --retry 4 --retry-delay 4 --max-time 600 -o "$arquivo" "$url"
+    curl -fLR --retry 4 --retry-delay 4 --max-time 600 -o "$arquivo" "$url"
   fi
 }
 
@@ -44,20 +47,24 @@ done
 
 mkdir -p "$destino/sih"
 python3 - "$destino/sih" <<'PY'
+import os
 import sys
 import urllib.request
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 destino = Path(sys.argv[1])
+enderecos = (destino.parent / "enderecos.tsv").open("a")
 ufs = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"]
 oficial = "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/"
-copia = "https://datasus-ftp-mirror.nyc3.digitaloceanspaces.com/SIHSUS/200801_/Dados/"
+copia = "https://datasus-ftp-mirror.nyc3.cdn.digitaloceanspaces.com/SIHSUS/200801_/Dados/"
 usar_ftp = True
 for ano in ("24", "25"):
     for mes in range(1, 13):
         for uf in ufs:
             nome = f"RD{uf}{ano}{mes:02d}.dbc"
             caminho = destino / nome
+            enderecos.write(f"sih/{nome}\t{copia}{nome}\n")
             if caminho.is_file() and caminho.stat().st_size > 0:
                 continue
             baixou = False
@@ -74,6 +81,10 @@ for ano in ("24", "25"):
             if not baixou:
                 with urllib.request.urlopen(copia + nome, timeout=120) as resposta, caminho.open("wb") as saida:
                     saida.write(resposta.read())
+                    data = resposta.headers["Last-Modified"]
+                if data:
+                    momento = parsedate_to_datetime(data).timestamp()
+                    os.utime(caminho, (momento, momento))
             if not caminho.is_file() or caminho.stat().st_size == 0:
                 raise SystemExit(f"não baixou {nome}")
 PY

@@ -4,6 +4,7 @@
 import { BarrasPartes } from "@/components/barras-partes";
 import { Fonte } from "@/components/fonte";
 import { Link } from "@/components/link";
+import { Situacao } from "@/components/situacao";
 import type { GrupoInternacao, LugarInternacoes } from "@/lib/internacoes";
 import { decimal, inteiro, reais } from "@/lib/formato";
 
@@ -43,7 +44,10 @@ export function TabelasInternacoes({
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <Titulo className="font-heading text-2xl">{titulo}</Titulo>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Titulo className="font-heading text-2xl">{titulo}</Titulo>
+          <Situacao tipo="Preliminar" />
+        </div>
         <p className="mt-2 text-sm text-muted-foreground">
           Internações aprovadas pelo SUS, contadas na cidade onde a pessoa mora. Quem foi transferido ou voltou a se internar
           conta de novo, então o número não é o de pessoas. O ano é o do processamento, que em geral acompanha o da alta.{" "}

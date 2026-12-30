@@ -6,6 +6,7 @@ import { BarrasPartes } from "@/components/barras-partes";
 import { Expandir } from "@/components/expandir";
 import { Fonte } from "@/components/fonte";
 import { Link } from "@/components/link";
+import { Situacao } from "@/components/situacao";
 import type { CatalogoSinan, DoencaSinan, GrupoCausa, IndicadoresSinan, LugarDoencas } from "@/lib/doencas";
 import { avisoArboviroses } from "@/lib/avisos";
 import { decimal, inteiro, periodoAte, porCemMil } from "@/lib/formato";
@@ -97,7 +98,10 @@ export function TabelasDoencas({
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <Titulo className="font-heading text-2xl">{titulo}</Titulo>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Titulo className="font-heading text-2xl">{titulo}</Titulo>
+          <Situacao tipo="Preliminar" />
+        </div>
         <p className="mt-2 text-sm text-muted-foreground">
           Casos e mortes contam na cidade onde a pessoa morava. A causa da morte é a doença ou o acidente que deu início ao
           que levou à morte. Perdas antes do nascimento não entram.{" "}

@@ -104,6 +104,7 @@ Os JSON em `src/data/` já vêm montados. Para refazer a base:
 
 ```bash
 scripts/baixar.sh
+python3 scripts/registrar_fontes.py
 python3 scripts/baixar_gasto.py
 python3 scripts/montar_dados.py
 python3 scripts/montar_doencas.py
@@ -125,6 +126,24 @@ Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, pa
 ## Tabelas para baixar
 
 Os arquivos CSV usam ponto e vírgula entre as colunas, vírgula nos decimais e UTF-8, para abrir direto no Excel em português. Em Python: `pandas.read_csv(arquivo, sep=";", decimal=",")`.
+
+## Versão dos arquivos de origem
+
+[`docs/arquivos-de-origem.csv`](docs/arquivos-de-origem.csv) guarda o tamanho, a data na fonte e o SHA-256 de cada arquivo do DATASUS e do Ministério da Saúde que `baixar.sh` busca por um endereço fixo. Assim dá para separar uma mudança da fonte de uma mudança dos scripts. Para saber quais arquivos a fonte trocou desde então, sem baixar nada:
+
+```bash
+python3 scripts/registrar_fontes.py --conferir
+```
+
+Ao refazer a base, rode `python3 scripts/registrar_fontes.py` depois de `baixar.sh` e envie o CSV junto com os JSON novos.
+
+Em 30 de dezembro de 2026, o próprio projeto refez as contas de doenças, causas de morte e internações a partir desses arquivos, e todos os valores bateram com os publicados. Naquele dia, a fonte trocou os dois arquivos de hanseníase (`HANSBR24.dbc` e `HANSBR25.dbc`); o registro traz a versão anterior, usada no painel, sem a data dela na fonte.
+
+O registro prova qual arquivo foi usado, mas não guarda o arquivo: são 2,9 GB. População, atenção primária e gasto vêm de consultas, e não de arquivos; deles, o que fica guardado é o valor de cada município em `src/data/`, no histórico do Git.
+
+## Auditoria e quem faz
+
+O painel é um projeto pessoal de Lucas Schiavo, sem financiamento, patrocínio ou anúncio, e sem vínculo do autor com partido, governo, empresa ou entidade da área da saúde. Ainda não houve auditoria externa. [`AUDITORIA.md`](AUDITORIA.md) traz o roteiro para quem quiser recalcular os números.
 
 ## Avisar um número
 

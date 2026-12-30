@@ -53,6 +53,7 @@ export function QuadroIndicadores({
     <section id="numeros" className="grid scroll-mt-36 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Indicador
         destaque
+        preliminar
         titulo={`Mortalidade infantil em ${ANO}`}
         {...numero(lugar[`tmi_${ANO}`], lugar[`obitos_infantis_${ANO}`])}
         detalhe={`${poucos ? "Mortes" : `${quantidade(lugar[`obitos_infantis_${ANO}`], "óbito", "óbitos")}`} de menores de 1 ano, entre ${nascidos}.${poucos ? taxaCorrespondente(lugar[`tmi_${ANO}`]) : ` ${fraseVariacao(lugar[`tmi_${ANO}`], lugar[`tmi_${ANTERIOR}`], ANTERIOR) ?? ""}`}${comparado("infantil", referencia?.tmi)}`}
@@ -61,6 +62,7 @@ export function QuadroIndicadores({
         fontes={["sim", "sinasc"]}
       />
       <Indicador
+        preliminar
         titulo={`Mortalidade neonatal em ${ANO}`}
         {...numero(lugar[`tmn_${ANO}`], lugar[`obitos_neonatais_${ANO}`])}
         detalhe={`${poucos ? "Mortes" : quantidade(lugar[`obitos_neonatais_${ANO}`], "óbito", "óbitos")} nos primeiros 28 dias de vida.${taxaCorrespondente(lugar[`tmn_${ANO}`])}${comparado("neonatal", referencia?.tmn)}`}
@@ -69,6 +71,7 @@ export function QuadroIndicadores({
         fontes={["sim", "sinasc"]}
       />
       <Indicador
+        preliminar
         titulo={`Menores de 5 anos em ${ANO}`}
         {...numero(lugar[`tm5_${ANO}`], lugar[`obitos_menores5_${ANO}`])}
         detalhe={`${poucos ? "Mortes" : quantidade(lugar[`obitos_menores5_${ANO}`], "óbito", "óbitos")} de crianças de 0 a 4 anos.${taxaCorrespondente(lugar[`tm5_${ANO}`])}`}

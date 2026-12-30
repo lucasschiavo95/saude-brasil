@@ -6,6 +6,7 @@ import { PerfilNascimentos } from "@/components/perfil-nascimentos";
 import { Perguntas } from "@/components/perguntas";
 import { QuadroIndicadores } from "@/components/quadro-indicadores";
 import { SeloPreliminar } from "@/components/selo-preliminar";
+import { Situacao } from "@/components/situacao";
 import { Serie } from "@/components/serie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { painel } from "@/lib/dados";
@@ -133,7 +134,10 @@ export default function Home() {
       <section className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Mortalidade infantil desde {brasil.ripsa_infantil[0]?.ano}</CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <CardTitle>Mortalidade infantil desde {brasil.ripsa_infantil[0]?.ano}</CardTitle>
+              <Situacao tipo="Estimativa" />
+            </div>
             <CardDescription>
               Estimativa da Ripsa, que corrige as mortes não registradas. Vai até {ripsa?.ano ?? "o último ano publicado"} e
               não deve ser emendada com a taxa registrada de 2025, {decimal(brasil.tmi_2025, 1)}.{" "}

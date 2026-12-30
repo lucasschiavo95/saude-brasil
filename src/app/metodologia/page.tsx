@@ -50,6 +50,7 @@ export default function MetodologiaPage() {
           { id: "leitos", rotulo: "Leitos" },
           { id: "atencao-primaria", rotulo: "Atenção primária" },
           { id: "gasto", rotulo: "Gasto" },
+          { id: "quem-faz", rotulo: "Quem faz" },
           { id: "limites", rotulo: "Limites" },
         ]}
       />
@@ -66,6 +67,11 @@ export default function MetodologiaPage() {
           confirmados; a taxa de casos prováveis também é chamada de incidência. Nas outras doenças, o painel conta
           notificações. O traço (—) e “sem dado” marcam o que a fonte não informa; zero quer
           dizer que não houve registro.
+        </p>
+        <p>
+          O selo Preliminar marca o número feito com um arquivo que a fonte ainda pode rever. O selo Estimativa marca a
+          série da Ripsa, que corrige o que deixou de ser registrado e não deve ser comparada com a taxa de 2025. Leitos,
+          atenção primária e gasto não têm selo: são o cadastro ou a declaração da data indicada em cada um.
         </p>
       </section>
 
@@ -385,6 +391,22 @@ export default function MetodologiaPage() {
           origem e as contas estão no{" "}
           <a href={repositorio} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
             repositório
+          </a>
+          .
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 id="quem-faz" className="font-heading scroll-mt-36 text-2xl">Quem faz este painel</h2>
+        <p>
+          O Saúde no Brasil é um projeto pessoal de Lucas Schiavo. Não recebe financiamento, patrocínio nem anúncio. O autor
+          não tem vínculo com partido, governo, empresa ou entidade da área da saúde.
+        </p>
+        <p>
+          O código, as contas e o histórico de mudanças são públicos. Os testes são do próprio projeto; ainda não houve
+          auditoria externa. Quem quiser refazer as contas encontra o roteiro em{" "}
+          <a href={`${repositorio}/blob/main/AUDITORIA.md`} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
+            Como auditar o painel
           </a>
           .
         </p>

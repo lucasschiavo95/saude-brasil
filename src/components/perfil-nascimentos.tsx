@@ -2,6 +2,7 @@
 
 // Componente de cliente para o HTML exportado levar só os números, e não a árvore inteira de novo.
 import { Fonte } from "@/components/fonte";
+import { Situacao } from "@/components/situacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DetalheVital } from "@/lib/tipos";
 import { decimal, inteiro, pesoInformado, quantidade } from "@/lib/formato";
@@ -26,7 +27,10 @@ export function PerfilNascimentos({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Como foram os nascimentos em 2025</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <CardTitle>Como foram os nascimentos em 2025</CardTitle>
+          <Situacao tipo="Preliminar" />
+        </div>
         <CardDescription>
           Cada porcentagem usa só os nascimentos em que aquele dado foi preenchido.
           {pesoInformado(dados.peso_informado_2025, dados.nascidos_2025) ? ` ${pesoInformado(dados.peso_informado_2025, dados.nascidos_2025)}` : ""}
