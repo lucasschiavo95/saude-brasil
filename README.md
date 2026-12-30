@@ -137,7 +137,7 @@ python3 scripts/registrar_fontes.py --conferir
 
 Ao refazer a base, rode `python3 scripts/registrar_fontes.py` depois de `baixar.sh` e envie o CSV junto com os JSON novos.
 
-Em 30 de dezembro de 2026, o próprio projeto refez a partir desses arquivos as contas de doenças e causas de morte e, nas internações, o total, os óbitos, os dias e o valor de cada município. Tudo bateu com o publicado. A divisão das internações por diagnóstico não entrou nessa conferência. Naquele dia, a fonte trocou os dois arquivos de hanseníase (`HANSBR24.dbc` e `HANSBR25.dbc`); o registro traz a versão anterior, usada no painel, sem a data dela na fonte.
+Em 30 de dezembro de 2026, o próprio projeto refez a partir desses arquivos as contas de doenças e causas de morte e, nas internações, o total, os óbitos, os dias e o valor de cada município. Tudo bateu com o publicado. A divisão das internações por diagnóstico não entrou nessa conferência. Naquele dia, a fonte trocou os dois arquivos de hanseníase (`HANSBR24.dbc` e `HANSBR25.dbc`), e o painel passou a usar os novos. A versão anterior continua no histórico do Git.
 
 O registro prova qual arquivo foi usado, mas não guarda o arquivo: são 2,9 GB. População, atenção primária e gasto vêm de consultas, e não de arquivos; deles, o que fica guardado é o valor de cada município em `src/data/`, no histórico do Git.
 
@@ -161,7 +161,7 @@ O código deste repositório está sob a licença MIT. Os números oficiais cont
 | Dengue | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
 | Chikungunya | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
 | Zika | Sinan, Ministério da Saúde, arquivos de 2024 e 2025, atualizados em 26 de dezembro de 2026 |
-| Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida/congênita/gestacional e leptospirose | Microdados do Sinan/DATASUS de 2024 e 2025; arquivos consultados em 28 de dezembro de 2026. Leptospirose: arquivo final de 2024 e preliminar de 2025; demais agravos: arquivos preliminares |
+| Tuberculose, hanseníase, malária, meningite, coqueluche, sífilis adquirida/congênita/gestacional e leptospirose | Microdados do Sinan/DATASUS de 2024 e 2025; arquivos consultados em 30 de dezembro de 2026. Leptospirose: arquivo final de 2024 e preliminar de 2025; demais agravos: arquivos preliminares |
 | HIV e aids | Microdados Sinan/DATASUS de 2023 e 2024, agregados pelo ano de diagnóstico e município de residência. Para aids, só entra origem Sinan; os anos são preliminares; não há DBC nacional de 2025 e a carga de 2024 pode não incluir atualizações posteriores |
 | Febre amarela | Não incluída: a base da CGARB conta confirmados por local provável de infecção e combina fontes além do Sinan, sem município de residência |
 | Internações do SUS | SIH/SUS, Ministério da Saúde, arquivos reduzidos de AIH, competência de 2024 e de 2025 |

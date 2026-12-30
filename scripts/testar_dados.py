@@ -202,7 +202,7 @@ conferir(
 
 sinan_esperados = {
     "tuberculose": {"notificacoes_2024": 113118, "notificacoes_2025": 114657, "obitos_2024": 5128, "obitos_2025": 4891},
-    "hanseniase": {"notificacoes_2024": 29619, "notificacoes_2025": 31311, "obitos_2024": 460, "obitos_2025": 424},
+    "hanseniase": {"notificacoes_2024": 29596, "notificacoes_2025": 31244, "obitos_2024": 467, "obitos_2025": 463},
     "malaria": {"notificacoes_2024": 2114, "notificacoes_2025": 1970, "confirmados_2024": 512, "confirmados_2025": 439},
     "meningite": {"notificacoes_2024": 25471, "notificacoes_2025": 26964, "confirmados_2024": 14132, "confirmados_2025": 13727, "obitos_2024": 1769, "obitos_2025": 1681},
     "coqueluche": {"notificacoes_2024": 25970, "notificacoes_2025": 14997, "confirmados_2024": 7217, "confirmados_2025": 3235, "obitos_2024": 27, "obitos_2025": 15},
