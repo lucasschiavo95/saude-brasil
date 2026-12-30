@@ -1,6 +1,7 @@
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Cabecalho } from "@/components/cabecalho";
 import { Rodape } from "@/components/rodape";
+import { scriptDaFalha } from "@/lib/falha";
 import { metadados } from "@/lib/metadados";
 import { scriptDoTema } from "@/lib/tema";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptDoTema }} />
+        <script dangerouslySetInnerHTML={{ __html: scriptDaFalha }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a
@@ -38,6 +40,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Rodape />
+        <div
+          id="aviso-de-falha"
+          role="alert"
+          hidden
+          suppressHydrationWarning
+          className="sticky bottom-0 z-40 border-t bg-card px-4 py-2 text-sm shadow-lg print:hidden"
+        >
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4">
+            <p>Parte da página não carregou. A busca e os botões podem não funcionar.</p>
+            <button id="carregar-de-novo" type="button" className="min-h-11 font-medium text-primary underline underline-offset-2">
+              Carregar de novo
+            </button>
+          </div>
+        </div>
       </body>
     </html>
   );
