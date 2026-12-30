@@ -9,6 +9,16 @@ export function avisoArboviroses(uf: string | undefined): string | null {
     : null;
 }
 
+/** Boa Esperança do Norte (MT), instalada em 1º de janeiro de 2025 com áreas de Nova Ubiratã e de Sorriso. */
+const MUNICIPIO_NOVO = "5101837";
+
+/** Zero internação e zero óbito num ano inteiro é falta de registro com o código novo, e não saúde perfeita. */
+export function avisoMunicipioNovo(id: string): string | null {
+  return id === MUNICIPIO_NOVO
+    ? "Município instalado em janeiro de 2025. As bases quase não têm registros com o código dele, então um zero aqui não quer dizer que nada aconteceu."
+    : null;
+}
+
 /** Muita causa mal definida esconde as outras: a partir de 10% dos óbitos, com ao menos 50 no ano. */
 export function avisoCausas(malDefinidas: number, obitos: number): string | null {
   const parte = obitos ? (malDefinidas / obitos) * 100 : 0;

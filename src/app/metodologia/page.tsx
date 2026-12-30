@@ -409,6 +409,11 @@ export default function MetodologiaPage() {
           fora da página de qualquer município. A exceção é o Distrito Federal, que só tem Brasília: os dois mostram o mesmo
           número.
         </p>
+        <p>
+          Boa Esperança do Norte (MT) foi instalada em 1º de janeiro de 2025, com áreas de Nova Ubiratã e de Sorriso. Nas
+          bases usadas aqui, não há nenhum óbito nem internação de 2025 com o código do município novo, e há só 18
+          nascimentos. Parte dos registros dos moradores pode estar nas duas cidades de origem.
+        </p>
       </section>
     </article>
   );

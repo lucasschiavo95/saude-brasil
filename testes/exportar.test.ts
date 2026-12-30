@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { avisoArboviroses, avisoCausas } from "../src/lib/avisos";
+import { avisoArboviroses, avisoCausas, avisoMunicipioNovo } from "../src/lib/avisos";
 import { csv, csvComFonte, nomeDeArquivo } from "../src/lib/exportar";
 import { comRecente, lerRecentes } from "../src/lib/recentes";
 
@@ -32,6 +32,8 @@ test("o aviso só aparece onde muda a leitura", () => {
   assert.match(avisoCausas(20, 100) ?? "", /^20,0%/);
   assert.equal(avisoCausas(5, 100), null);
   assert.equal(avisoCausas(20, 40), null);
+  assert.match(avisoMunicipioNovo("5101837") ?? "", /instalado em janeiro de 2025/);
+  assert.equal(avisoMunicipioNovo("5106240"), null);
 });
 
 test("a tabela baixada leva a fonte e a ressalva em cada linha", () => {

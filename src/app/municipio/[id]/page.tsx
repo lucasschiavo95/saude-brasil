@@ -1,5 +1,6 @@
 import { Link } from "@/components/link";
 import { notFound } from "next/navigation";
+import { Aviso } from "@/components/aviso";
 import { Compartilhar } from "@/components/acoes";
 import { Fonte } from "@/components/fonte";
 import { NestaPagina } from "@/components/nesta-pagina";
@@ -10,6 +11,7 @@ import { QuadroInternacoes } from "@/components/quadro-internacoes";
 import { SeloPreliminar } from "@/components/selo-preliminar";
 import { TabelaComparacao } from "@/components/tabela-comparacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { avisoMunicipioNovo } from "@/lib/avisos";
 import { dadosParaExplorar } from "@/lib/explorar";
 import { cidadesParecidas, frasePosicao, linhaBrasil, linhaEstado, linhaMunicipio } from "@/lib/comparacao";
 import { estadoPorSigla, municipioPorId, municipios } from "@/lib/dados";
@@ -41,6 +43,7 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
   const internacoes = internacoesDoMunicipio(municipio.id);
   const posicao = frasePosicao(municipio, estado);
   const parecidas = cidadesParecidas(municipio);
+  const novo = avisoMunicipioNovo(municipio.id);
 
   return (
     <div className="flex flex-col gap-8">
@@ -65,6 +68,8 @@ export default async function MunicipioPage({ params }: { params: Promise<{ id: 
           <SeloPreliminar />
         </div>
       </div>
+
+      {novo && <Aviso texto={novo} ancora="limites" />}
 
       {poucos && (
         <p className="rounded-xl bg-accent px-4 py-3 text-sm">
