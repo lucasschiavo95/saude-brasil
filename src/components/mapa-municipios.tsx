@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { caminhoInterno, Link } from "@/components/link";
 import { Input } from "@/components/ui/input";
 import { normalizar } from "@/lib/busca";
@@ -74,6 +74,12 @@ export function MapaMunicipios({
   const [chave, setChave] = useState<Chave>("infantil");
   const [ativo, setAtivo] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
+  const campo = useRef<HTMLInputElement>(null);
+
+  // Com a internet lenta, a pessoa digita antes de o mapa funcionar. Assim que ele funciona, lê o que já está no campo.
+  useEffect(() => {
+    if (campo.current?.value) campo.current.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+  }, []);
   const porId = useMemo(() => new Map(municipios.map((municipio) => [municipio.id, municipio])), [municipios]);
   const achados = useMemo(() => {
     const termo = normalizar(busca);
@@ -95,7 +101,9 @@ export function MapaMunicipios({
       <label className="flex max-w-md flex-col gap-1 text-sm">
         Encontrar município
         <Input
+          ref={campo}
           value={busca}
+          onFocus={(evento) => setBusca(evento.target.value)}
           onChange={(evento) => setBusca(evento.target.value)}
           placeholder="Digite o nome da cidade"
           className="h-11 bg-card"

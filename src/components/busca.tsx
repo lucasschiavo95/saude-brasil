@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { caminhoInterno } from "@/components/link";
 import { Input } from "@/components/ui/input";
@@ -64,6 +64,11 @@ export function Busca({
     carregarIndice().then(setItens, () => setFalhou(true));
   }
 
+  // Com a internet lenta, a pessoa toca no campo e digita antes de a busca funcionar. Assim que ela funciona, retoma dali.
+  useEffect(() => {
+    if (document.activeElement === campo.current) campo.current?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+  }, []);
+
   function marcar(indice: number) {
     setAtivo(indice);
     document.getElementById(`${listaId}-${resultados[indice].id}`)?.scrollIntoView({ block: "nearest" });
@@ -105,7 +110,8 @@ export function Busca({
           setAberto(true);
           setAtivo(0);
         }}
-        onFocus={() => {
+        onFocus={(evento) => {
+          setTermo(evento.target.value);
           setGuardados(recentes());
           setAtivo(0);
           setAberto(true);

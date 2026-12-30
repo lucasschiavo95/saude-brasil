@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Baixar, Compartilhar } from "@/components/acoes";
 import { Link } from "@/components/link";
 import {
@@ -12,6 +12,7 @@ import {
   REVISAVEL,
   type EstadoExplorar,
   type Ordem,
+  type Selecao,
 } from "@/lib/indicadores";
 
 // A escolha mora no endereço da página, para o link poder ser guardado e enviado.
@@ -36,6 +37,11 @@ function escolher(mudancas: Record<string, string | null>) {
   window.dispatchEvent(new Event(MUDOU));
 }
 
+/** O valor de cada uma das quatro listas, na ordem em que aparecem. */
+function valoresDasListas({ indicador, ano, regiao, ordem }: Selecao): string[] {
+  return [indicador.id, String(ano), regiao ?? "", ordem];
+}
+
 const classeSelect =
   "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground pointer-coarse:text-base focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none";
 
@@ -53,6 +59,19 @@ export function ExplorarEstados({
   const consulta = useSyncExternalStore(ouvir, () => window.location.search, () => "");
   const [todos, setTodos] = useState(false);
   const selecao = lerSelecao(consulta);
+  const listas = useRef<HTMLDivElement>(null);
+
+  // Com a internet lenta, a pessoa escolhe antes de o gráfico funcionar: a lista dizia "Dengue" sobre as barras da
+  // mortalidade infantil. O que ela já escolheu vale assim que o gráfico funciona.
+  useLayoutEffect(() => {
+    const doInicio = valoresDasListas(lerSelecao(""));
+    const doEndereco = valoresDasListas(lerSelecao(window.location.search));
+    listas.current?.querySelectorAll("select").forEach((lista, posicao) => {
+      if (lista.value !== doInicio[posicao] && lista.value !== doEndereco[posicao]) {
+        lista.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  }, []);
   const { indicador, ano, regiao, ordem } = selecao;
 
   const linhas = estadosNaOrdem(estados, selecao);
@@ -67,7 +86,7 @@ export function ExplorarEstados({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div ref={listas} className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <label className="col-span-2 flex flex-col gap-1 text-sm lg:col-span-1">
           Indicador
           <select
