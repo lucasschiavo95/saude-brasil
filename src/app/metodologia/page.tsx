@@ -343,6 +343,11 @@ export default function MetodologiaPage() {
           Não é a porcentagem de quem foi atendido. Pode passar de 100%. No estado e no Brasil, a conta soma a capacidade
           e a população dos municípios, em vez de tirar a média das porcentagens.
         </p>
+        <p>
+          Em 29 de dezembro de 2026, o relatório do Ministério mostrava as equipes de outubro em dobro: 112.778 equipes de
+          Saúde da Família no país, contra 56.337 em setembro. O painel usa os números coletados em 26 de dezembro, que
+          seguem o padrão dos meses anteriores: 56.389 equipes. Por isso, a cobertura daqui pode ser a metade da que aparece na fonte.
+        </p>
         <Fonte itens={["aps"]} />
       </section>
 

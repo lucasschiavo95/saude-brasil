@@ -96,7 +96,7 @@ Além dos totais, `scripts/testar_integridade.py` confere todos os municípios e
 - queda brusca de um ano para o outro, sinal de arquivo que não cobre o ano todo
 - datas de referência iguais nos dados, no site e neste arquivo
 
-`scripts/testar_conferencia.py` testa o próprio teste: estraga uma cópia da base de 18 maneiras e exige que cada erro seja percebido.
+`scripts/testar_conferencia.py` testa o próprio teste: estraga uma cópia da base de 20 maneiras e exige que cada erro seja percebido.
 
 No GitHub, cada envio para o repositório roda o teste, o lint e o build.
 
@@ -166,4 +166,5 @@ O código deste repositório está sob a licença MIT. Os números oficiais cont
 - Em município pequeno a taxa muda muito de um ano para outro. O ranking exige 300 nascidos vivos. A página da cidade destaca os óbitos e os nascimentos.
 - Leito conta no município do hospital. A taxa de leitos é por mil habitantes.
 - A cobertura da atenção primária é a capacidade das equipes, não a porcentagem de pessoas atendidas.
+- Em 29 de dezembro de 2026, o relatório da atenção primária mostrava as equipes de outubro de 2026 em dobro: 112.778 equipes de Saúde da Família, contra 56.337 em setembro. O painel usa a coleta de 26 de dezembro, com 56.389. `montar_dados.py` para se o arquivo vier assim, e `npm test` também acusa. Se isso acontecer, espere a correção da fonte.
 - Gasto da prefeitura e gasto do governo do estado são contas separadas. O gasto direto da União não entra.

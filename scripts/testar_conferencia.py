@@ -36,12 +36,22 @@ def meio_ano(b):
     sinan["notificacoes_2025"] = sinan["notificacoes_2024"] // 2
 def data_velha(b): b["doencas"]["atualizacao_dengue"] = "1 de março de 2026"
 def data_futura(b): b["painel"]["gerado_em"] = "2999-01-01"
+def equipes_em_dobro(b):
+    for lugar in (*b["municipios"], *b["painel"]["estados"], b["painel"]["brasil"]):
+        for campo in ("aps_esf", "aps_capacidade", "aps_cobertura"):
+            if lugar.get(campo):
+                lugar[campo] = round(lugar[campo] * 2, 2)
+def equipes_em_dobro_num_estado(b):
+    for municipio in b["municipios"]:
+        if municipio["uf"] == "RR" and municipio["aps_esf"]:
+            municipio["aps_esf"] *= 2
 def ano_faltando(b): b["painel"]["brasil"]["ripsa_infantil"].pop(3)
 
 
 ERROS = (
     repetir, sumir, trocar_estado, esvaziar, perder_gasto, negativo, taxa_velha, populacao_velha, taxa_estado,
     municipio_maior, brasil_menor, brasilia, causas, confirmados, meio_ano, data_velha, data_futura, ano_faltando,
+    equipes_em_dobro, equipes_em_dobro_num_estado,
 )
 
 

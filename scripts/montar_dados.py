@@ -10,6 +10,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from testar_integridade import UFS, equipes_repetidas
+
 RAW = Path("/tmp/saude-raw")
 SAIDA = Path(__file__).resolve().parent.parent / "src" / "data"
 
@@ -341,7 +343,19 @@ def gasto_valor(bloco: dict | None) -> float | None:
     return round(float(bloco["liquidada"]), 2)
 
 
+def ler_aps() -> list[dict]:
+    """Para antes de montar a base se o arquivo da atenção primária vier com as equipes em dobro."""
+    lista = json.loads((RAW / "aps202610.json").read_text())
+    por_estado: dict[str, list[int]] = defaultdict(list)
+    for item in lista:
+        por_estado[UFS[str(item["coUfIbge"])]].append(item["qtEsf"] or 0)
+    if aviso := equipes_repetidas(por_estado):
+        raise SystemExit(aviso)
+    return lista
+
+
 def main() -> None:
+    aps_lista = ler_aps()
     municipios_ibge = json.loads((RAW / "municipios.json").read_text())
     pop_mun = populacao_sidra(RAW / "pop2025.json")
     pop_uf = populacao_sidra(RAW / "pop2025_uf.json")
@@ -382,7 +396,6 @@ def main() -> None:
     competencia_leitos, leitos_sus, leitos_exist = ler_leitos()
     print("leitos", competencia_leitos, sum(leitos_sus.values()), flush=True)
 
-    aps_lista = json.loads((RAW / "aps202610.json").read_text())
     aps = {str(item["coMunicipioIbge"]).zfill(6): item for item in aps_lista}
 
     ripsa_infantil = serie_ripsa(ler_ripsa(RAW / "tmi.zip"))

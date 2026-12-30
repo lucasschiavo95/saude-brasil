@@ -276,6 +276,35 @@ def arquivo_incompleto(bases: dict):
             yield f"{doenca}: mes_final_2025 inválido"
 
 
+def equipes_repetidas(por_estado: dict[str, list[int]]) -> str | None:
+    """Se o arquivo conta cada equipe duas vezes, nenhuma cidade fica com número ímpar de equipes.
+
+    Aconteceu na fonte em dezembro de 2026, com a competência de outubro.
+    """
+    suspeitos = [
+        sigla for sigla, equipes in sorted(por_estado.items())
+        if len(equipes) >= 15 and not any(quantidade % 2 for quantidade in equipes)
+    ]
+    if suspeitos:
+        return (
+            f"atenção primária: nenhuma cidade com número ímpar de equipes em {', '.join(suspeitos)}; "
+            "a fonte parece contar cada equipe duas vezes. Compare com o mês anterior antes de usar"
+        )
+    return None
+
+
+def atencao_primaria(bases: dict):
+    por_estado: dict[str, list[int]] = {}
+    for municipio in bases["municipios"]:
+        por_estado.setdefault(municipio["uf"], []).append(municipio["aps_esf"] or 0)
+    if aviso := equipes_repetidas(por_estado):
+        yield aviso
+    # A cidade pequena passa muito de 100%. O país fica perto de 100% e muda pouco de um mês para outro.
+    cobertura = bases["painel"]["brasil"]["aps_cobertura"]
+    if not 80 <= cobertura <= 125:
+        yield f"atenção primária: cobertura de {cobertura}% no Brasil, fora do esperado; confira a fonte"
+
+
 def dia(texto: str) -> date | None:
     achado = re.fullmatch(r"(\d{1,2}) de (\S+) de (\d{4})", texto)
     return date(int(achado[3]), MESES.index(achado[2]) + 1, int(achado[1])) if achado and achado[2] in MESES else None
@@ -320,7 +349,7 @@ def periodos(bases: dict):
                 yield f"{nome}: a série {serie} tem ano faltando ou repetido"
 
 
-CONFERENCIAS = (cadastro, ausencias, somas, taxas, partes, arquivo_incompleto, periodos)
+CONFERENCIAS = (cadastro, ausencias, somas, taxas, partes, arquivo_incompleto, atencao_primaria, periodos)
 
 
 def conferir(bases: dict) -> list[str]:
