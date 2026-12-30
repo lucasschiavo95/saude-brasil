@@ -8,7 +8,7 @@ import { Link } from "@/components/link";
 import { TabelaComparacao, taxaComparavel, type Referencias } from "@/components/tabela-comparacao";
 import type { ItemBusca } from "@/lib/busca";
 import type { LinhaComparacao } from "@/lib/comparacao";
-import { decimal } from "@/lib/formato";
+import { decimal, diferencaNaTela } from "@/lib/formato";
 
 const EXEMPLOS = [
   { a: "3550308", b: "3304557", rotulo: "São Paulo e Rio de Janeiro, as cidades" },
@@ -29,9 +29,12 @@ function opcoesDe(linhas: Record<string, LinhaComparacao>): ItemBusca[] {
 
 function fraseDiferenca(a: LinhaComparacao, b: LinhaComparacao): string | null {
   if (!taxaComparavel(a) || !taxaComparavel(b) || a.tmi_2025 === null || b.tmi_2025 === null) return null;
-  const delta = Math.abs(a.tmi_2025 - b.tmi_2025);
+  const delta = diferencaNaTela(a.tmi_2025, b.tmi_2025);
   const tamanho = decimal(delta, 1);
-  if (delta === 0) return `${a.nome} e ${b.nome} tiveram a mesma taxa registrada de mortalidade infantil em 2025.`;
+  if (delta === 0) {
+    const quase = a.tmi_2025 === b.tmi_2025 ? "" : "praticamente ";
+    return `${a.nome} e ${b.nome} tiveram ${quase}a mesma taxa registrada de mortalidade infantil em 2025: ${decimal(a.tmi_2025, 1)} por mil nascidos vivos.`;
+  }
   const maior = a.tmi_2025 > b.tmi_2025 ? a : b;
   const menor = a.tmi_2025 > b.tmi_2025 ? b : a;
   return `Mortalidade infantil em 2025: ${maior.nome}, ${decimal(maior.tmi_2025, 1)}; ${menor.nome}, ${decimal(menor.tmi_2025, 1)}. A diferença, de ${tamanho} por mil nascidos vivos, descreve o registro de 2025 e não prova, sozinha, serviço melhor ou pior.`;

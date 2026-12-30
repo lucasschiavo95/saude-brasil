@@ -11,6 +11,12 @@ export function decimal(valor: number | null | undefined, casas = 1): string {
   });
 }
 
+/** Diferença entre dois números já arredondados para a tela: entre 12,2 e 9,6 é 2,6, a conta que o leitor faz. */
+export function diferencaNaTela(a: number, b: number): number {
+  const naTela = (valor: number) => Number(decimal(valor).replaceAll(".", "").replace(",", "."));
+  return Math.round(Math.abs(naTela(a) - naTela(b)) * 10) / 10;
+}
+
 export function reais(valor: number | null | undefined): string {
   if (valor === null || valor === undefined) return "—";
   return valor.toLocaleString("pt-BR", {
