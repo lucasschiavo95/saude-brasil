@@ -8,12 +8,14 @@ const MARGEM = 56;
 
 export type Celula = string | number | null | undefined;
 
+/** Ponto e vírgula entre as colunas e vírgula nos decimais, como o Excel em português espera. */
 export function csv(cabecalho: string[], linhas: Celula[][]): string {
   const campo = (valor: Celula) => {
-    const texto = valor === null || valor === undefined ? "" : String(typeof valor === "number" ? Math.round(valor * 100) / 100 : valor);
-    return /[",\n]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
+    if (typeof valor === "number") return String(Math.round(valor * 100) / 100).replace(".", ",");
+    const texto = valor ?? "";
+    return /[";\n]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
   };
-  return `\uFEFF${[cabecalho, ...linhas].map((linha) => linha.map(campo).join(",")).join("\n")}\n`;
+  return `\uFEFF${[cabecalho, ...linhas].map((linha) => linha.map(campo).join(";")).join("\n")}\n`;
 }
 
 export function nomeDeArquivo(titulo: string): string {

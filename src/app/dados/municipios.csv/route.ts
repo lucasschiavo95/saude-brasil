@@ -1,14 +1,8 @@
 import { municipios } from "@/lib/dados";
 import { doencas } from "@/lib/doencas";
+import { csv } from "@/lib/exportar";
 
 export const dynamic = "force-static";
-
-function campo(valor: string | number | null): string {
-  if (valor === null) return "";
-  const texto = String(valor);
-  if (/[",\n]/.test(texto)) return `"${texto.replaceAll('"', '""')}"`;
-  return texto;
-}
 
 export function GET() {
   const mesHiv = doencas.sinan_hiv_aids_metadados.mes_final_2024;
@@ -130,12 +124,9 @@ export function GET() {
       municipio.aps_cobertura,
       municipio.gasto_2025,
       municipio.gasto_por_habitante_2025,
-    ]
-      .map(campo)
-      .join(",")
+    ];
   });
-  const csv = `\uFEFF${cabecalho.join(",")}\n${linhas.join("\n")}\n`;
-  return new Response(csv, {
+  return new Response(csv(cabecalho, linhas), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'attachment; filename="municipios-saude-2025.csv"',

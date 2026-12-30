@@ -6,9 +6,9 @@ import { comRecente, lerRecentes } from "../src/lib/recentes";
 
 const lugar = (id: string) => ({ id, nome: id, uf: "SP", uf_nome: "São Paulo", populacao: 1, href: `/municipio/${id}` });
 
-test("a tabela baixada protege vírgula e aspas e arredonda em duas casas", () => {
-  assert.equal(csv(["lugar", "valor"], [['Feira, "BA"', 1.5], ["Acre", 9272.8183]]), '\uFEFFlugar,valor\n"Feira, ""BA""",1.5\nAcre,9272.82\n');
-  assert.equal(csv(["a", "b"], [[null, 0]]), "\uFEFFa,b\n,0\n");
+test("a tabela baixada abre no Excel em português, protege ponto e vírgula e aspas e arredonda em duas casas", () => {
+  assert.equal(csv(["lugar", "valor"], [['Feira; "BA"', 1.5], ["Acre, Norte", 9272.8183]]), '\uFEFFlugar;valor\n"Feira; ""BA""";1,5\nAcre, Norte;9272,82\n');
+  assert.equal(csv(["a", "b"], [[null, 0]]), "\uFEFFa;b\n;0\n");
   assert.equal(nomeDeArquivo("Dengue, Centro-Oeste, 2025"), "dengue-centro-oeste-2025");
 });
 
@@ -36,5 +36,5 @@ test("o aviso só aparece onde muda a leitura", () => {
 
 test("a tabela baixada leva a fonte e a ressalva em cada linha", () => {
   const texto = csvComFonte({ titulo: "t", cabecalho: ["lugar"], linhas: [["Acre"], ["Pará"]], fonte: "SIM", observacao: "Pode mudar, sim." });
-  assert.equal(texto, '\uFEFFlugar,fonte,observacao\nAcre,SIM,"Pode mudar, sim."\nPará,SIM,"Pode mudar, sim."\n');
+  assert.equal(texto, '\uFEFFlugar;fonte;observacao\nAcre;SIM;Pode mudar, sim.\nPará;SIM;Pode mudar, sim.\n');
 });

@@ -122,6 +122,10 @@ python3 scripts/testar_dados.py
 
 Cite a fonte oficial de cada número: SIM e Sinasc, do Ministério da Saúde, para óbitos, causas de morte e nascimentos; Sinan, para as doenças notificáveis; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos; Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de origem e as contas estão neste repositório.
 
+## Tabelas para baixar
+
+Os arquivos CSV usam ponto e vírgula entre as colunas, vírgula nos decimais e UTF-8, para abrir direto no Excel em português. Em Python: `pandas.read_csv(arquivo, sep=";", decimal=",")`.
+
 ## Avisar um número
 
 Se um número do painel não bater com a fonte oficial, abra uma issue com a página, o valor mostrado e o valor da fonte.
