@@ -85,3 +85,24 @@ test("sem acesso à memória do navegador, a troca funciona e não dá erro", ()
     await conferir(pagina, "noturno", "com a memória bloqueada");
     assert.deepEqual(erros, []);
   }));
+
+test("no papel, a página sai no modo claro e com o fundo do número principal", () =>
+  comNavegador(16, async (navegador) => {
+    const contexto = await navegador.newContext({ colorScheme: "dark" });
+    const pagina = await contexto.newPage();
+    await pagina.goto(endereco("municipio/3509502/"));
+    await conferir(pagina, "noturno", "na tela");
+    const cores = () =>
+      pagina.evaluate(() => {
+        const cartao = document.querySelector("main .bg-primary.ring-1");
+        return [getComputedStyle(document.body).color, getComputedStyle(cartao).backgroundColor, getComputedStyle(cartao).printColorAdjust];
+      });
+    const noturno = await cores();
+    await pagina.emulateMedia({ media: "print" });
+    const papel = await cores();
+    await pagina.emulateMedia({ media: "print", colorScheme: "light" });
+    await pagina.evaluate(() => document.documentElement.classList.remove("dark"));
+    assert.deepEqual(papel, await cores());
+    assert.notEqual(papel[0], noturno[0]);
+    assert.equal(papel[2], "exact");
+  }));

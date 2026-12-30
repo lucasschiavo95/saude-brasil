@@ -84,39 +84,42 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.18 0.028 250);
-  --foreground: oklch(0.96 0.01 245);
-  --card: oklch(0.23 0.028 250);
-  --card-foreground: oklch(0.96 0.01 245);
-  --popover: oklch(0.23 0.028 250);
-  --popover-foreground: oklch(0.96 0.01 245);
-  --primary: oklch(0.78 0.08 230);
-  --primary-foreground: oklch(0.18 0.03 250);
-  --secondary: oklch(0.30 0.03 250);
-  --secondary-foreground: oklch(0.96 0.01 245);
-  --muted: oklch(0.28 0.025 250);
-  --muted-foreground: oklch(0.78 0.02 240);
-  --accent: oklch(0.32 0.035 230);
-  --accent-foreground: oklch(0.96 0.01 245);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.72 0.05 230);
-  --chart-1: oklch(0.78 0.08 230);
-  --chart-2: oklch(0.68 0.06 230);
-  --chart-3: oklch(0.58 0.05 230);
-  --chart-4: oklch(0.48 0.04 230);
-  --chart-5: oklch(0.38 0.03 230);
-  --sidebar: oklch(0.23 0.028 250);
-  --sidebar-foreground: oklch(0.96 0.01 245);
-  --sidebar-primary: oklch(0.78 0.08 230);
-  --sidebar-primary-foreground: oklch(0.18 0.03 250);
-  --sidebar-accent: oklch(0.30 0.03 250);
-  --sidebar-accent-foreground: oklch(0.96 0.01 245);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.72 0.05 230);
+/* No papel vale sempre o modo claro: letra clara em folha branca não se lê. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: oklch(0.18 0.028 250);
+    --foreground: oklch(0.96 0.01 245);
+    --card: oklch(0.23 0.028 250);
+    --card-foreground: oklch(0.96 0.01 245);
+    --popover: oklch(0.23 0.028 250);
+    --popover-foreground: oklch(0.96 0.01 245);
+    --primary: oklch(0.78 0.08 230);
+    --primary-foreground: oklch(0.18 0.03 250);
+    --secondary: oklch(0.30 0.03 250);
+    --secondary-foreground: oklch(0.96 0.01 245);
+    --muted: oklch(0.28 0.025 250);
+    --muted-foreground: oklch(0.78 0.02 240);
+    --accent: oklch(0.32 0.035 230);
+    --accent-foreground: oklch(0.96 0.01 245);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 16%);
+    --ring: oklch(0.72 0.05 230);
+    --chart-1: oklch(0.78 0.08 230);
+    --chart-2: oklch(0.68 0.06 230);
+    --chart-3: oklch(0.58 0.05 230);
+    --chart-4: oklch(0.48 0.04 230);
+    --chart-5: oklch(0.38 0.03 230);
+    --sidebar: oklch(0.23 0.028 250);
+    --sidebar-foreground: oklch(0.96 0.01 245);
+    --sidebar-primary: oklch(0.78 0.08 230);
+    --sidebar-primary-foreground: oklch(0.18 0.03 250);
+    --sidebar-accent: oklch(0.30 0.03 250);
+    --sidebar-accent-foreground: oklch(0.96 0.01 245);
+    --sidebar-border: oklch(1 0 0 / 12%);
+    --sidebar-ring: oklch(0.72 0.05 230);
+  }
 }
 
 @layer base {
@@ -132,5 +135,9 @@
   /* O cabeçalho fica parado no alto: quem anda pelo teclado não pode ter o item escolhido coberto por ele. */
   main :focus-visible {
     scroll-margin-top: 9rem;
+  }
+  /* O navegador tira os fundos ao imprimir. Sem eles, o número principal fica apagado e as barras somem. */
+  main {
+    print-color-adjust: exact;
   }
 }
