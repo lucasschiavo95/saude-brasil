@@ -43,8 +43,8 @@ test("o gráfico dos estados mostra o indicador que já estava escolhido", () =>
   comNavegador(16, async (navegador) => {
     for (const caminho of ["", "estados/"]) {
       const { pagina, soltar } = await abrirDevagar(navegador, caminho);
-      await pagina.getByLabel(/^Indicador/).selectOption({ label: "Dengue" });
-      await pagina.getByLabel(/^Região/).selectOption("Sul");
+      await pagina.locator("main select").nth(0).selectOption({ label: "Dengue" });
+      await pagina.locator("main select").nth(2).selectOption("Sul");
       soltar();
       await pagina.getByRole("heading", { name: "Dengue, Sul, 2025" }).waitFor();
       assert.equal(new URL(pagina.url()).search, "?indicador=dengue&regiao=Sul");
@@ -62,7 +62,7 @@ test("o endereço com indicador e ano continua valendo, também ao voltar para a
     await pagina.goBack();
     await titulo.waitFor();
     assert.equal(new URL(pagina.url()).search, "?indicador=dengue&ano=2024&ordem=nome");
-    assert.equal(await pagina.getByLabel(/^Indicador/).inputValue(), "dengue");
+    assert.equal(await pagina.locator("main select").nth(0).inputValue(), "dengue");
   }));
 
 test("o mapa acha a cidade que já estava digitada", () =>
