@@ -141,7 +141,7 @@ Em 30 de dezembro de 2026, o próprio projeto refez as contas do painel a partir
 
 - **Mortalidade infantil, nascimentos, doenças, causas de morte, internações (também por diagnóstico), leitos e série da Ripsa:** todos os valores bateram.
 - **População:** igual à tabela 6579 do Sidra/IBGE nos 5.571 municípios, nos estados e no Brasil.
-- **Gasto com saúde:** 11.327 das 11.331 consultas ao Siconfi deram o mesmo resultado. As outras quatro mudaram na fonte depois da coleta: Buriti Bravo (MA), Barcarena (PA) e Cuité (PB), em 2025, e Agrolândia (SC), em 2024.
+- **Gasto com saúde:** 11.327 das 11.331 consultas ao Siconfi deram o mesmo resultado. As outras quatro mudaram na fonte depois da coleta: Buriti Bravo (MA), Barcarena (PA) e Cuité (PB), em 2025, e Agrolândia (SC), em 2024. O painel passou a usar os valores de 30 de dezembro de 2026; Cuité ficou sem declaração, porque a dela saiu do Siconfi.
 - **Atenção primária:** a população bateu. As equipes de outubro continuam em dobro na fonte, e a metade delas é igual ao número do painel nos 5.570 municípios com dado.
 
 Naquele dia, a fonte trocou os dois arquivos de hanseníase (`HANSBR24.dbc` e `HANSBR25.dbc`), e o painel passou a usar os novos. A versão anterior continua no histórico do Git.
