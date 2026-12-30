@@ -1,3 +1,4 @@
+import { Citacao } from "@/components/citacao";
 import { Fonte } from "@/components/fonte";
 import { NestaPagina } from "@/components/nesta-pagina";
 import { painel } from "@/lib/dados";
@@ -8,6 +9,7 @@ import {
   atualizacaoVital2025,
   atualizacaoZika,
   repositorio,
+  site,
   boletimArboviroses,
   notaZika2026,
   situacaoMalaria,
@@ -384,8 +386,13 @@ export default function MetodologiaPage() {
 
       <section className="flex flex-col gap-2">
         <h2 id="citar" className="font-heading scroll-mt-36 text-2xl">Como citar</h2>
+        <p>Para citar o painel em um trabalho, no modelo da ABNT:</p>
+        <Citacao ano={painel.gerado_em.slice(0, 4)} endereco={`${site}/`} />
         <p>
-          Os números podem ser citados com a fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
+          Para citar um número, troque o endereço pelo da página em que ele aparece e cite também a fonte oficial.
+        </p>
+        <p>
+          A fonte oficial de cada conta: SIM e Sinasc, do Ministério da Saúde, para
           óbitos, causas de morte e nascimentos; Sinan, para as doenças de notificação; SIH/SUS, para as internações; Ripsa, para a série estimada; CNES, para leitos;
           Relatórios Públicos da APS, para a atenção primária; Siconfi, para o gasto; IBGE, para a população. Este painel é independente. Os arquivos de
           origem e as contas estão no{" "}
