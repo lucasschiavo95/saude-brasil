@@ -3,6 +3,12 @@ export const atualizacaoDengue = "26 de dezembro de 2026";
 export const atualizacaoChikungunya = "26 de dezembro de 2026";
 export const atualizacaoZika = "26 de dezembro de 2026";
 
+/** Definição de caso provável de dengue, chikungunya e zika. */
+export const boletimArboviroses =
+  "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/boletins/epidemiologicos/edicoes/2024/boletim-epidemiologico-volume-55-no-11.pdf";
+/** Usa outro critério para os casos prováveis de zika. */
+export const notaZika2026 =
+  "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/estudos-e-notas-informativas/2026/nota-informativa-no-15-2026-cgarb-dedt-svsa-ms.pdf";
 export const situacaoMalaria =
   "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/m/malaria/situacao-epidemiologica-da-malaria";
 

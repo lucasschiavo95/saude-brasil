@@ -45,7 +45,7 @@ export function TabelasInternacoes({
       <div>
         <Titulo className="font-heading text-2xl">{titulo}</Titulo>
         <p className="mt-2 text-sm text-muted-foreground">
-          Internações pagas pelo SUS, contadas na cidade onde a pessoa mora. Quem foi transferido ou voltou a se internar
+          Internações aprovadas pelo SUS, contadas na cidade onde a pessoa mora. Quem foi transferido ou voltou a se internar
           conta de novo, então o número não é o de pessoas. O ano é o do processamento, que em geral acompanha o da alta.{" "}
           <Link href="/metodologia" className="underline underline-offset-2 hover:text-foreground">
             Como ler estas contas

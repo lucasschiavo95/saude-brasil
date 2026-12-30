@@ -170,7 +170,12 @@ export function TabelasDoencas({
         <div>
           {avisoUf ? <Aviso texto={avisoUf} ancora="arboviroses" /> : null}
           <p className="mt-1 text-sm text-muted-foreground">
-            Caso provável é a suspeita registrada e não descartada, incluindo as confirmadas. Casos prováveis em 2024 e 2025; confirmações e óbitos em 2025. A taxa usa a população do IBGE em 2025.
+            Caso provável é a suspeita registrada e não descartada, incluindo as confirmadas. Casos prováveis em 2024 e 2025;
+            confirmações e óbitos em 2025. A taxa usa a população do IBGE em 2025. Na zika, uma nota do Ministério da Saúde
+            de 2026 usa um critério mais restrito, que dá um total menor.{" "}
+            <Link href="/metodologia#arboviroses" className="underline underline-offset-2 hover:text-foreground">
+              Entenda a diferença
+            </Link>
           </p>
         </div>
         <ul className="flex flex-col gap-3 md:hidden">

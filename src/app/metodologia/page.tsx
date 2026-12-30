@@ -8,6 +8,8 @@ import {
   atualizacaoVital2025,
   atualizacaoZika,
   repositorio,
+  boletimArboviroses,
+  notaZika2026,
   situacaoMalaria,
 } from "@/lib/fontes";
 import { mesPorExtenso, decimal } from "@/lib/formato";
@@ -60,8 +62,9 @@ export default function MetodologiaPage() {
           de 2.500 gramas. Prematuro é nascer antes de 37 semanas. Leito do SUS é o leito cadastrado para atendimento pelo
           sistema público, contado no município do hospital. Cobertura da atenção primária é a capacidade das equipes, não
           a porcentagem de pessoas atendidas. Notificação é o registro de um caso suspeito ou confirmado, feito pelo serviço
-          de saúde. Caso provável é a suspeita que não foi descartada, e inclui os casos confirmados. A taxa de casos
-          prováveis também é chamada de incidência. O traço (—) e “sem dado” marcam o que a fonte não informa; zero quer
+          de saúde. Em dengue, chikungunya e zika, caso provável é a suspeita que não foi descartada, e inclui os casos
+          confirmados; a taxa de casos prováveis também é chamada de incidência. Nas outras doenças, o painel conta
+          notificações. O traço (—) e “sem dado” marcam o que a fonte não informa; zero quer
           dizer que não houve registro.
         </p>
       </section>
@@ -161,6 +164,20 @@ export default function MetodologiaPage() {
           ano de notificação e usa o município de residência. Caso provável é a notificação que não foi descartada. No
           arquivo de chikungunya, o descarte é a classificação final 5. No de zika, o descarte é a classificação final 2.
           A taxa divide esses casos pela população do IBGE em 2025 e multiplica por 100 mil.
+        </p>
+        <p>
+          Contar como prováveis todos os casos notificados, menos os descartados, é a definição de um{" "}
+          <a href={boletimArboviroses} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
+            boletim do Ministério da Saúde de 2024
+          </a>{" "}
+          para dengue, chikungunya e zika. Para a zika, uma{" "}
+          <a href={notaZika2026} className="underline underline-offset-2 hover:text-foreground" target="_blank" rel="noreferrer">
+            nota do Ministério de 2026
+          </a>{" "}
+          descreve os casos prováveis de outro jeito: “confirmados por sorologia ou critério clínico-epidemiológico”. Esse
+          critério é mais restrito e dá um total menor. O painel mantém a definição do boletim e mostra os casos
+          confirmados ao lado: em 2025, foram {doencas.brasil.zika_provaveis_2025.toLocaleString("pt-BR")} prováveis e{" "}
+          {doencas.brasil.zika_confirmados_2025.toLocaleString("pt-BR")} confirmados no Brasil.
         </p>
         <p>
           Caso confirmado de chikungunya é a classificação final 13. Caso confirmado de zika é a classificação final 1. O
