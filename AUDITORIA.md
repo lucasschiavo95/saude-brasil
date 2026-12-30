@@ -24,7 +24,7 @@ Nenhuma auditoria externa foi registrada até agora. Os testes do repositório s
 - Numerador: óbitos não fetais (`TIPOBITO` = 2) de menores de 1 ano (`IDADE` que começa por 0, 1, 2 ou 3, ou igual a 400).
 - Denominador: todas as linhas do Sinasc.
 - Conta: numerador ÷ denominador × 1.000.
-- Onde ver no painel: [página inicial](https://lucasschiavo95.github.io/saude-brasil/), no primeiro cartão.
+- Onde ver no painel: [página inicial](https://saudenobrasil.vercel.app/), no primeiro cartão.
 
 ### 2. Casos prováveis de dengue em um estado em 2025
 
@@ -38,7 +38,7 @@ Nenhuma auditoria externa foi registrada até agora. Os testes do repositório s
 - Conta: linhas com `IDENT` diferente de 5, pelo município de residência (`MUNIC_RES`).
 - Onde ver no painel: página da cidade, em Internações.
 
-Escolha o estado e o município por sorteio, ou use os que você conhece bem. As regras completas estão em [Como ler](https://lucasschiavo95.github.io/saude-brasil/metodologia/).
+Escolha o estado e o município por sorteio, ou use os que você conhece bem. As regras completas estão em [Como ler](https://saudenobrasil.vercel.app/metodologia/).
 
 ## Como registrar o resultado
 

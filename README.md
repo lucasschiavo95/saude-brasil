@@ -2,7 +2,7 @@
 
 Painel independente com a saúde no país, em cada estado e em cada município: mortalidade infantil e neonatal, perfil dos nascimentos, doenças de notificação, causas de morte, internações do SUS, leitos, cobertura da atenção primária e gasto público com saúde. Não é um site do governo.
 
-Site: https://lucasschiavo95.github.io/saude-brasil/
+Site: https://saudenobrasil.vercel.app/ (cópia em https://lucasschiavo95.github.io/saude-brasil/)
 
 ![Demonstração: busca de uma cidade, gráfico dos estados com filtros e comparação](docs/navegacao.gif)
 
