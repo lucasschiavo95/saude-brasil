@@ -40,10 +40,13 @@ export function expandirIndice(indice: IndiceCompacto): ItemBusca[] {
   ];
 }
 
-/** "Olho d'Água", "olho dagua" e "OLHO D AGUA" têm de se encontrar; hífen, barra e vírgula contam como espaço. */
+/** "Olho d'Água", "olho dagua" e "OLHO D AGUA" têm de se encontrar; hífen, barra e vírgula contam como espaço.
+ * Y vale I, e Z vale S: muita gente escreve "Parati" e "São Luís do Paraitinga", e o nome oficial é Paraty e São Luiz. */
 export function normalizar(texto: string): string {
   return semAcento(texto)
     .replace(/['’´`]/g, "")
+    .replaceAll("y", "i")
+    .replaceAll("z", "s")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
@@ -66,6 +69,8 @@ const FORA = 9;
 function pontos(item: ItemBusca, busca: string): number {
   const { nome, junto, uf, estado } = chavesDe(item);
   if (nome === busca || (item.tipo === "estado" && uf === busca)) return 0;
+  // "una ba" é Una, e não Itabuna, que também tem essas letras em seguida.
+  if (`${nome} ${uf}` === busca || `${nome} ${estado}` === busca) return 0;
   if (nome.startsWith(busca)) return 1;
   // A sigla vem antes do nome que só tem essas letras no meio: "rj" é do Rio de Janeiro, e não São Borja.
   if (uf === busca || estado === busca) return 2;

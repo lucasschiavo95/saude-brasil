@@ -82,6 +82,24 @@ test("busca aceita pontuação, apóstrofo e o jeito comum de escrever a cidade"
   assert.equal(buscarMunicipios(lugares, "rj")[0]?.nome, "Niterói");
 });
 
+test("a cidade aparece também com a grafia que não é a oficial", () => {
+  const lugares = [
+    { id: "3303807", nome: "Paraty", uf: "RJ", uf_nome: "Rio de Janeiro", populacao: 47000 },
+    { id: "2923704", nome: "Paratinga", uf: "BA", uf_nome: "Bahia", populacao: 30000 },
+    { id: "3550001", nome: "São Luiz do Paraitinga", uf: "SP", uf_nome: "São Paulo", populacao: 10000 },
+  ];
+  for (const termo of ["parati", "Paraty", "parati rj"]) assert.equal(buscarMunicipios(lugares, termo)[0]?.id, "3303807", termo);
+  assert.equal(buscarMunicipios(lugares, "sao luis do paraitinga")[0]?.id, "3550001");
+});
+
+test("nome completo com o estado traz a própria cidade em primeiro", () => {
+  const lugares = [
+    { id: "2914802", nome: "Itabuna", uf: "BA", uf_nome: "Bahia", populacao: 190000 },
+    { id: "2932507", nome: "Una", uf: "BA", uf_nome: "Bahia", populacao: 18000 },
+  ];
+  for (const termo of ["una ba", "Una (BA)", "una bahia"]) assert.equal(buscarMunicipios(lugares, termo)[0]?.id, "2932507", termo);
+});
+
 test("erro de digitação sugere nomes parecidos, e texto sem sentido não", () => {
   assert.deepEqual(procurar(itens, "niteori"), { lugares: [itens[3]], parecidos: true });
   assert.deepEqual(procurar(itens, "canpinas").lugares, [itens[2]]);
