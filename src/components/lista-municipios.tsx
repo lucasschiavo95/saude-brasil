@@ -27,6 +27,21 @@ type Linha = {
 const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
 const ORDENS = ["nome", "mortalidade", "neonatal", "leitos", "aps", "populacao", "gasto"] as const;
 const PAGINA = 40;
+const GUARDADA = "lista-municipios";
+
+type Posicao = { endereco: string; limite: number; altura: number };
+
+/** Onde a pessoa estava na lista, se ela chegou aqui pelo botão de voltar ou recarregando a página. */
+function posicaoGuardada(): Posicao | null {
+  const [entrada] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (entrada?.type !== "back_forward" && entrada?.type !== "reload") return null;
+  try {
+    const posicao = JSON.parse(sessionStorage.getItem(GUARDADA) ?? "null") as Posicao | null;
+    return posicao?.endereco === window.location.pathname + window.location.search ? posicao : null;
+  } catch {
+    return null;
+  }
+}
 
 function taxaVisivel(municipio: Linha, neonatal: boolean): string {
   if (municipio.nascidos_2025 < 300) return "poucos nascimentos";
@@ -43,6 +58,7 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
   const [ordem, setOrdem] = useState(ORDENS.includes(ordemInicial as (typeof ORDENS)[number]) ? ordemInicial : "nome");
   const [limite, setLimite] = useState(PAGINA);
   const consultaEscrita = useRef<string | null>(null);
+  const voltarPara = useRef<Posicao | null>(null);
 
   useEffect(() => {
     const consulta = parametros.toString();
@@ -58,7 +74,27 @@ export function ListaMunicipios({ municipios, referencias }: { municipios: Linha
   // A lista só existe depois que a página carrega, tarde demais para o navegador descer até ela sozinho.
   useEffect(() => {
     if (window.location.hash === "#lista") document.getElementById("lista")?.scrollIntoView();
+    // Pelo mesmo motivo, quem volta de uma cidade cairia no começo da lista.
+    voltarPara.current = posicaoGuardada();
+    if (voltarPara.current) setLimite(voltarPara.current.limite);
   }, []);
+
+  useEffect(() => {
+    if (voltarPara.current && limite >= voltarPara.current.limite) {
+      window.scrollTo({ top: voltarPara.current.altura, behavior: "instant" });
+      voltarPara.current = null;
+    }
+    const guardar = () => {
+      const posicao: Posicao = { endereco: window.location.pathname + window.location.search, limite, altura: window.scrollY };
+      try {
+        sessionStorage.setItem(GUARDADA, JSON.stringify(posicao));
+      } catch {
+        // Sem acesso à memória do navegador, a lista abre do começo.
+      }
+    };
+    window.addEventListener("pagehide", guardar);
+    return () => window.removeEventListener("pagehide", guardar);
+  }, [limite]);
 
   useEffect(() => {
     const proximos = new URLSearchParams();

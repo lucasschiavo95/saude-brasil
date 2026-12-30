@@ -54,7 +54,7 @@ export function Busca({
   if (buscando) {
     if (falhou) aviso = "Não foi possível carregar a lista de cidades.";
     else if (!itens) aviso = "Carregando a lista de cidades.";
-    else if (resultados.length === 0) aviso = "Nenhum município ou estado encontrado.";
+    else if (resultados.length === 0) aviso = "Nenhum município ou estado encontrado. A busca é só por lugar. Dengue, internações e outros temas ficam no menu.";
     else if (achados.parecidos) aviso = "Não achamos esse nome. Você quis dizer:";
   }
 
