@@ -137,7 +137,7 @@ python3 scripts/registrar_fontes.py --conferir
 
 Ao refazer a base, rode `python3 scripts/registrar_fontes.py` depois de `baixar.sh` e envie o CSV junto com os JSON novos.
 
-Em 30 de dezembro de 2026, o próprio projeto refez as contas de doenças, causas de morte e internações a partir desses arquivos, e todos os valores bateram com os publicados. Naquele dia, a fonte trocou os dois arquivos de hanseníase (`HANSBR24.dbc` e `HANSBR25.dbc`); o registro traz a versão anterior, usada no painel, sem a data dela na fonte.
+Em 30 de dezembro de 2026, o próprio projeto refez a partir desses arquivos as contas de doenças e causas de morte e, nas internações, o total, os óbitos, os dias e o valor de cada município. Tudo bateu com o publicado. A divisão das internações por diagnóstico não entrou nessa conferência. Naquele dia, a fonte trocou os dois arquivos de hanseníase (`HANSBR24.dbc` e `HANSBR25.dbc`); o registro traz a versão anterior, usada no painel, sem a data dela na fonte.
 
 O registro prova qual arquivo foi usado, mas não guarda o arquivo: são 2,9 GB. População, atenção primária e gasto vêm de consultas, e não de arquivos; deles, o que fica guardado é o valor de cada município em `src/data/`, no histórico do Git.
 
