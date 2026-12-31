@@ -85,7 +85,8 @@ export function ExplorarEstados({
   const parcial = (sigla: string) => indicador.parciais?.includes(sigla) ?? false;
 
   return (
-    <div className="flex flex-col gap-4">
+    // Fora da tradução do navegador: ela troca os textos por cópias, e o número antigo ficaria na tela.
+    <div translate="no" className="flex flex-col gap-4">
       <div ref={listas} className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <label className="col-span-2 flex flex-col gap-1 text-sm lg:col-span-1">
           Indicador

@@ -84,7 +84,8 @@ export function Busca({
   }
 
   return (
-    <div className="relative w-full">
+    // Fora da tradução do navegador: ela troca os textos por cópias, e a sugestão antiga ficaria na tela.
+    <div translate="no" className="relative w-full">
       <label htmlFor={campoId} className="sr-only">
         Buscar município ou estado
       </label>

@@ -73,7 +73,8 @@ export function CompararLugares({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    // Fora da tradução do navegador: ela troca os textos por cópias, e o número antigo ficaria na tela.
+    <div translate="no" className="flex flex-col gap-6">
       <div className="grid gap-3 md:grid-cols-2">
         <EscolherLugar rotulo="Primeiro lugar" opcoes={opcoes} valor={a} exceto={b} onEscolher={(chave) => atualizar(chave, b)} />
         <EscolherLugar rotulo="Segundo lugar" opcoes={opcoes} valor={b} exceto={a} onEscolher={(chave) => atualizar(a, chave)} />

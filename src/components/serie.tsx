@@ -44,7 +44,8 @@ export function Serie({ pontos, rotulo, titulo }: { pontos: PontoRipsa[]; rotulo
   return (
     <div>
       <p className="text-sm text-muted-foreground">{rotulo}</p>
-      <p className="mt-1">
+      {/* Fora da tradução do navegador: ela troca os textos por cópias, e o ano antigo ficaria na tela. */}
+      <p translate="no" className="mt-1">
         <span className="text-2xl font-semibold">{decimal(ponto.taxa, 1)}</span>{" "}
         <span className="text-muted-foreground">em {ponto.ano}</span>
       </p>

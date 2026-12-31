@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { caminhoInterno, Link } from "@/components/link";
+import { aoApontar, LinhaDoMapa } from "@/components/linha-do-mapa";
 import { Input } from "@/components/ui/input";
 import { normalizar } from "@/lib/busca";
 import type { Referencias } from "@/components/tabela-comparacao";
@@ -97,7 +98,8 @@ export function MapaMunicipios({
   const destacado = municipios.find((municipio) => municipio.id === ativo) ?? null;
 
   return (
-    <div className="flex flex-col gap-3">
+    // Fora da tradução do navegador: ela troca os textos por cópias, e o número antigo ficaria na tela.
+    <div translate="no" className="flex flex-col gap-3">
       <label className="flex max-w-md flex-col gap-1 text-sm">
         Encontrar município
         <Input
@@ -116,8 +118,7 @@ export function MapaMunicipios({
               <Link
                 href={`/municipio/${municipio.id}`}
                 className="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-muted"
-                onMouseEnter={() => setAtivo(municipio.id)}
-                onMouseLeave={() => setAtivo(null)}
+                {...aoApontar((apontado) => setAtivo(apontado ? municipio.id : null))}
                 onFocus={() => setAtivo(municipio.id)}
                 onBlur={() => setAtivo(null)}
               >
@@ -141,7 +142,7 @@ export function MapaMunicipios({
           </button>
         ))}
       </div>
-      <p className="min-h-12 text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         <strong className="font-medium text-foreground">
           {INDICADORES.find((item) => item.chave === chave)?.rotulo} em {chave === "leitos" || chave === "aps" ? referencias[chave] : "2025"}.
         </strong>{" "}
@@ -151,8 +152,12 @@ export function MapaMunicipios({
           : chave === "leitos"
             ? "A cor mais escura marca mais leitos do SUS por mil habitantes. O leito conta no município do hospital."
             : "A cor mais escura marca onde as equipes podem atender a maior parte da população. É a capacidade, e não quem foi atendido. Pode passar de 100%."}
-        {destacado ? ` ${texto(destacado, chave)}` : " Toque em um município, use o teclado ou busque pelo nome."}
       </p>
+      <LinhaDoMapa
+        dica="Toque em um município, use o teclado ou busque pelo nome."
+        texto={destacado && texto(destacado, chave)}
+        possiveis={municipios.map((municipio) => texto(municipio, chave))}
+      />
       {/* Um estado pode ter centenas de cidades no mapa, e cada uma é uma parada da tecla Tab. */}
       <a
         href="#depois-do-mapa"
@@ -178,8 +183,7 @@ export function MapaMunicipios({
                 key={municipio.id}
                 href={caminhoInterno(`/municipio/${municipio.id}`)}
                 aria-label={texto(municipio, chave)}
-                onMouseEnter={() => setAtivo(municipio.id)}
-                onMouseLeave={() => setAtivo(null)}
+                {...aoApontar((apontado) => setAtivo(apontado ? municipio.id : null))}
                 onFocus={() => setAtivo(municipio.id)}
                 onBlur={() => setAtivo(null)}
               >

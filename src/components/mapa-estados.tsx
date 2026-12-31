@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { caminhoInterno, Link } from "@/components/link";
+import { aoApontar, LinhaDoMapa } from "@/components/linha-do-mapa";
 import type { Referencias } from "@/components/tabela-comparacao";
 import { decimal } from "@/lib/formato";
 import { tamanhoMapa, type CaminhoEstado } from "@/lib/malha";
@@ -51,9 +52,11 @@ export function MapaEstados({
   const maximo = Math.max(...valores);
   const ordenados = [...estados].sort((a, b) => (b[chave] ?? -1) - (a[chave] ?? -1));
   const destacado = estados.find((estado) => estado.sigla === ativo) ?? null;
+  const texto = (estado: EstadoNoMapa) => `${estado.nome}: ${decimal(estado[chave], indicador.casas)}${indicador.unidade}.`;
 
   return (
-    <div className="flex flex-col gap-4">
+    // Fora da tradução do navegador: ela troca os textos por cópias, e o número antigo ficaria na tela.
+    <div translate="no" className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Indicador do mapa">
         {INDICADORES.map((item) => (
           <button
@@ -72,10 +75,12 @@ export function MapaEstados({
           {indicador.rotulo} em {indicador.mes ? referencias[indicador.mes] : "2025"}.
         </strong>{" "}
         {indicador.explica}A cor mais escura marca o número maior. Isso não diz, sozinho, se o resultado é melhor ou pior.
-        {destacado
-          ? ` ${destacado.nome}: ${decimal(destacado[chave], indicador.casas)}${indicador.unidade}.`
-          : " Passe o mouse, use o teclado ou toque em um estado."}
       </p>
+      <LinhaDoMapa
+        dica="Passe o mouse, use o teclado ou toque em um estado."
+        texto={destacado && texto(destacado)}
+        possiveis={estados.map(texto)}
+      />
       <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="rounded-xl bg-card p-3 ring-1 ring-foreground/10">
           <svg
@@ -93,8 +98,7 @@ export function MapaEstados({
                   key={estado.sigla}
                   href={caminhoInterno(`/uf/${estado.sigla.toLowerCase()}`)}
                   aria-label={`${estado.nome}: ${decimal(valor, indicador.casas)}${indicador.unidade}`}
-                  onMouseEnter={() => setAtivo(estado.sigla)}
-                  onMouseLeave={() => setAtivo(null)}
+                  {...aoApontar((apontado) => setAtivo(apontado ? estado.sigla : null))}
                   onFocus={() => setAtivo(estado.sigla)}
                   onBlur={() => setAtivo(null)}
                 >
@@ -120,8 +124,7 @@ export function MapaEstados({
               <Link
                 href={`/uf/${estado.sigla.toLowerCase()}`}
                 className="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-muted"
-                onMouseEnter={() => setAtivo(estado.sigla)}
-                onMouseLeave={() => setAtivo(null)}
+                {...aoApontar((apontado) => setAtivo(apontado ? estado.sigla : null))}
                 onFocus={() => setAtivo(estado.sigla)}
                 onBlur={() => setAtivo(null)}
               >
